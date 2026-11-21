@@ -54,14 +54,6 @@ Renders the `/client-purchase-orders/create` screen. 1,922 lines.
   Changing the client or picking another quotation drops the unsaved lines.
   See
   [`lib/tenders/order-quotation.ts`](../../../../lib/tenders/order-quotation.ts.md).
-- **Items stay hidden until "Add Items" is clicked.** When a quotation loads,
-  its lines are not listed straight away. The card only shows an
-  **Add Items (n)** button, and clicking it opens the table. Until then
-  `itemsOpen` is false and `getSelectedItems()` returns nothing, so the hidden
-  lines are left out of Material Value, the commercials and the submit (Create is
-  disabled). Loading another quotation closes the table again. Once it is open,
-  lines with balance are pre-selected as before, and Import All / Select Partial
-  appear.
 - **Line CDDs from the quoted delivery.** Each quotation line carries its own
   quoted delivery period (`delivery`, e.g. "84 Days", "6 To 8 Weeks"). A line's
   Item CDD is that period counted from the P.O. date (`itemCdd`, the same
