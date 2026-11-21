@@ -250,6 +250,8 @@ function CreateClientPOPage() {
   const [quotationMeta, setQuotationMeta] = useState<QuotationMeta | null>(null);
   const [balanceItems, setBalanceItems] = useState<SelectedItem[]>([]);
   const [loadingBalance, setLoadingBalance] = useState(false);
+  // Quotation lines stay hidden (and out of totals/submit) until the user clicks Add Items.
+  const [itemsOpen, setItemsOpen] = useState(false);
   const [materialHistory, setMaterialHistory] = useState<
     Record<string, { lastQuote: { rate: number; quoteNo: string; quotedAt: string } | null; lastPO: { rate: number; poNo: string; orderedAt: string; remark: string | null } | null }>
   >({});
@@ -449,6 +451,7 @@ function CreateClientPOPage() {
         }));
 
         setBalanceItems(selectedItems);
+        setItemsOpen(false);
 
         // Fetch material-code customer history for each item that has a materialCodeId.
         // customerId comes from the quotation response (q.customer.id).
@@ -764,7 +767,8 @@ function CreateClientPOPage() {
     );
   };
 
-  const getSelectedItems = () => balanceItems.filter((item) => item.selected && item.qtyOrdered > 0);
+  const getSelectedItems = () =>
+    itemsOpen ? balanceItems.filter((item) => item.selected && item.qtyOrdered > 0) : [];
 
   function applyBulkDiscount() {
     const percent = parseFloat(bulkDiscountPercent);
@@ -842,7 +846,7 @@ function CreateClientPOPage() {
       roundOff,
       grandTotal,
     };
-  }, [balanceItems, charges, gstRate, supplierState, clientState, formData.currency, formData.isDomesticDelivery, isInternational]);
+  }, [balanceItems, itemsOpen, charges, gstRate, supplierState, clientState, formData.currency, formData.isDomesticDelivery, isInternational]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1544,7 +1548,7 @@ function CreateClientPOPage() {
                   </p>
                 )}
               </div>
-              {balanceItems.length > 0 && (
+              {balanceItems.length > 0 && itemsOpen && (
                 <div className="flex items-center gap-2">
                   <Button
                     type="button"
@@ -1578,6 +1582,13 @@ function CreateClientPOPage() {
             ) : balanceItems.length === 0 ? (
               <div className="text-center text-muted-foreground py-12">
                 No items found in this quotation
+              </div>
+            ) : !itemsOpen ? (
+              <div className="flex justify-center py-8">
+                <Button type="button" variant="outline" onClick={() => setItemsOpen(true)}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Items ({balanceItems.length})
+                </Button>
               </div>
             ) : (
               <>
