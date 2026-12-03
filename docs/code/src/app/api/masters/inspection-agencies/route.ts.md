@@ -9,7 +9,8 @@ See [../README.md](../README.md) for this module's shared behaviour, and
 
 Operates on `inspectionAgencyMaster`.
 
-- **GET** — Read
+- **GET** — Active agencies only (what pickers want). `?includeInactive=true`
+  returns all of them, for the master page.
 - **POST** — Create
 
 ## How it works

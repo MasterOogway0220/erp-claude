@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Plus, Pencil } from "lucide-react";
+import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface InspectionAgency {
@@ -61,10 +61,9 @@ const emptyForm: AgencyFormData = {
 export default function InspectionAgenciesPage() {
   // Master data: cached and shared with every other screen reading the
   // same list, rather than refetched on each visit.
-  const { data, isLoading: loading } = useReferenceQuery<{ agencies: InspectionAgency[] }>(
-    ["inspection-agencies"],
-    "/api/masters/inspection-agencies"
-  );
+  const { data, isLoading: loading } = useReferenceQuery<{
+    agencies: InspectionAgency[];
+  }>(["inspection-agencies", "all"], "/api/masters/inspection-agencies?includeInactive=true");
   const agencies = data?.agencies ?? [];
   const invalidate = useInvalidate();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -110,11 +109,16 @@ export default function InspectionAgenciesPage() {
 
     setSaving(true);
     try {
-      const res = await fetch("/api/masters/inspection-agencies", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+      const res = await fetch(
+        editingItem
+          ? `/api/masters/inspection-agencies/${editingItem.id}`
+          : "/api/masters/inspection-agencies",
+        {
+          method: editingItem ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData),
+        },
+      );
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.error || "Failed to save inspection agency");
@@ -122,7 +126,7 @@ export default function InspectionAgenciesPage() {
       toast.success(
         editingItem
           ? "Inspection agency updated successfully"
-          : "Inspection agency created successfully"
+          : "Inspection agency created successfully",
       );
       handleCloseDialog();
       invalidate(["inspection-agencies"]);
@@ -133,14 +137,29 @@ export default function InspectionAgenciesPage() {
     }
   };
 
+  const handleDelete = async (item: InspectionAgency) => {
+    if (!confirm(`Delete "${item.name}"?`)) return;
+    try {
+      const res = await fetch(`/api/masters/inspection-agencies/${item.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Failed to delete inspection agency");
+      }
+      toast.success("Inspection agency deleted");
+      invalidate(["inspection-agencies"]);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete inspection agency");
+    }
+  };
+
   const columns: Column<any>[] = [
     {
       key: "code",
       header: "Code",
       sortable: true,
-      cell: (row) => (
-        <span className="font-mono font-medium">{row.code}</span>
-      ),
+      cell: (row) => <span className="font-mono font-medium">{row.code}</span>,
     },
     {
       key: "name",
@@ -187,13 +206,24 @@ export default function InspectionAgenciesPage() {
       key: "actions",
       header: "Actions",
       cell: (row) => (
-        <Button
-          variant="ghost"
-          size="icon" aria-label="Edit"
-          onClick={() => handleOpenEdit(row)}
-        >
-          <Pencil className="h-4 w-4" />
-        </Button>
+        <div className="flex gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Edit"
+            onClick={() => handleOpenEdit(row)}
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Delete"
+            onClick={() => handleDelete(row)}
+          >
+            <Trash2 className="h-4 w-4 text-destructive" />
+          </Button>
+        </div>
       ),
     },
   ];
@@ -320,7 +350,10 @@ export default function InspectionAgenciesPage() {
                     id="contactPerson"
                     value={formData.contactPerson}
                     onChange={(e) =>
-                      setFormData({ ...formData, contactPerson: e.target.value })
+                      setFormData({
+                        ...formData,
+                        contactPerson: e.target.value,
+                      })
                     }
                     placeholder="Contact name"
                   />
@@ -449,11 +482,7 @@ export default function InspectionAgenciesPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={saving}>
-                {saving
-                  ? "Saving..."
-                  : editingItem
-                  ? "Update"
-                  : "Create"}
+                {saving ? "Saving..." : editingItem ? "Update" : "Create"}
               </Button>
             </div>
           </form>

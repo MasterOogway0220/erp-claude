@@ -63,10 +63,29 @@ export async function DELETE(
 
     const existing = await prisma.inspectionAgencyMaster.findUnique({
       where: { id, ...companyFilter(companyId) },
-      select: { name: true },
+      select: {
+        name: true,
+        _count: {
+          select: {
+            inspections: true,
+            inspectionOffers: true,
+            labLetters: true,
+            qualityRequirements: true,
+            salesOrdersQap: true,
+            labTestingItems: true,
+          },
+        },
+      },
     });
     if (!existing) {
       return NextResponse.json({ error: "Inspection agency not found" }, { status: 404 });
+    }
+    // Relations are optional, so Prisma's default onDelete is SetNull: deleting would silently blank the agency on past records.
+    if (Object.values(existing._count).some((n) => n > 0)) {
+      return NextResponse.json(
+        { error: "Cannot delete: this agency is used on inspections, orders or lab letters. Mark it inactive instead." },
+        { status: 400 }
+      );
     }
 
     await prisma.inspectionAgencyMaster.delete({ where: { id, ...companyFilter(companyId) } });

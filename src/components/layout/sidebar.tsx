@@ -92,6 +92,7 @@ const navSections: NavSection[] = [
           { title: "Products", href: "/masters/products" },
           { title: "Item / Material Codes", href: "/masters/material-codes" },
           { title: "Testing Types", href: "/masters/testing" },
+          { title: "TPI Agencies", href: "/masters/inspection-agencies" },
           { title: "Terms & Conditions", href: "/masters/terms-conditions" },
           { title: "Offer Terms", href: "/masters/offer-terms" },
           { title: "Buyer Contact", href: "/masters/buyers" },

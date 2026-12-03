@@ -5,17 +5,21 @@ import { createAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { invalidateMasters } from "@/lib/cache/master-cache";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const { authorized, response, companyId } = await checkAccess("masters", "read");
     if (!authorized) return response!;
 
+    // The master page needs inactive agencies too, so they can be re-activated; pickers keep the default.
+    const includeInactive = request.nextUrl.searchParams.get("includeInactive") === "true";
+
     const agencies = await cachedMasterRead({
       tag: "inspection-agencies",
       companyId,
+      key: [includeInactive],
       read: () =>
         prisma.inspectionAgencyMaster.findMany({
-          where: { isActive: true, ...companyFilter(companyId) },
+          where: { ...(includeInactive ? {} : { isActive: true }), ...companyFilter(companyId) },
           orderBy: { name: "asc" },
         }),
     });
