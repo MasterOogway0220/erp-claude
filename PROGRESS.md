@@ -1,6 +1,6 @@
 # PROGRESS
 **Goal:** none active. Kickoff done 2026-11-18; next goal is the user's pick from "Next".
-**Status:** 🟡 TPI agency master fix uncommitted, needs a live check   **Last updated:** 2026-12-03
+**Status:** 🟢 Idle   **Last updated:** 2026-12-03
 
 ## Baseline (2026-11-18, HEAD 4d48a0c)
 | Check | Result |
@@ -18,6 +18,7 @@ Lint is not a gate until the debt is paid down. Rule for now: a touched file mus
 - [x] 2026-11-18 Security batch (f2fc4eb): admin takeover guards, tenant scoping on 5 routes, payments lock/cap/dup guard, invoice number in transaction, FY rollover CAS, seed passwords from env, settings.local.json untracked. Deps next 16.4.6, zod 4.6.7, audit 0 (2c92242). Verified: tsc ✅, 392 tests ✅, build ✅.
 - [x] 2026-11-18 Speed batch: error screen auto-reloads a tab left on the previous deploy (the "hard refresh" bug); customer forms no longer ship the 8.7 MB world city list (cities via /api/geo/cities; static chunks 16 MB → 7.5 MB); PageLoading is a skeleton on ~70 pages. Verified: tsc ✅, 394 tests ✅, build ✅, local server: cities route 401 unauthenticated.
 - [ ] 2026-12-03 TPI agency master (`/masters/inspection-agencies`), uncommitted: sidebar link "TPI Agencies"; Edit now PATCHes (it was POSTing, i.e. creating a duplicate); Delete button; DELETE refuses an agency used on any record (optional relations default to SetNull, which would blank TPI agency on SOs/inspections); GET `?includeInactive=true` so the master page can re-activate agencies. Verified: tsc ✅, no new lint errors. Not verified live: `.env` points only at the remote Hostinger DB, so no write test was run. graphify rebuild skipped (python module not installed).
+- [x] 2026-12-03 TPI agency master fix shipped (05e359f, Vercel deploy ✅, no migrations pending). Deleted the 5 dummy seed agencies (BVIS, TUV, LLOYDS, SGS, BV; 0 references each) from the live DB on user request, and removed them from `prisma/seed.ts`. Client adds real agencies.
 
 ## Open after 2026-11-18 (needs the user)
 - Rotate the Hostinger DB passwords (were in public git history). History purge = force-push, only on explicit go-ahead.

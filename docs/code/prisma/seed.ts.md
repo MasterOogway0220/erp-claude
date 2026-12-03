@@ -30,6 +30,10 @@ because it runs outside Next.js.
   entirely rather than trusting what this produced.
   **Do not use it to load product masters.** Use `seed-new-masters.ts`.
 - **Not idempotent.** Re-running duplicates.
+- **Seeds no TPI (third-party inspection) agencies.** The five sample ones it
+  used to create (BVIS, TUV, LLOYDS, SGS, BV) were dummy rows and were deleted
+  from the live DB on 2026-12-03; the client enters real agencies in
+  Masters > TPI Agencies.
 - **Destructive against real data.** There is production data now.
 - Registered as the Prisma seed command with `ts-node`, while everything else
   uses `tsx`.

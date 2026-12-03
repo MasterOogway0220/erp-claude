@@ -196,21 +196,6 @@ async function seedDeliveryTerms() {
   console.log(`  Inserted ${terms.length} delivery terms`);
 }
 
-async function seedInspectionAgencies() {
-  console.log("Seeding Inspection Agencies...");
-  const agencies = [
-    { name: "Bureau Veritas Inspection Services", code: "BVIS" },
-    { name: "TUV", code: "TUV" },
-    { name: "Lloyds Register", code: "LLOYDS" },
-    { name: "SGS", code: "SGS" },
-    { name: "Bureau Veritas", code: "BV" },
-  ];
-  for (const a of agencies) {
-    await prisma.inspectionAgencyMaster.create({ data: a });
-  }
-  console.log(`  Inserted ${agencies.length} inspection agencies`);
-}
-
 async function seedCertificationTypes() {
   console.log("Seeding Certification Types...");
   const types = [
@@ -597,7 +582,7 @@ async function main() {
   await seedUomMaster();
   await seedPaymentTerms();
   await seedDeliveryTerms();
-  await seedInspectionAgencies();
+  // No TPI agencies seeded: the client enters its own in Masters > TPI Agencies.
   await seedCertificationTypes();
   await seedDimensionalStandards();
   await seedLengthMaster();
