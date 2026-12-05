@@ -13,6 +13,8 @@ import { cookies } from "next/headers";
 import { authOptions } from "@/lib/auth";
 import { UserRole } from "@prisma/client";
 import { currentSandbox } from "@/lib/sandbox/context";
+import { realPrisma } from "@/lib/prisma";
+import { isModuleEnabled, parseEnabledModules } from "@/lib/platform/modules";
 
 export type RBACAction = "read" | "write" | "delete" | "approve";
 
@@ -300,14 +302,42 @@ export async function checkAccess(
   // authenticated user gets every action. MODULE_ACCESS + MODULE_TO_ACCESS_KEY
   // are kept as the module-name type source and the restore path: to re-enable,
   // reinstate the allowedRoles / moduleAccess checks here (see git history).
-  void MODULE_TO_ACCESS_KEY;
-
   const unrouted = await sandboxUnrouted(session);
   if (unrouted) return unrouted;
 
   const companyId = await getActiveCompanyId(session);
 
+  // The company's plan (set by the platform operator) is enforced even though
+  // role gating is off: a module the customer has not bought is refused here.
+  const planKey = MODULE_TO_ACCESS_KEY[module as string];
+  if (planKey && !isModuleEnabled(await companyModules(session, companyId), planKey)) {
+    return {
+      authorized: false,
+      session,
+      response: NextResponse.json(
+        { error: "This module is not included in your company's plan" },
+        { status: 403 }
+      ),
+    };
+  }
+
   return { authorized: true, session, companyId };
+}
+
+/**
+ * Modules in the active company's plan; null = unrestricted.
+ * A tenant user's list rides in the session (refreshed at each re-verify).
+ * The super admin has no company of their own, so the company they opened is
+ * looked up, which makes them see exactly what that customer sees.
+ */
+async function companyModules(session: any, companyId: string | null): Promise<string[] | null> {
+  if (session.user.role !== "SUPER_ADMIN") return session.user.companyModules ?? null;
+  if (!companyId) return null;
+  const company = await realPrisma.companyMaster.findUnique({
+    where: { id: companyId },
+    select: { enabledModules: true },
+  });
+  return parseEnabledModules(company?.enabledModules);
 }
 
 /**
@@ -351,16 +381,21 @@ async function sandboxUnrouted(session: { user: { isSandbox?: boolean } }): Prom
 export const QA_ROLES = ["QC", "MANAGEMENT", "ADMIN", "SUPER_ADMIN", "SALES", "PURCHASE", "STORES", "ACCOUNTS"] as const;
 export const MANAGER_ROLES = ["MANAGEMENT", "ADMIN", "SUPER_ADMIN", "SALES", "PURCHASE", "QC", "STORES", "ACCOUNTS"] as const;
 
+/** Matches no row: the company id used when the caller has no company. */
+export const NO_COMPANY = "__no_company__";
+
 /**
  * Build a Prisma where-clause filter for company isolation.
- * Returns { companyId } if the user has an active company, otherwise empty object.
  * Use this in all data queries: prisma.model.findMany({ where: { ...companyFilter(companyId) } })
+ *
+ * Fails closed. With no company it returns a filter that matches nothing.
+ * It used to return `{}`, which is *no filter at all*: a user without a
+ * company (or the super admin before opening one) read every customer's
+ * rows. With the product sold to many companies that is a cross-customer
+ * leak, so "no company" now means "no data".
  */
-export function companyFilter(companyId: string | null | undefined): Record<string, string> {
-  if (companyId) {
-    return { companyId };
-  }
-  return {};
+export function companyFilter(companyId: string | null | undefined): { companyId: string } {
+  return { companyId: companyId || NO_COMPANY };
 }
 
 /** Same minimum as /api/auth/change-password, for every route that sets a password. */

@@ -14,5 +14,9 @@
 PATCH cannot touch logo, financial year or warehouse address. Those stay with
 the customer's own Company master screen.
 
+## Plan and brand fields
+GET and PATCH responses include `status`, `trialEndsAt`, `maxUsers`,
+`modules` (parsed) and `brandColor`. Plan changes go through `./plan`.
+
 ## Related
 `src/lib/platform/*`, `src/app/(platform)/superadmin/companies/[id]/page.tsx`.

@@ -3,6 +3,7 @@ import { checkAccess, companyFilter, MIN_PASSWORD_LENGTH, userWriteError } from 
 import { cachedMasterRead } from "@/lib/cache/master-cache";
 import { createAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { seatLimitError } from "@/lib/platform/seats";
 import { invalidateMasters } from "@/lib/cache/master-cache";
 import bcrypt from "bcryptjs";
 
@@ -96,6 +97,12 @@ export async function POST(request: NextRequest) {
     const roleError = userWriteError(session.user?.role, null, derivedRole);
     if (roleError) {
       return NextResponse.json({ error: roleError }, { status: 403 });
+    }
+
+    // Creating an employee creates a login, so it uses a seat of the plan.
+    const seatError = await seatLimitError(companyId);
+    if (seatError) {
+      return NextResponse.json({ error: seatError }, { status: 403 });
     }
 
     // Check if email already exists as a user

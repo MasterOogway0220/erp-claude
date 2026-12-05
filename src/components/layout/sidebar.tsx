@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLogout } from "@/hooks/use-logout";
+import { useActiveCompany } from "@/hooks/use-active-company";
+import { isModuleEnabled } from "@/lib/platform/modules";
 import { UserRole } from "@prisma/client";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useSidebarStore } from "@/stores/sidebar-store";
@@ -218,8 +220,9 @@ const navSections: NavSection[] = [
   },
 ];
 
-// Every nav item is shown to every signed-in user. There is no visibility
-// filter here any more: the role and grant gates were removed on 2026-07-16,
+// Every nav item is shown to every signed-in user, except modules outside the
+// company's plan (set by the platform operator, see src/lib/platform/modules.ts);
+// the rest of the visibility filters are gone: the role and grant gates were removed on 2026-07-16,
 // and the production lockdown (NEXT_PUBLIC_PRODUCTION_MODE, which hid modules
 // not yet handed to the client from everyone but testuser@erp.com) was removed
 // when all modules were opened up on production. `navSections` is rendered as
@@ -228,6 +231,40 @@ const navSections: NavSection[] = [
 // Note this was only ever nav *visibility*, never access control — the routes
 // and their APIs were reachable by URL throughout. Guarding a module means
 // guarding its API route (src/lib/rbac.ts), not hiding its sidebar entry.
+
+// ---------------------------------------------------------------------------
+// Company mark: the workspace's own logo, uploaded by the company on its
+// Company master. Without one, its name (or initials when collapsed).
+// ---------------------------------------------------------------------------
+
+function CompanyMark({
+  company,
+  size,
+}: {
+  company: { companyName: string; companyLogoUrl: string | null } | null;
+  size: "full" | "icon";
+}) {
+  if (!company) return <div className={size === "full" ? "h-8 w-24" : "h-8 w-8"} />;
+  if (company.companyLogoUrl) {
+    return (
+      <img
+        src={company.companyLogoUrl}
+        alt={company.companyName}
+        className={size === "full" ? "h-8 max-w-[160px] object-contain" : "h-8 w-8 object-contain"}
+      />
+    );
+  }
+  if (size === "icon") {
+    const initials = company.companyName
+      .split(/\s+/)
+      .map((w) => w[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+    return <span className="text-xs font-semibold">{initials}</span>;
+  }
+  return <span className="truncate text-sm font-semibold">{company.companyName}</span>;
+}
 
 // ---------------------------------------------------------------------------
 // Sidebar (main export)
@@ -244,6 +281,21 @@ export function Sidebar() {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
 
   const userRole = user?.role;
+
+  // Hide modules the company's plan does not include. The API refuses them
+  // anyway (checkAccess); this only keeps the menu honest. A tenant user's
+  // list is in the session; the super admin sees the opened company's plan.
+  const { company } = useActiveCompany();
+  const planModules = userRole === "SUPER_ADMIN" ? company?.modules ?? null : user?.companyModules ?? null;
+  const visibleSections = navSections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => {
+        const keys = item.moduleKeys ?? (item.moduleKey ? [item.moduleKey] : []);
+        return keys.length === 0 || keys.some((k) => isModuleEnabled(planModules, k));
+      }),
+    }))
+    .filter((section) => section.items.length > 0);
 
   const initials = user?.name
     ? user.name
@@ -277,12 +329,12 @@ export function Sidebar() {
   const brandSection = (
     <div className="flex h-14 shrink-0 items-center justify-between border-b border-border/40 px-4">
       {!isCollapsed ? (
-        <div className="flex items-center gap-3">
-          <img src="/n-pipe-logo.jpg.jpeg" alt="N-Pipe Solutions" className="h-8" />
+        <div className="flex min-w-0 items-center gap-3">
+          <CompanyMark company={company} size="full" />
         </div>
       ) : (
         <div className="mx-auto flex h-8 w-8 items-center justify-center">
-          <img src="/n-pipe-logo.jpg.jpeg" alt="NPS" className="h-8 w-8 object-contain" />
+          <CompanyMark company={company} size="icon" />
         </div>
       )}
       {/* Desktop: collapse toggle */}
@@ -326,7 +378,7 @@ export function Sidebar() {
   const navigationContent = (
     <ScrollArea className="flex-1 relative [&_[data-radix-scroll-area-viewport]]:scrollbar-thin [&_[data-radix-scroll-area-viewport]]:scrollbar-track-transparent [&_[data-radix-scroll-area-viewport]]:scrollbar-thumb-border/40">
       <nav className={cn("py-3", isCollapsed ? "px-2" : "px-3")}>
-        {navSections.map((section, sectionIdx) => (
+        {visibleSections.map((section, sectionIdx) => (
           <div key={section.label} className={cn(sectionIdx > 0 && "mt-2")}>
             {isCollapsed && sectionIdx > 0 && (
               <Separator className="my-3 mx-auto w-5 opacity-30" />

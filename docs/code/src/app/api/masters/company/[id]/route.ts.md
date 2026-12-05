@@ -25,6 +25,14 @@ Operates on `companyMaster`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Ownership and brand colour (since 2026-12-05)
+GET, PATCH and DELETE now check `ownsCompany`: only the company's own users
+(or the super admin) may act on it; anyone else gets 404. Before, any signed-in
+user could read, edit or delete another customer's company by id.
+PATCH accepts `brandColor` ("#rrggbb", or empty to clear). Plan fields
+(status, trial, user limit, modules) are not editable here; only the platform
+console changes them.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

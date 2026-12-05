@@ -4,7 +4,7 @@ Companion explainers for every code file, mirroring the source tree. See
 [CONVENTIONS.md](./CONVENTIONS.md) for structure and depth, and the repo root
 `CLAUDE.md` for the standing rule that keeps them true.
 
-## Coverage: 555 / 555 ✅
+## Coverage: 563 / 563 ✅
 
 Every `.ts`, `.tsx` and `.prisma` file under `src/`, `prisma/` and `scripts/`
 has a doc at the mirrored path. Test files are covered by the doc for what they
@@ -276,6 +276,12 @@ The ERP is sold to many companies; `SUPER_ADMIN` is the operator, each
   usage stats, company zod schemas.
 - [`components/platform/`](./src/components/platform/README.md): console shell,
   Open dashboard button.
+- Plans: [`modules.ts`](./src/lib/platform/modules.ts.md) (sellable modules, trial,
+  suspension), [`seats.ts`](./src/lib/platform/seats.ts.md) (user limit),
+  [`brand.ts`](./src/lib/platform/brand.ts.md) +
+  [`company-brand.tsx`](./src/components/layout/company-brand.tsx.md) (company brand colour),
+  [`use-active-company.ts`](./src/hooks/use-active-company.ts.md) +
+  [`api/company/active`](./src/app/api/company/active/route.ts.md).
 - [`api/superadmin/`](./src/app/api/superadmin/README.md) and
   [`api/company/switch`](./src/app/api/company/switch/route.ts.md) (audited entry
   into a customer's workspace).
@@ -318,6 +324,9 @@ The ERP is sold to many companies; `SUPER_ADMIN` is the operator, each
 
 Recorded here so they are not lost in prose:
 
+- **Company isolation is per-route.** `companyFilter` now fails closed, but
+  each by-id route must still scope its lookup; an audit of all dynamic routes
+  is in progress (see `docs/specs/platform-admin.md`, Phase 4).
 - **Role enforcement is globally disabled** (`rbac.ts`,
   `access/module-access.ts`). Routes that read as gated are not.
 - **Approval thresholds are unimplemented** — the config type exists, nothing

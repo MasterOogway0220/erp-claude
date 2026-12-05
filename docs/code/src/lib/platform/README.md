@@ -20,3 +20,9 @@ Tests: `src/lib/platform/platform.test.ts` (guard and schemas).
 The tenant admin panel (`/admin`) and every module page are untouched by this
 layer. The only shared touch point is `/api/company/switch`, which the console's
 "Open dashboard" button calls to enter a company's workspace.
+
+## Plans (since 2026-12-05)
+- [`modules.ts`](./modules.ts.md): sellable modules, trial and suspension rules.
+- [`seats.ts`](./seats.ts.md): user-limit check.
+- [`brand.ts`](./brand.ts.md): brand colour to theme variables.
+Tests: `modules.test.ts`.

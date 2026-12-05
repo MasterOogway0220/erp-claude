@@ -11,5 +11,10 @@ invoice value this month), `mostActive` (5 newest-activity companies), `quiet`
 One `companyMaster.findMany` (excluding `deletedAt`) plus `getCompanyStats`;
 totals and lists are computed in memory.
 
+## Plans and orphan users
+`totals.onTrial`, `totals.suspended`; `trialsEnding` (TRIAL ending within 7
+days or already ended, soonest first); `usersWithoutCompany` (non-super-admin
+logins with no company, who see no data now that `companyFilter` fails closed).
+
 ## Related
 `src/lib/platform/stats.ts`, `src/app/(platform)/superadmin/page.tsx`.

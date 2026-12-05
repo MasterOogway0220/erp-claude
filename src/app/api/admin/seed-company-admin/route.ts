@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess, MIN_PASSWORD_LENGTH } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
+import { seatLimitError } from "@/lib/platform/seats";
 import bcrypt from "bcryptjs";
 
 /**
@@ -40,6 +41,11 @@ export async function POST(request: NextRequest) {
     });
     if (!company) {
       return NextResponse.json({ error: "Company not found" }, { status: 404 });
+    }
+
+    const seatError = await seatLimitError(companyId);
+    if (seatError) {
+      return NextResponse.json({ error: seatError }, { status: 403 });
     }
 
     // Check for duplicate email

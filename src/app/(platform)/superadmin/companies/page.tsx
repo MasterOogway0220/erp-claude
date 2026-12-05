@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { OpenDashboardButton } from "@/components/platform/open-dashboard-button";
 import { formatAgo, formatInr } from "@/components/platform/format";
+import { PlanBadge } from "@/components/platform/plan-controls";
 import type { CompanyRow } from "@/components/platform/types";
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -64,6 +65,7 @@ export default function PlatformCompaniesPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Company</TableHead>
+              <TableHead>Plan</TableHead>
               <TableHead className="text-right">Users</TableHead>
               <TableHead className="text-right">Quotations</TableHead>
               <TableHead className="text-right">Invoiced this month</TableHead>
@@ -75,7 +77,7 @@ export default function PlatformCompaniesPage() {
             {isLoading ? (
               [0, 1, 2, 3].map((i) => (
                 <TableRow key={i}>
-                  {[0, 1, 2, 3, 4, 5].map((j) => (
+                  {[0, 1, 2, 3, 4, 5, 6].map((j) => (
                     <TableCell key={j}>
                       <Skeleton className="h-5 w-full" />
                     </TableCell>
@@ -84,7 +86,7 @@ export default function PlatformCompaniesPage() {
               ))
             ) : companies.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="py-12 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={7} className="py-12 text-center text-sm text-muted-foreground">
                   {q ? `No company matches "${q}".` : "No companies yet. Add your first customer."}
                 </TableCell>
               </TableRow>
@@ -100,9 +102,12 @@ export default function PlatformCompaniesPage() {
                       {c.gstNo && <span className="ml-2 font-mono">{c.gstNo}</span>}
                     </p>
                   </TableCell>
+                  <TableCell>
+                    <PlanBadge status={c.status} trialEndsAt={c.trialEndsAt} />
+                  </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {c.stats.activeUsers}
-                    <span className="text-muted-foreground"> / {c.stats.totalUsers}</span>
+                    <span className="text-muted-foreground"> / {c.maxUsers ?? "no limit"}</span>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {c.stats.quotationsThisMonth}
@@ -125,7 +130,7 @@ export default function PlatformCompaniesPage() {
         </Table>
       </div>
       <p className="text-xs text-muted-foreground">
-        Users: active / total. Quotations: this month / all time.
+        Users: active / plan limit. Quotations: this month / all time.
       </p>
     </div>
   );

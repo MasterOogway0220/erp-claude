@@ -2,16 +2,30 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { isHexColor } from "@/lib/platform/modules";
+
+/**
+ * A company record is readable and editable only by its own users; the
+ * platform operator (SUPER_ADMIN) may act on any. Before this, any signed-in
+ * user could read, edit or delete another customer's company by id.
+ * Answers 404, not 403, so ids of other customers are not confirmed.
+ */
+function ownsCompany(session: any, activeCompanyId: string | null | undefined, id: string): boolean {
+  return session?.user?.role === "SUPER_ADMIN" || (!!activeCompanyId && activeCompanyId === id);
+}
 
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("admin", "read");
+    const { authorized, response, session, companyId } = await checkAccess("admin", "read");
     if (!authorized) return response!;
 
     const { id } = await params;
+    if (!ownsCompany(session, companyId, id)) {
+      return NextResponse.json({ error: "Company not found" }, { status: 404 });
+    }
     const company = await prisma.companyMaster.findUnique({
       where: { id },
       include: {
@@ -36,7 +50,17 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (!authorized) return response!;
 
     const { id } = await params;
+    if (!ownsCompany(session, companyId, id)) {
+      return NextResponse.json({ error: "Company not found" }, { status: 404 });
+    }
     const body = await request.json();
+
+    // Brand colour, chosen by the company itself: "#rrggbb", or empty to go
+    // back to the product default.
+    if (body.brandColor !== undefined && body.brandColor !== "" && body.brandColor !== null && !isHexColor(body.brandColor)) {
+      return NextResponse.json({ error: "Brand colour must be a hex colour like #1d4ed8" }, { status: 400 });
+    }
+
     const existing = await prisma.companyMaster.findUnique({ where: { id } });
 
     if (!existing) {
@@ -68,6 +92,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         email: body.email ?? existing.email,
         website: body.website ?? existing.website,
         companyLogoUrl: body.companyLogoUrl ?? existing.companyLogoUrl,
+        brandColor: body.brandColor !== undefined ? body.brandColor || null : existing.brandColor,
         fyStartMonth: body.fyStartMonth ?? existing.fyStartMonth,
         fyStartDate: body.fyStartDate !== undefined ? (body.fyStartDate ? new Date(body.fyStartDate) : null) : existing.fyStartDate,
         fyEndDate: body.fyEndDate !== undefined ? (body.fyEndDate ? new Date(body.fyEndDate) : null) : existing.fyEndDate,
@@ -95,6 +120,9 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
     if (!authorized) return response!;
 
     const { id } = await params;
+    if (!ownsCompany(session, companyId, id)) {
+      return NextResponse.json({ error: "Company not found" }, { status: 404 });
+    }
 
     // Check for linked data before deleting
     const company = await prisma.companyMaster.findUnique({

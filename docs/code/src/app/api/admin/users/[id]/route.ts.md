@@ -33,6 +33,10 @@ Operates on `user`.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## User limit on re-activation
+Setting `isActive: true` on a disabled user takes a seat, so it runs
+`seatLimitError` on the user's company and answers 403 when the plan is full.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

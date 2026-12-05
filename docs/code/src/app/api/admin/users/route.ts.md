@@ -28,6 +28,17 @@ Operates on `user`.
 
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## User limit (plan)
+Before creating a login, `seatLimitError(companyId)` (`src/lib/platform/seats.ts`)
+refuses with 403 when the company's active users already reach its plan's
+`maxUsers`. Companies without a limit (NPipe and every pre-plan company) are
+unaffected.
+
+## Every user has a company
+POST refuses (400) when there is no company. The super admin must open the
+company first. Users created without a company used to read every customer's
+data; with `companyFilter` failing closed they would now see nothing.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

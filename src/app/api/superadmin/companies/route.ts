@@ -6,6 +6,7 @@ import { requireSuperAdmin } from "@/lib/platform/guard";
 import { getCompanyStats, emptyStats } from "@/lib/platform/stats";
 import { createCompanySchema, firstIssue } from "@/lib/platform/schemas";
 import { createAuditLog } from "@/lib/audit";
+import { parseEnabledModules, serializeEnabledModules, trialEndFrom } from "@/lib/platform/modules";
 
 export const dynamic = "force-dynamic";
 
@@ -45,13 +46,21 @@ export async function GET(request: NextRequest) {
         email: true,
         companyLogoUrl: true,
         createdAt: true,
+        status: true,
+        trialEndsAt: true,
+        maxUsers: true,
+        enabledModules: true,
       },
       orderBy: { companyName: "asc" },
     });
 
     const stats = await getCompanyStats(companies.map((c) => c.id));
     return NextResponse.json({
-      companies: companies.map((c) => ({ ...c, stats: stats.get(c.id) ?? emptyStats() })),
+      companies: companies.map(({ enabledModules, ...c }) => ({
+        ...c,
+        modules: parseEnabledModules(enabledModules),
+        stats: stats.get(c.id) ?? emptyStats(),
+      })),
     });
   } catch (error) {
     console.error("[superadmin] list companies failed:", error);
@@ -78,7 +87,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 });
   }
-  const { company, admin } = parsed.data;
+  const { company, admin, plan } = parsed.data;
 
   try {
     const existing = await prisma.user.findUnique({ where: { email: admin.email }, select: { id: true } });
@@ -89,7 +98,18 @@ export async function POST(request: NextRequest) {
     const passwordHash = await bcrypt.hash(admin.password, 10);
 
     const created = await prisma.$transaction(async (tx) => {
-      const newCompany = await tx.companyMaster.create({ data: company, select: { id: true, companyName: true } });
+      // Every onboarded customer starts on a trial; the operator switches it
+      // to ACTIVE once they pay.
+      const newCompany = await tx.companyMaster.create({
+        data: {
+          ...company,
+          status: "TRIAL",
+          trialEndsAt: trialEndFrom(new Date()),
+          maxUsers: plan.maxUsers,
+          enabledModules: serializeEnabledModules(plan.modules),
+        },
+        select: { id: true, companyName: true },
+      });
       const newAdmin = await tx.user.create({
         data: {
           name: admin.name,
@@ -108,7 +128,7 @@ export async function POST(request: NextRequest) {
       tableName: "CompanyMaster",
       recordId: created.company.id,
       action: "CREATE",
-      newValue: `Onboarded by platform admin; first admin ${created.admin.email}`,
+      newValue: `Onboarded by platform admin on a ${plan.maxUsers}-user trial; first admin ${created.admin.email}`,
       userId: guard.session.user.id,
       companyId: created.company.id,
     });

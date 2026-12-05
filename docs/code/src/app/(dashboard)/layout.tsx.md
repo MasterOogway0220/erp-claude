@@ -33,6 +33,10 @@ here, because the topbar's hamburger button also writes it.
   (`product-material-select.tsx`) also persist. That is why those export an
   explicit invalidation function.
 
+## Company brand colour
+Renders `<CompanyBrand />`, which applies the company's chosen brand colour
+to the theme accent variables. See `src/components/layout/company-brand.tsx`.
+
 ## Related
 
 - `src/components/layout/sidebar.tsx`, `topbar.tsx`, `breadcrumbs.tsx`,

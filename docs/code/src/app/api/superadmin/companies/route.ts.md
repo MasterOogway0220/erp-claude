@@ -20,5 +20,10 @@ transaction for a friendly message. The unique index still decides a race
 The new company starts empty: no document number sequences, terms templates or
 masters. Sequences are created lazily by `document-numbering.ts` on first use.
 
+## Plan
+GET rows include `status`, `trialEndsAt`, `maxUsers` and `modules`. POST
+requires `plan` and creates the company as TRIAL ending one month from now
+with the chosen user limit and modules.
+
 ## Related
 `src/lib/platform/schemas.ts`, `src/lib/platform/stats.ts`, `src/lib/audit.ts`.

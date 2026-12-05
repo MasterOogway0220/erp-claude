@@ -16,7 +16,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { StatTile } from "@/components/platform/stat-tile";
 import { OpenDashboardButton } from "@/components/platform/open-dashboard-button";
 import { formatAgo, formatInr } from "@/components/platform/format";
-import type { CompanyDetail } from "@/components/platform/types";
+import type { CompanyDetail, CompanyStatus } from "@/components/platform/types";
+import { ModulePicker, PlanBadge, moduleLabels } from "@/components/platform/plan-controls";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ALL_MODULE_KEYS } from "@/lib/platform/modules";
 
 const EDITABLE = [
   ["companyName", "Company name"],
@@ -116,6 +120,149 @@ function EditDetailsDialog({
   );
 }
 
+function EditPlanDialog({
+  company,
+  onOpenChange,
+}: {
+  company: CompanyDetail["company"];
+  onOpenChange: (open: boolean) => void;
+}) {
+  const invalidate = useInvalidate();
+  const [status, setStatus] = useState<CompanyStatus>(company.status);
+  const [trialEndsAt, setTrialEndsAt] = useState(
+    company.trialEndsAt ? format(new Date(company.trialEndsAt), "yyyy-MM-dd") : ""
+  );
+  const [unlimitedUsers, setUnlimitedUsers] = useState(company.maxUsers === null);
+  const [maxUsers, setMaxUsers] = useState(String(company.maxUsers ?? 5));
+  const [allModules, setAllModules] = useState(company.modules === null);
+  const [modules, setModules] = useState<string[]>(company.modules ?? ALL_MODULE_KEYS);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    setError(null);
+    const limit = Number(maxUsers);
+    if (!unlimitedUsers && (!Number.isInteger(limit) || limit < 1)) {
+      setError("User limit must be a whole number of at least 1.");
+      return;
+    }
+    if (!allModules && modules.length === 0) {
+      setError("Pick at least one module.");
+      return;
+    }
+    if (status === "TRIAL" && !trialEndsAt) {
+      setError("A trial needs an end date.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/superadmin/companies/${company.id}/plan`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status,
+          // End of the chosen day, local time, so "ends 5 Jan" means usable all of 5 Jan.
+          trialEndsAt: trialEndsAt ? new Date(`${trialEndsAt}T23:59:59`).toISOString() : null,
+          maxUsers: unlimitedUsers ? null : limit,
+          modules: allModules ? null : modules,
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(body.error ?? "Could not save the plan.");
+        return;
+      }
+      invalidate(["superadmin"]);
+      toast.success("Plan saved. Signed-in users pick it up within 5 minutes.");
+      onOpenChange(false);
+    } catch {
+      setError("Could not reach the server. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Edit plan</DialogTitle>
+        </DialogHeader>
+        <div className="max-h-[65vh] space-y-5 overflow-y-auto">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="plan-status">Status</Label>
+              <Select value={status} onValueChange={(v) => v && setStatus(v as CompanyStatus)}>
+                <SelectTrigger id="plan-status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="TRIAL">Trial</SelectItem>
+                  <SelectItem value="ACTIVE">Active (paid)</SelectItem>
+                  <SelectItem value="SUSPENDED">Suspended (no one can sign in)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="plan-trial-end">Trial ends</Label>
+              <Input
+                id="plan-trial-end"
+                type="date"
+                value={trialEndsAt}
+                onChange={(e) => setTrialEndsAt(e.target.value)}
+                disabled={status !== "TRIAL"}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="plan-max-users">User limit</Label>
+            <div className="flex items-center gap-4">
+              <Input
+                id="plan-max-users"
+                type="number"
+                min={1}
+                className="w-32"
+                value={maxUsers}
+                onChange={(e) => setMaxUsers(e.target.value)}
+                disabled={unlimitedUsers}
+              />
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={unlimitedUsers} onCheckedChange={(v) => setUnlimitedUsers(v === true)} />
+                No limit
+              </label>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label>Modules</Label>
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={allModules} onCheckedChange={(v) => setAllModules(v === true)} />
+                All modules, including future ones
+              </label>
+            </div>
+            {!allModules && <ModulePicker idPrefix="plan-module" value={modules} onChange={setModules} />}
+          </div>
+        </div>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
+            Cancel
+          </Button>
+          <Button onClick={save} disabled={saving}>
+            {saving ? "Saving..." : "Save plan"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function CompanyDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data, isLoading, isError, error } = useApiQuery<CompanyDetail>(
@@ -123,6 +270,7 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
     `/api/superadmin/companies/${id}`
   );
   const [editing, setEditing] = useState(false);
+  const [editingPlan, setEditingPlan] = useState(false);
 
   if (isError) {
     return (
@@ -172,6 +320,46 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
           </div>
         )}
       </div>
+
+      <section className="rounded-md border">
+        <div className="flex items-center justify-between border-b px-4 py-3">
+          <h3 className="text-sm font-semibold">Plan</h3>
+          {c && (
+            <Button variant="outline" size="sm" onClick={() => setEditingPlan(true)}>
+              Edit plan
+            </Button>
+          )}
+        </div>
+        {isLoading || !c || !s ? (
+          <div className="p-4">
+            <Skeleton className="h-12 w-full" />
+          </div>
+        ) : (
+          <dl className="grid gap-4 p-4 text-sm sm:grid-cols-3">
+            <div>
+              <dt className="text-xs text-muted-foreground">Status</dt>
+              <dd className="mt-1">
+                <PlanBadge status={c.status} trialEndsAt={c.trialEndsAt} />
+                {c.status === "TRIAL" && c.trialEndsAt && (
+                  <span className="ml-2 text-xs text-muted-foreground">
+                    ends {format(new Date(c.trialEndsAt), "d MMM yyyy")}
+                  </span>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Users</dt>
+              <dd className="mt-1 tabular-nums">
+                {s.activeUsers} active of {c.maxUsers ?? "unlimited"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Modules</dt>
+              <dd className="mt-1">{moduleLabels(c.modules)}</dd>
+            </div>
+          </dl>
+        )}
+      </section>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Active users" value={s?.activeUsers ?? 0} hint={s ? `${s.totalUsers} total` : undefined} loading={isLoading} />
@@ -301,6 +489,7 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
       </section>
 
       {c && editing && <EditDetailsDialog company={c} open={editing} onOpenChange={setEditing} />}
+      {c && editingPlan && <EditPlanDialog company={c} onOpenChange={setEditingPlan} />}
     </div>
   );
 }

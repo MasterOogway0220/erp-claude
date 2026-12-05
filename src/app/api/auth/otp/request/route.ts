@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { otpEnabled, otpRequiredFor } from "@/lib/auth/otp-policy";
 import { issueOtp } from "@/lib/auth/otp";
+import { COMPANY_BLOCK_MESSAGE, COMPANY_BLOCK_ERROR, companyBlockReason } from "@/lib/platform/modules";
 
 // Vercel serverless: SMTP handshakes are slow, same allowance as the other
 // mail routes.
@@ -25,7 +26,14 @@ export async function POST(request: NextRequest) {
 
     const user = await prisma.user.findUnique({
       where: { email },
-      select: { email: true, name: true, role: true, isActive: true, passwordHash: true },
+      select: {
+        email: true,
+        name: true,
+        role: true,
+        isActive: true,
+        passwordHash: true,
+        company: { select: { status: true, trialEndsAt: true } },
+      },
     });
 
     // Same response whether the address is unknown, inactive, or the password
@@ -35,6 +43,13 @@ export async function POST(request: NextRequest) {
       !!user && user.isActive && (await bcrypt.compare(password, user.passwordHash));
     if (!passwordOk) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+    }
+
+    // Same plan check as authorize(), so a blocked company is told why and is
+    // not sent a code that could never be used.
+    const block = user!.role === "SUPER_ADMIN" ? null : companyBlockReason(user!.company);
+    if (block) {
+      return NextResponse.json({ error: COMPANY_BLOCK_MESSAGE[COMPANY_BLOCK_ERROR[block]] }, { status: 403 });
     }
 
     // Must match authorize() exactly: telling the browser a code is needed

@@ -21,7 +21,7 @@ onboard companies, watch usage, and open any company's dashboard to support them
 - Company detail: KPIs, 6-month trend, users, recent activity, edit details.
 - Entering a company is audited in that company's log.
 
-### Phase 2: Lifecycle and module access (needs migration)
+### Phase 2: Lifecycle and module access (BUILT 2026-12-05, migration not yet applied)
 `CompanyMaster` gains:
 - `status` enum `TRIAL | ACTIVE | SUSPENDED` (default `ACTIVE`), `trialEndsAt DateTime?`
 - `enabledModules Json?` (null = all modules), `maxUsers Int?`
@@ -34,13 +34,17 @@ Enforcement:
 
 Console: status badge and Suspend/Reactivate, module checkboxes, user limit, trial end.
 
-### Phase 3: Branding
+### Phase 3: Branding (UI part BUILT 2026-12-05; PDFs pending)
 - The customer picks a brand colour and uploads a logo (logo field `companyLogoUrl` already exists).
 - Colour is applied by overriding the `--primary` CSS variable at the tenant layout; logo replaces
   the sidebar logo and the PDF header logo. All hard-coded NPipe logos and names are replaced by
   the company's own.
 
-### Phase 4: Data separation hardening
+### Phase 4: Data separation hardening (IN PROGRESS)
+Done: `companyFilter` fails closed; users can no longer be created without a
+company; company master GET/PATCH/DELETE and list scoped to the caller's own
+company. In progress: audit of every by-id API route.
+
 - `companyFilter(null)` currently returns `{}` (no filter). Make tenant routes fail closed when a
   non-operator has no company.
 - Central Prisma extension that injects `companyId` on the 58 company-owned models.
@@ -56,3 +60,12 @@ Read-only "view as" mode, platform audit log screen, error and health view, rese
 - Tenant ADMIN: `/api/superadmin/*` returns 403, and `/superadmin` redirects to `/`.
 - POST with a used admin email returns 409 and creates no company.
 - Open dashboard lands on `/` scoped to that company, and its audit log shows a `PlatformAccess` row.
+
+## Deploy checklist (Phase 2 onward)
+1. Before deploying, find logins without a company (they will see no data):
+   `SELECT email, role FROM User WHERE companyId IS NULL AND role <> 'SUPER_ADMIN' AND isSandbox = 0;`
+   Assign each to its company: `UPDATE User SET companyId = '<id>' WHERE email = '<email>';`
+2. Apply `prisma/migrations/20261205120000_company_plan_and_branding/migration.sql`
+   (`npx prisma migrate deploy`), and the same ALTER on `sbx_CompanyMaster` (or trigger a sandbox refresh).
+3. Upload NPipe's logo on its Company master if it is not set; the sidebar no longer falls back to the NPipe logo file.
+4. Deploy the code.

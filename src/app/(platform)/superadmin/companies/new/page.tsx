@@ -10,6 +10,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ModulePicker } from "@/components/platform/plan-controls";
+import { ALL_MODULE_KEYS, TRIAL_MONTHS } from "@/lib/platform/modules";
 
 const MIN_PASSWORD = 12;
 
@@ -49,6 +51,8 @@ export default function NewCompanyPage() {
   const invalidate = useInvalidate();
   const [company, setCompany] = useState(EMPTY_COMPANY);
   const [admin, setAdmin] = useState({ name: "", email: "", password: "" });
+  const [maxUsers, setMaxUsers] = useState("5");
+  const [modules, setModules] = useState<string[]>(ALL_MODULE_KEYS);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -65,12 +69,21 @@ export default function NewCompanyPage() {
       setError(`Admin password must be at least ${MIN_PASSWORD} characters.`);
       return;
     }
+    const userLimit = Number(maxUsers);
+    if (!Number.isInteger(userLimit) || userLimit < 1) {
+      setError("User limit must be a whole number of at least 1.");
+      return;
+    }
+    if (modules.length === 0) {
+      setError("Pick at least one module.");
+      return;
+    }
     setSaving(true);
     try {
       const res = await fetch("/api/superadmin/companies", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ company, admin }),
+        body: JSON.stringify({ company, admin, plan: { maxUsers: userLimit, modules } }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -89,7 +102,7 @@ export default function NewCompanyPage() {
 
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6">
-      <PageHeader title="Add company" description="Creates the customer and their first admin login in one step." />
+      <PageHeader title="Add company" description="Creates the customer, their plan and their first admin login in one step." />
 
       <section className="space-y-4 rounded-md border p-4">
         <h3 className="text-sm font-semibold">Company details</h3>
@@ -121,6 +134,31 @@ export default function NewCompanyPage() {
           <Field id="telephoneNo" label="Phone">
             <Input id="telephoneNo" value={company.telephoneNo} onChange={setC("telephoneNo")} />
           </Field>
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-md border p-4">
+        <div>
+          <h3 className="text-sm font-semibold">Plan</h3>
+          <p className="text-xs text-muted-foreground">
+            Starts as a {TRIAL_MONTHS}-month free trial. You can change the limit, modules and status any time
+            from the company page.
+          </p>
+        </div>
+        <Field id="maxUsers" label="User limit *" className="max-w-[12rem]">
+          <Input
+            id="maxUsers"
+            type="number"
+            min={1}
+            required
+            value={maxUsers}
+            onChange={(e) => setMaxUsers(e.target.value)}
+          />
+        </Field>
+        <div className="space-y-2">
+          <Label>Modules *</Label>
+          <ModulePicker idPrefix="new-module" value={modules} onChange={setModules} />
+          <p className="text-xs text-muted-foreground">Dashboard, Masters, Alerts and Admin are always included.</p>
         </div>
       </section>
 

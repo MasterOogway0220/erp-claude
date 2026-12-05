@@ -12,5 +12,9 @@ links to the company page and has Open dashboard.
 Client component, `useApiQuery` key `["superadmin","overview"]`. Skeletons while
 loading, an inline error, and an empty message per list.
 
+## Plans
+The Companies tile shows trial and suspended counts. A "Trials ending" list
+sits above the activity lists, and a red warning lists logins without a company.
+
 ## Related
 `src/app/api/superadmin/overview/route.ts`.

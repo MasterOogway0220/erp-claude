@@ -104,6 +104,12 @@ each comparable against the spec.
 `User`, `CompanyMaster`, `AuditLog`, `DocumentSequence`, `Alert`, `EmailOtp`,
 `StoredFile`, `FinancialYear`.
 
+`CompanyMaster` also carries the SaaS plan (since 2026-12-05): `status`
+(`CompanyStatus`: TRIAL / ACTIVE / SUSPENDED, default ACTIVE), `trialEndsAt`,
+`maxUsers` (null = unlimited), `enabledModules` (JSON array in LongText,
+null = every module) and the company's own `brandColor`. Existing companies
+are ACTIVE with no limits. Rules: `src/lib/platform/modules.ts`.
+
 `User.isSandbox` marks the sandbox login, whose queries run on `sbx_<Table>`
 copies of every table in this schema. Those copies live in the same database
 but are **not models** — they are created by `src/lib/sandbox/refresh.ts`, so

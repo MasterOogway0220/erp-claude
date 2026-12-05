@@ -6,8 +6,9 @@ State that outlives the session. Newest entry on top. Keep the top 40 lines curr
 - Goal: turn the ERP into a sellable SaaS; build the platform console at /superadmin (spec: docs/specs/platform-admin.md)
 - Branch: master (solo dev, direct commits)
 - Done-condition: phase acceptance in the spec
-- Next step: Phase 2 schema (company status, enabled modules, user cap, brand colour). Needs approval and a hand-applied migration (no shadow DB on Hostinger)
-- Blocked on: approval of the Phase 2 schema change
+- Next step: fix findings from the by-id route isolation audit (Phase 4); docs site at /document being built by a separate agent in a worktree
+- Blocked on: nothing. Do NOT push until the deploy checklist in docs/specs/platform-admin.md is done (migration first)
 
 ## Log
+- 2026-12-05 · Phase 2 plans + company branding UI + first Phase 4 fixes · success (local) · tsc clean, no new lint errors, vitest 440 pass · migration written, NOT applied; nothing pushed; signed-in flows not clicked through (live DB lacks the new columns)
 - 2026-12-05 · Phase 1 platform console · success · tsc (source clean), eslint clean, vitest 425 pass incl. 10 new, next build ok, curl signed-out 401/307 · signed-in pages not yet clicked through in a browser (needs operator login)

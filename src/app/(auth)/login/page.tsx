@@ -5,6 +5,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { requestLoginOtp } from "@/lib/auth/otp-client";
 import { DB_DOWN_MESSAGE, databaseIsDown } from "@/lib/auth/db-down";
+import { COMPANY_BLOCK_MESSAGE } from "@/lib/platform/modules";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,6 +61,13 @@ export default function LoginPage() {
       // Vercel's egress IPs on port 3306 when the Remote MySQL allowlist
       // loses them), and the wrong message is what sent people looking in the
       // wrong place for hours.
+      // A suspended company or an ended trial: authorize() throws a known
+      // code, which next-auth passes through as result.error.
+      if (COMPANY_BLOCK_MESSAGE[result.error]) {
+        setError(COMPANY_BLOCK_MESSAGE[result.error]);
+        setLoading(false);
+        return;
+      }
       setError(
         (await databaseIsDown())
           ? DB_DOWN_MESSAGE

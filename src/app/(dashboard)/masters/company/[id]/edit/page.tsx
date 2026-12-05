@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useCompaniesQuery } from "@/hooks/use-masters";
+import { useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageLoading } from "@/components/shared/page-loading";
 import { Button } from "@/components/ui/button";
@@ -62,6 +63,7 @@ interface CompanyFormData {
   telephoneNo: string;
   website: string;
   companyLogoUrl: string;
+  brandColor: string;
   fyStartMonth: number;
   fyStartDate: string;
   fyEndDate: string;
@@ -132,6 +134,7 @@ export default function CompanyEditPage() {
       telephoneNo: company.telephoneNo || "",
       website: company.website || "",
       companyLogoUrl: company.companyLogoUrl || "",
+      brandColor: company.brandColor || "",
       fyStartMonth: company.fyStartMonth ?? 4,
       fyStartDate: toDateInput(company.fyStartDate),
       fyEndDate: toDateInput(company.fyEndDate),
@@ -155,6 +158,8 @@ export default function CompanyEditPage() {
     setLoading(false);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companiesData, companiesLoading, isError, id, router]);
+
+  const queryClient = useQueryClient();
 
   const updateField = (field: keyof CompanyFormData, value: any) => {
     setFormData((prev) => (prev ? { ...prev, [field]: value } : prev));
@@ -255,6 +260,9 @@ export default function CompanyEditPage() {
         const err = await res.json();
         throw new Error(err.error || "Failed to save");
       }
+      // Logo and brand colour are read by the sidebar and layout through the
+      // active-company query; refresh it so the change shows without a reload.
+      queryClient.invalidateQueries({ queryKey: ["active-company"] });
       toast.success("Company updated successfully");
       router.push("/masters/company");
     } catch (error: any) {
@@ -351,6 +359,29 @@ export default function CompanyEditPage() {
               </div>
             )}
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+          </div>
+          {/* Brand colour: the accent used across this company's workspace */}
+          <div className="space-y-1.5">
+            <Label htmlFor="brandColor">Brand Colour</Label>
+            <div className="flex items-center gap-3">
+              <input
+                id="brandColor"
+                type="color"
+                value={formData.brandColor || "#4e6cad"}
+                onChange={(e) => updateField("brandColor", e.target.value)}
+                className="h-9 w-14 cursor-pointer rounded-md border bg-transparent p-1"
+                aria-label="Pick brand colour"
+              />
+              <span className="font-mono text-sm text-muted-foreground">{formData.brandColor || "Default"}</span>
+              {formData.brandColor && (
+                <Button type="button" variant="outline" size="sm" onClick={() => updateField("brandColor", "")}>
+                  <X className="w-4 h-4 mr-1" /> Use default
+                </Button>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Used for buttons, links and highlights for everyone in your company. Applies after saving.
+            </p>
           </div>
         </CardContent>
       </Card>

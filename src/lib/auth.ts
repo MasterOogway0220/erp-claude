@@ -7,6 +7,7 @@ import { parseModuleAccess } from "./access/module-access";
 import { createAuditLog } from "./audit";
 import { OTP_ERRORS, otpEnabled, otpRequiredFor, sessionExpired } from "./auth/otp-policy";
 import { verifyOtp } from "./auth/otp";
+import { COMPANY_BLOCK_ERROR, companyBlockReason, parseEnabledModules } from "./platform/modules";
 
 declare module "next-auth" {
   interface Session {
@@ -17,6 +18,8 @@ declare module "next-auth" {
       role: UserRole;
       companyId: string | null;
       moduleAccess: string[];
+      /** Modules in the company's plan; null = every module (see src/lib/platform/modules.ts). */
+      companyModules: string[] | null;
       /** Sandbox login: every query runs on the sbx_* copies (src/lib/sandbox). */
       isSandbox: boolean;
     };
@@ -29,6 +32,7 @@ declare module "next-auth" {
     role: UserRole;
     companyId: string | null;
     moduleAccess: string[];
+    companyModules: string[] | null;
     isSandbox: boolean;
   }
 }
@@ -39,6 +43,7 @@ declare module "next-auth/jwt" {
     role: UserRole;
     companyId: string | null;
     moduleAccess: string[];
+    companyModules?: string[] | null;
     isSandbox?: boolean;
     verifiedAt?: number;
     /** Sign-in time, set once — the anchor for the absolute 24h session cap. */
@@ -76,7 +81,10 @@ export const authOptions: NextAuthOptions = {
         // password, must still come from the real User table.
         const user = await realPrisma.user.findUnique({
           where: { email: credentials.email },
-          include: { employee: { select: { moduleAccess: true } } },
+          include: {
+            employee: { select: { moduleAccess: true } },
+            company: { select: { status: true, trialEndsAt: true, enabledModules: true } },
+          },
         });
 
         if (!user || !user.isActive) {
@@ -90,6 +98,14 @@ export const authOptions: NextAuthOptions = {
 
         if (!isPasswordValid) {
           throw new Error("Invalid credentials");
+        }
+
+        // The company's plan. Checked after the password so a wrong password
+        // never reveals whether the company is suspended. The platform
+        // operator has no company and is never blocked.
+        if (user.role !== "SUPER_ADMIN") {
+          const block = companyBlockReason(user.company);
+          if (block) throw new Error(COMPANY_BLOCK_ERROR[block]);
         }
 
         // Second factor. Enforced here rather than only in the login page so a
@@ -132,6 +148,7 @@ export const authOptions: NextAuthOptions = {
           role: user.role,
           companyId: user.companyId,
           moduleAccess,
+          companyModules: parseEnabledModules(user.company?.enabledModules),
           isSandbox: user.isSandbox,
         };
       },
@@ -167,6 +184,7 @@ export const authOptions: NextAuthOptions = {
         token.role = user.role;
         token.companyId = user.companyId;
         token.moduleAccess = user.moduleAccess;
+        token.companyModules = user.companyModules;
         token.isSandbox = user.isSandbox;
         token.verifiedAt = Date.now();
         // Stamped once, never refreshed — this is what makes the 24h window
@@ -202,6 +220,7 @@ export const authOptions: NextAuthOptions = {
               companyId: true,
               isSandbox: true,
               employee: { select: { moduleAccess: true } },
+              company: { select: { status: true, trialEndsAt: true, enabledModules: true } },
             },
           });
         } catch (err) {
@@ -217,6 +236,12 @@ export const authOptions: NextAuthOptions = {
         if (!current || !current.isActive) {
           return {} as typeof token;
         }
+        // Suspension or trial end signs the company's users out within one
+        // re-verify interval, the same way deactivation does.
+        if (current.role !== "SUPER_ADMIN" && companyBlockReason(current.company)) {
+          return {} as typeof token;
+        }
+        token.companyModules = parseEnabledModules(current.company?.enabledModules);
         token.role = current.role;
         token.companyId = current.companyId;
         token.isSandbox = current.isSandbox;
@@ -240,6 +265,7 @@ export const authOptions: NextAuthOptions = {
         session.user.role = token.role;
         session.user.companyId = token.companyId;
         session.user.moduleAccess = token.moduleAccess;
+        session.user.companyModules = token.companyModules ?? null;
         session.user.isSandbox = token.isSandbox ?? false;
       }
       return session;

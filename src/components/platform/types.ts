@@ -15,7 +15,17 @@ export interface CompanyStats {
   lastLoginAt: string | null;
 }
 
-export interface CompanyRow {
+export type CompanyStatus = "TRIAL" | "ACTIVE" | "SUSPENDED";
+
+/** Plan fields. `modules` and `maxUsers` null = unrestricted (pre-plan companies such as NPipe). */
+export interface CompanyPlan {
+  status: CompanyStatus;
+  trialEndsAt: string | null;
+  maxUsers: number | null;
+  modules: string[] | null;
+}
+
+export interface CompanyRow extends CompanyPlan {
   id: string;
   companyName: string;
   companyType: string | null;
@@ -29,7 +39,8 @@ export interface CompanyRow {
 }
 
 export interface CompanyDetail {
-  company: {
+  company: CompanyPlan & {
+    brandColor: string | null;
     id: string;
     companyName: string;
     companyType: string | null;
@@ -74,8 +85,16 @@ export interface Overview {
     quotationsThisMonth: number;
     invoicesThisMonth: number;
     invoiceValueThisMonth: number;
+    onTrial: number;
+    suspended: number;
   };
-  mostActive: (Pick<CompanyRow, "id" | "companyName" | "regCity" | "createdAt"> & { stats: CompanyStats })[];
-  quiet: (Pick<CompanyRow, "id" | "companyName" | "regCity" | "createdAt"> & { stats: CompanyStats })[];
-  recentlyAdded: (Pick<CompanyRow, "id" | "companyName" | "regCity" | "createdAt"> & { stats: CompanyStats })[];
+  trialsEnding: OverviewRow[];
+  mostActive: OverviewRow[];
+  quiet: OverviewRow[];
+  recentlyAdded: OverviewRow[];
+  usersWithoutCompany: { id: string; name: string; email: string; role: string; isActive: boolean }[];
 }
+
+export type OverviewRow = Pick<CompanyRow, "id" | "companyName" | "regCity" | "createdAt" | "status" | "trialEndsAt"> & {
+  stats: CompanyStats;
+};

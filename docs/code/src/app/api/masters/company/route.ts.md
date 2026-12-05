@@ -23,6 +23,10 @@ Operates on `companyMaster`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Scoping
+GET returns only the caller's own company for every role except SUPER_ADMIN.
+It used to restrict ADMIN alone, so other roles listed every customer.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

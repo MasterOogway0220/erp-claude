@@ -649,6 +649,16 @@ model CompanyMaster {
   fyStartDate           DateTime?
   isoLogoUrl            String?
   deletedAt             DateTime?
+  /// SaaS plan. Existing companies (NPipe) default to ACTIVE with no limits.
+  status                CompanyStatus          @default(ACTIVE)
+  /// End of the free trial; login is refused after it while status is TRIAL.
+  trialEndsAt           DateTime?
+  /// Max active users; null = unlimited.
+  maxUsers              Int?
+  /// JSON array of module keys (src/lib/platform/modules.ts); null = every module.
+  enabledModules        String?                @db.LongText
+  /// Hex colour chosen by the company for its workspace accent; null = product default.
+  brandColor            String?                @db.VarChar(7)
   alerts                Alert[]
   auditLogs             AuditLog[]
   clientPurchaseOrders  ClientPurchaseOrder[]
@@ -3060,6 +3070,12 @@ model InspectionOfferItemHeat {
   @@unique([inspectionOfferItemId, heatEntryId])
   @@index([inspectionOfferItemId])
   @@index([heatEntryId])
+}
+
+enum CompanyStatus {
+  TRIAL
+  ACTIVE
+  SUSPENDED
 }
 
 enum UserRole {

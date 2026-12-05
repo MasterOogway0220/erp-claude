@@ -17,5 +17,11 @@ that PATCHes only the fields that changed, then invalidates every
 Users are read-only here. Customers manage their own staff from their `/admin`
 panel, and the operator can do the same after Open dashboard.
 
+## Plan section
+Status badge with trial end, users active of the limit, modules. "Edit plan"
+opens a dialog: status, trial end date (end of that day, local time), user
+limit or no limit, modules or "all modules, including future ones". Saves via
+`PATCH ./plan`.
+
 ## Related
 `GET/PATCH /api/superadmin/companies/:id`.

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess, companyFilter, MIN_PASSWORD_LENGTH, userWriteError } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
+import { seatLimitError } from "@/lib/platform/seats";
 import bcrypt from "bcryptjs";
 
 export async function GET(request: NextRequest) {
@@ -77,12 +78,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: roleError }, { status: 403 });
     }
 
-    // ADMIN must assign users to their own company
-    if (userRole === "ADMIN" && !companyId) {
+    // Every user belongs to a company. A user without one used to be created
+    // when the super admin had not opened a company, and such a user could
+    // read every customer's data. The super admin creates platform admins
+    // through the setup route, never here.
+    if (!companyId) {
       return NextResponse.json(
-        { error: "No company assigned. Contact your Super Admin." },
+        {
+          error:
+            userRole === "SUPER_ADMIN"
+              ? "Open a company from the console before adding its users."
+              : "No company assigned. Contact your Super Admin.",
+        },
         { status: 400 }
       );
+    }
+
+    // The company's plan may cap active users (set by the platform operator).
+    const seatError = await seatLimitError(companyId);
+    if (seatError) {
+      return NextResponse.json({ error: seatError }, { status: 403 });
     }
 
     // Check for duplicate email
@@ -106,7 +121,7 @@ export async function POST(request: NextRequest) {
         passwordHash,
         role: role || "SALES",
         phone: phone || null,
-        ...(companyId ? { companyId } : {}),
+        companyId,
       },
       select: {
         id: true,

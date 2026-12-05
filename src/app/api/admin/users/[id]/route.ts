@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess, companyFilter, MIN_PASSWORD_LENGTH, userWriteError } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
+import { seatLimitError } from "@/lib/platform/seats";
 import bcrypt from "bcryptjs";
 
 export async function GET(
@@ -56,7 +57,7 @@ export async function PATCH(
     // Verify user belongs to same company
     const targetUser = await prisma.user.findFirst({
       where: { id, ...companyFilter(companyId) },
-      select: { id: true, role: true },
+      select: { id: true, role: true, isActive: true, companyId: true },
     });
     if (!targetUser) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -80,6 +81,14 @@ export async function PATCH(
         { error: "You cannot deactivate your own account" },
         { status: 400 }
       );
+    }
+
+    // Switching a disabled user back on takes a seat of the company's plan.
+    if (isActive === true && targetUser.isActive === false) {
+      const seatError = await seatLimitError(targetUser.companyId);
+      if (seatError) {
+        return NextResponse.json({ error: seatError }, { status: 403 });
+      }
     }
 
     const updateData: any = {};

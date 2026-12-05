@@ -20,7 +20,8 @@ another company's data.
 |---|---|
 | `checkAccess(module, action)` | Session check + company resolution. Returns `{ authorized, session, response?, companyId }`. |
 | `checkAuth()` | Same, without the module/action arguments. |
-| `companyFilter(companyId)` | `{ companyId }` or `{}`, to spread into a `where`. |
+| `companyFilter(companyId)` | `{ companyId }`, to spread into a `where`. With no company it returns `{ companyId: NO_COMPANY }`, which matches nothing (fails closed). |
+| `NO_COMPANY` | `"__no_company__"`, the never-matching id. |
 | `QA_ROLES`, `MANAGER_ROLES` | Role lists — currently every role. |
 | `MODULE_ACCESS` | The role matrix. Retained as documentation and restore path. |
 | `MIN_PASSWORD_LENGTH` | `12`. The one password minimum for every route that sets a password (same as `/api/auth/change-password`). |
@@ -106,11 +107,14 @@ Normally the user's own `companyId`. **SUPER_ADMIN** may switch companies via
 an `activeCompanyId` cookie, which is how the superadmin portal operates across
 tenants. Everyone else is pinned.
 
-### `companyFilter` returns `{}` for a null company
+### `companyFilter` fails closed for a null company (since 2026-12-05)
 
-That is an intentional widening: SUPER_ADMIN with no company selected sees
-everything. It is also the sharp edge — spreading `companyFilter(undefined)`
-into a `where` silently removes the isolation rather than failing.
+It used to return `{}` for a null company, which removed the isolation
+entirely: a user with no company, or the super admin before opening one, read
+every customer's rows. Once the product was sold to several companies that was
+a cross-customer leak, so it now returns a filter that matches nothing. A
+tenant login without a company therefore sees no data; the super admin
+console's Overview lists such logins so they can be assigned.
 
 The related trap, seen elsewhere in the codebase: passing `undefined` to a
 Prisma `where` field drops that condition entirely. `document-numbering.ts`
@@ -137,6 +141,18 @@ saying so.
   `userWriteError` and check `MIN_PASSWORD_LENGTH`; nothing does it for you.
 - The client-side forms also enforce 12 characters, but only as a convenience;
   the server check is the real one.
+
+## Company plan (module) enforcement
+Role gating is still off, but `checkAccess(module, ...)` now refuses (403
+"This module is not included in your company's plan") a module the company's
+plan excludes. `MODULE_TO_ACCESS_KEY` maps the RBAC module to the plan key
+(`quotation`, `sales`, `purchase`, `inventory`, `quality`, `dispatch`,
+`finance`, `reports`); keys outside that list (masters, admin, alerts) are
+always allowed. A tenant user's plan comes from the session
+(`session.user.companyModules`); for the super admin the opened company is
+read from the DB with `realPrisma`, so the operator sees exactly what the
+customer sees. `checkAuth()` does no module check: routes that use only
+`checkAuth` are not plan-gated. See `src/lib/platform/modules.ts`.
 
 ## Related
 

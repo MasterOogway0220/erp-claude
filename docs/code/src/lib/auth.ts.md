@@ -127,6 +127,21 @@ document's approval hierarchy cannot be mapped directly.
   "write-once" thinking applies — see `deal-owner.ts`.
 - Password comparison is bcrypt; `bcryptjs`, not the native build.
 
+## Company plan at sign-in (since 2026-12-05)
+`authorize()` loads the user's company `status`, `trialEndsAt` and
+`enabledModules`. After the password check (so a wrong password never reveals
+company state), a non-super-admin whose company is SUSPENDED, or on a TRIAL
+whose end has passed, is refused with `COMPANY_SUSPENDED` /
+`COMPANY_TRIAL_EXPIRED`; the login page maps those codes to a message. The
+same check runs in the 5-minute re-verify and blanks the token, so suspending
+a company signs its users out within one interval. The plan's module list is
+stored on the token as `companyModules` (null = every module) and refreshed at
+each re-verify. Rules live in `src/lib/platform/modules.ts`.
+
+**Deploy order:** the authorize query selects the new CompanyMaster columns.
+Apply migration `20261205120000_company_plan_and_branding` before deploying
+this code, or every login fails.
+
 ## Related
 
 - `src/lib/auth/otp-policy.ts`, `otp.ts` — the second factor.

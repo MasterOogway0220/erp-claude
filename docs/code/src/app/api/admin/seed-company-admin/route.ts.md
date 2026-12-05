@@ -33,6 +33,12 @@ Operates on `companyMaster`, `user`.
   via `MIN_PASSWORD_LENGTH`; it was 6 before.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## User limit (plan)
+Before creating a login, `seatLimitError(companyId)` (`src/lib/platform/seats.ts`)
+refuses with 403 when the company's active users already reach its plan's
+`maxUsers`. Companies without a limit (NPipe and every pre-plan company) are
+unaffected.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

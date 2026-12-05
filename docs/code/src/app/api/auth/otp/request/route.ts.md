@@ -20,6 +20,10 @@ Operates on `user`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company plan
+After the password check, a blocked company (suspended or trial ended) gets
+403 with the human message, and no code is sent. Mirrors `authorize()`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

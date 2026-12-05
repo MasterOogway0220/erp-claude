@@ -10,10 +10,11 @@ export async function GET() {
 
     const userRole = session.user?.role;
 
-    // ADMIN users only see their own company; SUPER_ADMIN sees all
+    // Everyone but the platform operator sees only their own company. This
+    // used to restrict ADMIN alone, so every other role listed all customers.
     const where: any = {};
-    if (userRole === "ADMIN" && companyId) {
-      where.id = companyId;
+    if (userRole !== "SUPER_ADMIN") {
+      where.id = companyId ?? "__no_company__";
     }
 
     const companies = await prisma.companyMaster.findMany({

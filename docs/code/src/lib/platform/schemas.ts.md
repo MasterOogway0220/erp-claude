@@ -26,5 +26,10 @@ regex checks the shape, not the checksum.
 `null`. The PATCH route keeps only the keys the caller actually sent; reuse it
 that way or you will blank fields.
 
+## Plan contracts
+`createCompanySchema` now requires `plan: { maxUsers (1..10000), modules (at
+least one known key) }`. `updatePlanSchema` edits status, trialEndsAt,
+maxUsers and modules; null clears a limit; an empty body is rejected.
+
 ## Related
 `platform.test.ts`, `src/app/api/superadmin/companies/*`.

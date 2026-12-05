@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Sidebar } from "@/components/layout/sidebar";
 import { TopBar } from "@/components/layout/topbar";
 import { SandboxBanner } from "@/components/layout/sandbox-banner";
+import { CompanyBrand } from "@/components/layout/company-brand";
 
 function SessionKeepAlive() {
   // SessionProvider's refetchInterval permanently stops once a single poll
@@ -37,6 +38,7 @@ export default function DashboardLayout({
       refetchWhenOffline={false}
     >
       <SessionKeepAlive />
+      <CompanyBrand />
       <TooltipProvider delayDuration={0}>
         <div className="flex min-h-screen">
           <Sidebar />

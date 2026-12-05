@@ -59,6 +59,15 @@ them separately meant two routes to the same place.
 - Open-group state is local; collapsed state is shared with the topbar via
   `src/stores/sidebar-store.ts`.
 
+## Plan filter and company logo (since 2026-12-05)
+Items whose `moduleKey` / `moduleKeys` are outside the company's plan are
+hidden (`visibleSections`); a section with no items left is dropped. Items
+with no key (Dashboard, Alerts, Admin) and the Masters key always show. The
+API refuses those modules anyway; this keeps the menu honest. The brand
+header shows the company's uploaded logo (`useActiveCompany`), or its name
+(initials when collapsed) when no logo is set. The hard-coded NPipe logo is
+gone: NPipe's logo must be uploaded on its Company master to keep showing.
+
 ## Related
 
 - `src/lib/access/module-access.ts` — now only `parseModuleAccess`.

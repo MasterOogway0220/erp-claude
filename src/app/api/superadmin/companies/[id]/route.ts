@@ -4,6 +4,7 @@ import { requireSuperAdmin } from "@/lib/platform/guard";
 import { getCompanyStats, getMonthlyTrend, emptyStats } from "@/lib/platform/stats";
 import { updateCompanySchema, firstIssue } from "@/lib/platform/schemas";
 import { createAuditLog } from "@/lib/audit";
+import { parseEnabledModules } from "@/lib/platform/modules";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,11 @@ const COMPANY_SELECT = {
   telephoneNo: true,
   website: true,
   companyLogoUrl: true,
+  brandColor: true,
+  status: true,
+  trialEndsAt: true,
+  maxUsers: true,
+  enabledModules: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -67,8 +73,9 @@ export async function GET(_request: NextRequest, { params }: Params) {
       }),
     ]);
 
+    const { enabledModules, ...rest } = company;
     return NextResponse.json({
-      company,
+      company: { ...rest, modules: parseEnabledModules(enabledModules) },
       stats: stats.get(id) ?? emptyStats(),
       trend,
       users,
@@ -109,7 +116,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     const exists = await prisma.companyMaster.findFirst({ where: { id, deletedAt: null }, select: { id: true } });
     if (!exists) return NextResponse.json({ error: "Company not found" }, { status: 404 });
 
-    const company = await prisma.companyMaster.update({ where: { id }, data, select: COMPANY_SELECT });
+    const { enabledModules, ...company } = await prisma.companyMaster.update({ where: { id }, data, select: COMPANY_SELECT });
     await createAuditLog({
       tableName: "CompanyMaster",
       recordId: id,
@@ -118,7 +125,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       userId: guard.session.user.id,
       companyId: id,
     });
-    return NextResponse.json({ company });
+    return NextResponse.json({ company: { ...company, modules: parseEnabledModules(enabledModules) } });
   } catch (error) {
     console.error("[superadmin] update company failed:", error);
     return NextResponse.json({ error: "Failed to update company" }, { status: 500 });

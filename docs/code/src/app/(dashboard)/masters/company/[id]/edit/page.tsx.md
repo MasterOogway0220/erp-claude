@@ -19,6 +19,13 @@ Renders the `/masters/company/[id]/edit` screen. 488 lines.
 - Any `Select` needs a non-empty `SelectItem` value; the codebase uses a `"NONE"` sentinel mapped to `""`.
 - Role gating in the UI is cosmetic — the API is the boundary, and its role checks are currently disabled.
 
+## Brand colour
+Below the logo, a colour picker sets the company's brand colour (sent as
+`brandColor`). "Use default" clears it. After saving, the `active-company`
+query is invalidated so the sidebar logo and accent colour update without a
+reload. The company picks its own logo and colour here; the platform console
+does not.
+
 ## Related
 
 - [Module overview](../../../README.md)

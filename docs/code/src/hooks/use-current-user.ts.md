@@ -33,6 +33,10 @@ it will flash the wrong UI.
   cosmetic; the API must enforce it. Note that API-side role enforcement is
   currently disabled — see `rbac.ts`.
 
+## companyModules
+`user.companyModules`: the modules in the company's plan, or null for every
+module. Filled by `src/lib/auth.ts`.
+
 ## Related
 
 - `src/lib/auth.ts` — the session shape.

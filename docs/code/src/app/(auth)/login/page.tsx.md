@@ -69,6 +69,11 @@ a bad password.
 - "Use a different account" resets to step one; the issued code stays valid
   until its TTL.
 
+## Company blocked messages
+When sign-in fails with `COMPANY_SUSPENDED` or `COMPANY_TRIAL_EXPIRED` (thrown
+by `authorize()`), the page shows the matching `COMPANY_BLOCK_MESSAGE` instead
+of "Invalid email or password".
+
 ## Related
 
 - `src/lib/auth/otp-client.ts` — the shared step 1.
