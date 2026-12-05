@@ -17,3 +17,6 @@ and the redirect cannot loop.
 
 ## Related
 `src/components/platform/platform-shell.tsx`, `src/lib/platform/guard.ts`.
+
+## Non-operators
+A signed-in user who is not SUPER_ADMIN (or is the sandbox login) gets a 404, not a redirect into their company's dashboard. Signed-out visitors are sent to `/superadmin/login` by the middleware.

@@ -59,3 +59,6 @@ drifted apart once.
 ## Change (2026-10-22, frontend and API follow-up)
 
 Left panel is solid `#0f172a` (no gradient, no grid pattern overlay).
+
+## Who can sign in here
+Only the platform operator: the page sends `portal: "platform"` and the server refuses everyone else. The old client-side role check (sign in, then try to sign out) was removed: its sign-out never worked, so company users stayed signed in.

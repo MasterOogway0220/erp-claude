@@ -308,11 +308,6 @@ export default function LoginPage() {
             </CardContent>
           </Card>
 
-          <p className="text-center text-xs text-muted-foreground">
-            <a href="/superadmin/login" className="text-muted-foreground/60 hover:text-muted-foreground hover:underline transition-colors">
-              Super Admin Portal
-            </a>
-          </p>
         </div>
       </div>
     </div>

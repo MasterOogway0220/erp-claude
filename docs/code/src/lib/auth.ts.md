@@ -152,3 +152,6 @@ this code, or every login fails.
 
 ## Company login links
 `authorize()` accepts an optional `companySlug` credential, sent only by a company's own login page. When present, after the password check, the user must belong to that company (`companyLinkAllows`); otherwise the same "Invalid credentials" as a wrong password. The super admin cannot sign in on a company page. The shared `/login` never sends it, so its behaviour is unchanged.
+
+## Console sign-in (portal: platform)
+The `/superadmin/login` page sends `portal: "platform"`. Any account that is not SUPER_ADMIN is refused with the same "Invalid credentials" as a wrong password, before a session exists. Before this, a company admin's correct password on that page signed them in to their company. Test: `src/lib/auth.portal.test.ts`.

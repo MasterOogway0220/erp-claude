@@ -4,7 +4,7 @@ Companion explainers for every code file, mirroring the source tree. See
 [CONVENTIONS.md](./CONVENTIONS.md) for structure and depth, and the repo root
 `CLAUDE.md` for the standing rule that keeps them true.
 
-## Coverage: 636 / 636 ✅
+## Coverage: 637 / 637 ✅
 
 Every `.ts`, `.tsx` and `.prisma` file under `src/`, `prisma/` and `scripts/`
 has a doc at the mirrored path. Test files are covered by the doc for what they
@@ -290,6 +290,7 @@ The ERP is sold to many companies; `SUPER_ADMIN` is the operator, each
   [`api/public/company-logo`](./src/app/api/public/company-logo/[slug]/route.ts.md),
   [`api/superadmin/companies/[id]/access`](./src/app/api/superadmin/companies/[id]/access/route.ts.md),
   [`login-access.tsx`](./src/components/platform/login-access.tsx.md) (console section).
+- [`scripts/set-super-admin.ts`](./scripts/set-super-admin.ts.md): create or reset the platform operator account.
 - Per-company catalog: [`catalog-scope.ts`](./src/lib/masters/catalog-scope.ts.md) (who sees which rows),
   [`catalog-templates.ts`](./src/lib/masters/catalog-templates.ts.md) +
   [`catalog-import.ts`](./src/lib/masters/catalog-import.ts.md) (Excel templates and parsing),

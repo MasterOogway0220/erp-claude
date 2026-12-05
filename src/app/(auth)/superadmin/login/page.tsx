@@ -66,6 +66,7 @@ export default function SuperAdminLoginPage() {
       email,
       password,
       otp: code,
+      portal: "platform",
       redirect: false,
     });
 
@@ -81,22 +82,8 @@ export default function SuperAdminLoginPage() {
       );
       setLoading(false);
     } else {
-      // Verify the user is a SUPER_ADMIN
-      try {
-        const res = await fetch("/api/auth/session");
-        const session = await res.json();
-        if (session?.user?.role !== "SUPER_ADMIN") {
-          // Sign out non-super-admin users
-          await signIn("credentials", { redirect: false }); // This will fail and clear
-          setError("Access denied. This portal is for Super Admins only.");
-          setLoading(false);
-          // Force sign out
-          await fetch("/api/auth/signout", { method: "POST" });
-          return;
-        }
-      } catch {
-        // proceed anyway
-      }
+      // The server only signs in the platform operator on this page
+      // (portal: "platform" in authorize), so success means a super admin.
       router.push("/superadmin");
       router.refresh();
     }

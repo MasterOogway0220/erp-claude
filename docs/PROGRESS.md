@@ -10,6 +10,7 @@ State that outlives the session. Newest entry on top. Keep the top 40 lines curr
 - Blocked on: nothing. Migrations 120000-150000 applied to live DB and master pushed (f8b1dba) on 2026-12-05
 
 ## Log
+- 2026-12-05 · SECURITY: /superadmin/login signed company users in to their company (broken client-side sign-out); now refused server-side (portal: platform), non-operators get 404 on /superadmin, signed-out /superadmin goes to its own sign-in, console link removed from /login; scripts/set-super-admin.ts · success (local) · vitest +3, build ok, curl redirects ok · super admin account not yet created (user runs script)
 - 2026-12-05 · Deployed: migrations 120000/130000/140000/150000 applied by user (prisma migrate deploy), master pushed to origin (f8b1dba) · success · local smoke after migrate ok · production not yet clicked through; sandbox sbx_ tables get new columns at nightly refresh
 - 2026-12-05 · Per-company catalog masters + Excel import (7 catalogs), NPipe shared catalog unchanged (pinned by tests) · success (local) · vitest 530 pass, build ok, no lint delta · migration 20261205150000 NOT applied; import UI not clicked through (needs migration)
 - 2026-12-05 · Document numbers unique per company; onboarded companies get own counters (QTN prefix), never the legacy one; NPipe numbering pinned by test · success (local) · migration 20261205140000 NOT applied

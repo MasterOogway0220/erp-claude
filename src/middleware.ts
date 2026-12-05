@@ -56,6 +56,15 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
     }
     return NextResponse.next();
   }
+  // The platform console has its own sign-in page. It must be reachable while
+  // signed out, and a signed-out visit to the console goes there, never to the
+  // companies' /login (where a company user signing in would land in their
+  // company's dashboard). The (platform) layout checks the role.
+  if (req.nextUrl.pathname.startsWith("/superadmin")) {
+    if (req.nextUrl.pathname === "/superadmin/login") return NextResponse.next();
+    const token = await getToken({ req });
+    if (!token?.id) return NextResponse.redirect(new URL("/superadmin/login", req.url));
+  }
   return pages(req as NextRequestWithAuth, event);
 }
 

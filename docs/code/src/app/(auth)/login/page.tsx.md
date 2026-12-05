@@ -83,3 +83,6 @@ of "Invalid email or password".
 ## Change (2026-10-22, frontend and API follow-up)
 
 Left panel is a solid navy colour (no gradient, no SVG pattern overlay). The three-item feature list with icons was removed, along with the `FeatureItem` helper.
+
+## No console link
+The "Super Admin Portal" link at the bottom was removed (2026-12-05) at the owner's request: the shared sign-in page does not advertise the platform console.

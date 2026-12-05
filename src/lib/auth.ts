@@ -74,6 +74,8 @@ export const authOptions: NextAuthOptions = {
         // Set only by a company's own login page (/c/<slug>/login or its
         // custom domain). The shared /login never sends it.
         companySlug: { label: "Company", type: "text" },
+        // Set only by the platform console's sign-in page (/superadmin/login).
+        portal: { label: "Portal", type: "text" },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
@@ -101,6 +103,14 @@ export const authOptions: NextAuthOptions = {
         );
 
         if (!isPasswordValid) {
+          throw new Error("Invalid credentials");
+        }
+
+        // The platform console's sign-in page admits only the platform
+        // operator. Refused here, before any session exists: a company user's
+        // correct password on that page signs them in to nothing. Same message
+        // as a wrong password, so the page reveals nothing about the account.
+        if (credentials.portal === "platform" && user.role !== "SUPER_ADMIN") {
           throw new Error("Invalid credentials");
         }
 

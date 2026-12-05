@@ -102,3 +102,6 @@ done
 
 ## Custom domains
 `/login` is in the matcher only for this: on a host that is not the main app's (`isPrimaryHost`: localhost, `*.vercel.app`, `NEXTAUTH_URL`'s host, `PRIMARY_HOSTS`), `/login` is rewritten to `/domain-login`, which shows the company whose custom domain it is. On the main hosts `/login` passes straight through, untouched, and is never sent through `withAuth`.
+
+## /superadmin
+`/superadmin/login` is reachable signed out. Any other `/superadmin` path without a session redirects to `/superadmin/login`, never to the companies' `/login`.
