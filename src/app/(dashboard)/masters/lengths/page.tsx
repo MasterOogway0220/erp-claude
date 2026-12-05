@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/shared/page-header";
+import { CatalogImport } from "@/components/masters/catalog-import";
+import { useActiveCompany } from "@/hooks/use-active-company";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -23,6 +25,8 @@ interface LengthEntry {
 }
 
 export default function LengthsPage() {
+  // Excel upload only for companies with their own catalog; NPipe's page renders exactly as before.
+  const ownCatalog = useActiveCompany().company?.ownCatalog === true;
   const router = useRouter();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -70,7 +74,9 @@ export default function LengthsPage() {
       <PageHeader
         title="Length Master"
         description="Manage standard pipe length options"
-      />
+      >
+        {ownCatalog ? <CatalogImport kinds={["lengths"]} /> : null}
+      </PageHeader>
 
       {/* Search and Actions */}
       <div className="flex items-center justify-between gap-4">

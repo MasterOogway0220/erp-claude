@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
+import { catalogScope, inCatalog } from "@/lib/masters/catalog-scope";
 import { cachedMasterRead } from "@/lib/cache/master-cache";
 import { createAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
@@ -7,17 +8,18 @@ import { invalidateMasters } from "@/lib/cache/master-cache";
 
 export async function GET() {
   try {
-    const { authorized, response } = await checkAccess("masters", "read");
+    const { authorized, response, companyId } = await checkAccess("masters", "read");
     if (!authorized) return response!;
 
-    // No companyFilter on this query — the UOM list is global, so every
-    // company shares one cache entry rather than each holding a copy.
+    // Shared-catalog companies (NPipe) share one cache entry, as before; a
+    // company with its own catalog has its own (src/lib/masters/catalog-scope.ts).
+    const scope = await catalogScope(companyId);
     const units = await cachedMasterRead({
       tag: "units",
-      companyId: null,
+      companyId: scope.cacheKey,
       read: () =>
         prisma.uomMaster.findMany({
-          where: { isActive: true },
+          where: inCatalog(scope, { isActive: true }),
           orderBy: { name: "asc" },
         }),
     });
@@ -34,7 +36,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { authorized, session, response } = await checkAccess("masters", "write");
+    const { authorized, session, response, companyId } = await checkAccess("masters", "write");
     if (!authorized) return response!;
 
     const body = await request.json();
@@ -46,8 +48,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Codes are unique within a catalog. Checked here because the per-company
+    // index does not stop two shared-catalog rows (companyId NULL) colliding.
+    const scope = await catalogScope(companyId);
+    if (await prisma.uomMaster.count({ where: inCatalog(scope, { code: body.code }) })) {
+      return NextResponse.json({ error: "Unit code already exists" }, { status: 400 });
+    }
+
     const unit = await prisma.uomMaster.create({
       data: {
+        companyId: scope.own ? scope.companyId : null,
         code: body.code,
         name: body.name,
         isActive: body.isActive ?? true,

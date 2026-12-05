@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
+import { catalogScope, inCatalog } from "@/lib/masters/catalog-scope";
 import { cachedMasterRead } from "@/lib/cache/master-cache";
 import { createAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
@@ -7,17 +8,18 @@ import { invalidateMasters } from "@/lib/cache/master-cache";
 
 export async function GET() {
   try {
-    const { authorized, response } = await checkAccess("masters", "read");
+    const { authorized, response, companyId } = await checkAccess("masters", "read");
     if (!authorized) return response!;
 
-    // No companyFilter on this query — GST rates are global, so every
-    // company shares one cache entry.
+    // Shared-catalog companies (NPipe) share one cache entry, as before; a
+    // company with its own catalog has its own (src/lib/masters/catalog-scope.ts).
+    const scope = await catalogScope(companyId);
     const taxRates = await cachedMasterRead({
       tag: "tax-rates",
-      companyId: null,
+      companyId: scope.cacheKey,
       read: () =>
         prisma.taxMaster.findMany({
-          where: { isActive: true },
+          where: inCatalog(scope, { isActive: true }),
           orderBy: { name: "asc" },
         }),
     });
@@ -34,8 +36,9 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { authorized, session, response } = await checkAccess("masters", "write");
+    const { authorized, session, response, companyId } = await checkAccess("masters", "write");
     if (!authorized) return response!;
+    const scope = await catalogScope(companyId);
 
     const body = await request.json();
 
@@ -48,6 +51,7 @@ export async function POST(request: NextRequest) {
 
     const taxRate = await prisma.taxMaster.create({
       data: {
+        companyId: scope.own ? scope.companyId : null,
         code: body.code || null,
         name: body.name,
         percentage: body.percentage,

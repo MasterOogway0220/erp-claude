@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useReferenceQuery, useInvalidate } from "@/hooks/use-api-query";
 import { PageHeader } from "@/components/shared/page-header";
+import { CatalogImport } from "@/components/masters/catalog-import";
+import { useActiveCompany } from "@/hooks/use-active-company";
 import { DataTable, Column } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,6 +67,8 @@ const emptyForm: TaxFormData = {
 const TAX_TYPES = ["CGST", "SGST", "IGST", "ZERO_RATED"];
 
 export default function TaxMasterPage() {
+  // Excel upload only for companies with their own catalog; NPipe's page renders exactly as before.
+  const ownCatalog = useActiveCompany().company?.ownCatalog === true;
   // Master data: cached and shared with every other screen reading the
   // same list, rather than refetched on each visit.
   const { data, isLoading: loading } = useReferenceQuery<{ taxRates: TaxRate[] }>(
@@ -254,6 +258,7 @@ export default function TaxMasterPage() {
         title="Tax Master"
         description="Manage GST rates, tax types, and HSN codes"
       >
+        {ownCatalog ? <CatalogImport kinds={["tax"]} /> : null}
         <Button onClick={handleOpenCreate}>
           <Plus className="h-4 w-4 mr-2" />
           Add Tax Rate

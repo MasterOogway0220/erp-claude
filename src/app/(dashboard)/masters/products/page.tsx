@@ -5,6 +5,9 @@ import { useReferenceQuery } from "@/hooks/use-api-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/shared/page-header";
+import { CatalogImport } from "@/components/masters/catalog-import";
+import { useActiveCompany } from "@/hooks/use-active-company";
+import type { CatalogKind } from "@/lib/masters/catalog-templates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,7 +57,17 @@ export default function ProductMasterPage() {
   );
 }
 
+const IMPORT_KINDS: Record<MainTab, CatalogKind[]> = {
+  pipes: ["products", "dimensional-standards"],
+  sizes: ["sizes"],
+  lengths: ["lengths"],
+  units: ["units"],
+  "additional-specs": ["additional-specs"],
+};
+
 function ProductMasterContent() {
+  // Excel upload only for companies with their own catalog; NPipe's page renders exactly as before.
+  const ownCatalog = useActiveCompany().company?.ownCatalog === true;
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -93,7 +106,9 @@ function ProductMasterContent() {
       <PageHeader
         title="Product Master"
         description={tabLabel[activeTab]}
-      />
+      >
+        {ownCatalog ? <CatalogImport key={activeTab} kinds={IMPORT_KINDS[activeTab]} /> : null}
+      </PageHeader>
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <TabsList className="flex-wrap h-auto">

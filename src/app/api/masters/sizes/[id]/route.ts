@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { catalogScope, catalogRow } from "@/lib/masters/catalog-scope";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(
@@ -13,8 +14,9 @@ export async function GET(
 
     const { id } = await params;
 
-    const size = await prisma.sizeMaster.findUnique({
-      where: { id },
+    const scope = await catalogScope(companyId);
+    const size = await prisma.sizeMaster.findFirst({
+      where: catalogRow(scope, id),
     });
 
     if (!size) {
@@ -43,6 +45,11 @@ export async function PATCH(
     if (!authorized) return response!;
 
     const { id } = await params;
+    const scope = await catalogScope(companyId);
+    if (!(await prisma.sizeMaster.count({ where: catalogRow(scope, id) }))) {
+      return NextResponse.json({ error: "Size not found" }, { status: 404 });
+    }
+
     const body = await request.json();
 
     const size = await prisma.sizeMaster.update({
@@ -86,8 +93,9 @@ export async function DELETE(
 
     const { id } = await params;
 
-    const size = await prisma.sizeMaster.findUnique({
-      where: { id },
+    const scope = await catalogScope(companyId);
+    const size = await prisma.sizeMaster.findFirst({
+      where: catalogRow(scope, id),
       select: {
         sizeLabel: true,
         _count: { select: { quotationItems: true } },

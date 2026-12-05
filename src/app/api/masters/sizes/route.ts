@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PipeType } from "@prisma/client";
 import { createAuditLog } from "@/lib/audit";
+import { catalogScope, catalogRow, inCatalog } from "@/lib/masters/catalog-scope";
 import { checkAccess } from "@/lib/rbac";
 
 export async function GET(request: NextRequest) {
@@ -13,7 +14,8 @@ export async function GET(request: NextRequest) {
     const pipeType = searchParams.get("pipeType") as PipeType | null;
     const search = searchParams.get("search") || "";
 
-    // Catalog data is global — shared across company entities.
+    // The shared catalog or the company's own (src/lib/masters/catalog-scope.ts).
+    const scope = await catalogScope(companyId);
     const where: any = {};
     if (pipeType) {
       where.pipeType = pipeType;
@@ -36,7 +38,7 @@ export async function GET(request: NextRequest) {
     }
 
     const sizes = await prisma.sizeMaster.findMany({
-      where,
+      where: inCatalog(scope, where),
       orderBy: { sizeLabel: "asc" },
     });
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { catalogScope, inCatalog } from "@/lib/masters/catalog-scope";
 
 // Additional specs mapped per product from PRODUCT SPEC MASTER - 1.xlsx
 const PRODUCT_ADDITIONAL_SPECS: Record<string, string[]> = {
@@ -62,7 +63,10 @@ export async function POST() {
     const { authorized, response, companyId } = await checkAccess("masters", "write");
     if (!authorized) return response!;
 
-    const existing = await prisma.additionalSpecOption.count();
+    // Counted within the caller's catalog, so a company with its own catalog
+    // can seed the standard list into it.
+    const scope = await catalogScope(companyId);
+    const existing = await prisma.additionalSpecOption.count({ where: inCatalog(scope) });
     if (existing > 0) {
       return NextResponse.json(
         { error: `Additional specs already has ${existing} records. Delete existing before re-seeding.` },

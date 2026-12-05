@@ -24,3 +24,6 @@ Renders the `/masters/sizes` screen. 199 lines.
 
 - [Module overview](../README.md)
 - `src/components/shared/` — `DataTable`, `PageHeader`, `SmartCombobox`
+
+## Excel import
+Shows `CatalogImport` in the page header only when the active company keeps its own catalog. For NPipe nothing is rendered, so the page is unchanged.

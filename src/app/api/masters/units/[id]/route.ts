@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
+import { catalogScope, catalogRow, inCatalog, usageScope } from "@/lib/masters/catalog-scope";
 import { createAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { invalidateMasters } from "@/lib/cache/master-cache";
@@ -9,13 +10,14 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("masters", "read");
+    const { authorized, response, companyId } = await checkAccess("masters", "read");
     if (!authorized) return response!;
 
     const { id } = await params;
 
-    const unit = await prisma.uomMaster.findUnique({
-      where: { id },
+    const scope = await catalogScope(companyId);
+    const unit = await prisma.uomMaster.findFirst({
+      where: catalogRow(scope, id),
     });
 
     if (!unit) {
@@ -37,11 +39,18 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, session, response } = await checkAccess("masters", "write");
+    const { authorized, session, response, companyId } = await checkAccess("masters", "write");
     if (!authorized) return response!;
 
     const { id } = await params;
+    const scope = await catalogScope(companyId);
+    if (!(await prisma.uomMaster.count({ where: catalogRow(scope, id) }))) {
+      return NextResponse.json({ error: "Unit not found" }, { status: 404 });
+    }
     const body = await request.json();
+    if (body.code && (await prisma.uomMaster.count({ where: inCatalog(scope, { code: body.code, NOT: { id } }) }))) {
+      return NextResponse.json({ error: "Unit code already exists" }, { status: 400 });
+    }
 
     const unit = await prisma.uomMaster.update({
       where: { id },
@@ -81,13 +90,14 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, session, response } = await checkAccess("masters", "delete");
+    const { authorized, session, response, companyId } = await checkAccess("masters", "delete");
     if (!authorized) return response!;
 
     const { id } = await params;
 
-    const unit = await prisma.uomMaster.findUnique({
-      where: { id },
+    const scope = await catalogScope(companyId);
+    const unit = await prisma.uomMaster.findFirst({
+      where: catalogRow(scope, id),
       select: { code: true },
     });
 
@@ -97,8 +107,8 @@ export async function DELETE(
 
     // Proactive linked-record check
     const [quotationItemCount, prItemCount] = await Promise.all([
-      prisma.quotationItem.count({ where: { uom: unit.code } }),
-      prisma.pRItem.count({ where: { uom: unit.code } }),
+      prisma.quotationItem.count({ where: { uom: unit.code, ...usageScope(scope, "quotation") } }),
+      prisma.pRItem.count({ where: { uom: unit.code, ...usageScope(scope, "purchaseRequisition") } }),
     ]);
     const linkedUomCount = quotationItemCount + prItemCount;
     if (linkedUomCount > 0) {

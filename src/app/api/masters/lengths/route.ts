@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { catalogScope, catalogRow, inCatalog } from "@/lib/masters/catalog-scope";
 
 export async function GET(request: NextRequest) {
   try {
@@ -11,10 +12,11 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") || "";
 
+    const scope = await catalogScope(companyId);
     const where = search ? { label: { contains: search } } : {};
 
     const lengths = await prisma.lengthMaster.findMany({
-      where,
+      where: inCatalog(scope, where),
       orderBy: { label: "asc" },
     });
 
@@ -41,6 +43,14 @@ export async function POST(request: NextRequest) {
         { error: "Label is required" },
         { status: 400 }
       );
+    }
+
+    // Labels are unique within a catalog. The database enforces it per
+    // company; this keeps the shared catalog unique across its companies, as
+    // the old global index did.
+    const scope = await catalogScope(companyId);
+    if (await prisma.lengthMaster.count({ where: inCatalog(scope, { label }) })) {
+      return NextResponse.json({ error: "A length with this label already exists" }, { status: 400 });
     }
 
     const newLength = await prisma.lengthMaster.create({

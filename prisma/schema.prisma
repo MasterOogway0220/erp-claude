@@ -226,7 +226,7 @@ model AdditionalSpecOption {
   updatedAt DateTime @updatedAt
   companyId String?
 
-  @@unique([product, specName])
+  @@unique([companyId, product, specName])
   @@index([product])
 }
 
@@ -265,11 +265,13 @@ model TestingMaster {
 
 model LengthMaster {
   id        String    @id @default(cuid())
-  label     String    @unique
+  label     String
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   companyId String?
   deletedAt DateTime?
+
+  @@unique([companyId, label])
 }
 
 model TaxMaster {
@@ -284,6 +286,10 @@ model TaxMaster {
   isActive      Boolean   @default(true)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  /// Owner when the company keeps its own catalog; NULL = shared catalog.
+  companyId     String?
+
+  @@index([companyId])
 }
 
 model CurrencyMaster {
@@ -299,11 +305,16 @@ model CurrencyMaster {
 
 model UomMaster {
   id        String   @id @default(cuid())
-  code      String   @unique
+  code      String
   name      String
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  /// Owner when the company keeps its own catalog; NULL = shared catalog.
+  companyId String?
+
+  @@unique([companyId, code])
+  @@index([companyId])
 }
 
 model PaymentTermsMaster {
@@ -390,12 +401,14 @@ model CertificationTypeMaster {
 model DimensionalStandardMaster {
   id        String              @id @default(cuid())
   name      String
-  code      String              @unique
+  code      String
   createdAt DateTime            @default(now())
   updatedAt DateTime            @updatedAt
   companyId String?
   deletedAt DateTime?
   products  ProductSpecMaster[]
+
+  @@unique([companyId, code])
 }
 
 model TransporterMaster {
@@ -663,6 +676,10 @@ model CompanyMaster {
   loginSlug             String?                @unique @db.VarChar(60)
   /// Optional own domain (erp.acme.com) whose /login shows this company's page.
   customDomain          String?                @unique @db.VarChar(253)
+  /// true: the company keeps its own catalog (products, sizes, units, tax...).
+  /// Set for companies onboarded from the console. Existing companies (NPipe)
+  /// are false and keep sharing the original catalog.
+  ownCatalog            Boolean                @default(false)
   alerts                Alert[]
   auditLogs             AuditLog[]
   clientPurchaseOrders  ClientPurchaseOrder[]

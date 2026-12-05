@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { invalidateMasters } from "@/lib/cache/master-cache";
 import { checkAccess } from "@/lib/rbac";
+import { catalogScope, catalogRow } from "@/lib/masters/catalog-scope";
 import { createAuditLog } from "@/lib/audit";
 
 export async function PATCH(
@@ -10,8 +11,9 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
-    const { authorized, session, response } = await checkAccess("masters", "write");
+    const { authorized, session, response, companyId } = await checkAccess("masters", "write");
     if (!authorized) return response!;
+    const scope = await catalogScope(companyId);
 
     const body = await request.json();
 
@@ -19,7 +21,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
 
-    const existing = await prisma.taxMaster.findUnique({ where: { id } });
+    const existing = await prisma.taxMaster.findFirst({ where: catalogRow(scope, id) });
     if (!existing) {
       return NextResponse.json({ error: "Tax rate not found" }, { status: 404 });
     }
@@ -54,11 +56,12 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const { authorized, session, response } = await checkAccess("masters", "delete");
+    const { authorized, session, response, companyId } = await checkAccess("masters", "delete");
     if (!authorized) return response!;
+    const scope = await catalogScope(companyId);
 
-    const existing = await prisma.taxMaster.findUnique({
-      where: { id },
+    const existing = await prisma.taxMaster.findFirst({
+      where: catalogRow(scope, id),
       select: { name: true, percentage: true },
     });
     if (!existing) {
@@ -67,7 +70,7 @@ export async function DELETE(
 
     // Proactive linked-record check
     const linkedQuotations = await prisma.quotation.count({
-      where: { taxRate: existing.percentage },
+      where: { taxRate: existing.percentage, ...(scope.own ? { companyId: scope.companyId } : {}) },
     });
     if (linkedQuotations > 0) {
       return NextResponse.json(

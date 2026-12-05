@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { catalogScope, catalogRow, usageScope } from "@/lib/masters/catalog-scope";
 
 export async function GET(
   request: NextRequest,
@@ -12,8 +13,9 @@ export async function GET(
     const { authorized, response, companyId } = await checkAccess("masters", "read");
     if (!authorized) return response!;
 
+    const scope = await catalogScope(companyId);
     const product = await prisma.productSpecMaster.findFirst({
-      where: { id },
+      where: catalogRow(scope, id),
       include: { dimensionalStandard: true },
     });
 
@@ -37,8 +39,19 @@ export async function PATCH(
     const { authorized, session, response, companyId } = await checkAccess("masters", "write");
     if (!authorized) return response!;
 
+    const scope = await catalogScope(companyId);
+    if (!(await prisma.productSpecMaster.count({ where: catalogRow(scope, id) }))) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
     const body = await request.json();
     const { product, category, specification, grade, material, additionalSpec, ends, size, length, dimensionalStandardId } = body;
+    if (
+      dimensionalStandardId &&
+      !(await prisma.dimensionalStandardMaster.count({ where: catalogRow(scope, dimensionalStandardId) }))
+    ) {
+      return NextResponse.json({ error: "Dimensional standard not found" }, { status: 404 });
+    }
 
     const updated = await prisma.productSpecMaster.update({
       where: { id },
@@ -81,8 +94,9 @@ export async function DELETE(
     const { authorized, session, response, companyId } = await checkAccess("masters", "delete");
     if (!authorized) return response!;
 
-    const product = await prisma.productSpecMaster.findUnique({
-      where: { id },
+    const scope = await catalogScope(companyId);
+    const product = await prisma.productSpecMaster.findFirst({
+      where: catalogRow(scope, id),
       select: { product: true, material: true },
     });
 
@@ -91,9 +105,9 @@ export async function DELETE(
     }
 
     const [quotationItemCount, soItemCount, poItemCount] = await Promise.all([
-      prisma.quotationItem.count({ where: { product: product.product } }),
-      prisma.salesOrderItem.count({ where: { product: product.product } }),
-      prisma.pOItem.count({ where: { product: product.product } }),
+      prisma.quotationItem.count({ where: { product: product.product, ...usageScope(scope, "quotation") } }),
+      prisma.salesOrderItem.count({ where: { product: product.product, ...usageScope(scope, "salesOrder") } }),
+      prisma.pOItem.count({ where: { product: product.product, ...usageScope(scope, "purchaseOrder") } }),
     ]);
     const linkedCount = quotationItemCount + soItemCount + poItemCount;
     if (linkedCount > 0) {

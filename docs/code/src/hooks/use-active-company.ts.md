@@ -12,3 +12,6 @@ the switchers do a full page load, which starts a fresh cache. Keep it that way.
 
 ## Related
 `src/components/layout/sidebar.tsx`, `src/components/layout/company-brand.tsx`, company edit page (invalidates `["active-company"]` after save).
+
+## ownCatalog
+`ActiveCompany.ownCatalog`: true when the company keeps its own catalog masters.

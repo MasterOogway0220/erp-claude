@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { catalogScope, catalogRow, inCatalog } from "@/lib/masters/catalog-scope";
 
 export async function GET(
   request: NextRequest,
@@ -12,8 +13,9 @@ export async function GET(
     const { authorized, response, companyId } = await checkAccess("masters", "read");
     if (!authorized) return response!;
 
-    const standard = await prisma.dimensionalStandardMaster.findUnique({
-      where: { id },
+    const scope = await catalogScope(companyId);
+    const standard = await prisma.dimensionalStandardMaster.findFirst({
+      where: catalogRow(scope, id),
       include: {
         products: { select: { id: true, product: true } },
       },
@@ -42,7 +44,15 @@ export async function PATCH(
     const { authorized, session, response, companyId } = await checkAccess("masters", "write");
     if (!authorized) return response!;
 
+    const scope = await catalogScope(companyId);
+    if (!(await prisma.dimensionalStandardMaster.count({ where: catalogRow(scope, id) }))) {
+      return NextResponse.json({ error: "Dimensional standard not found" }, { status: 404 });
+    }
+
     const body = await request.json();
+    if (body.code && (await prisma.dimensionalStandardMaster.count({ where: inCatalog(scope, { code: body.code, NOT: { id } }) }))) {
+      return NextResponse.json({ error: "A dimensional standard with this code already exists" }, { status: 400 });
+    }
 
     const updated = await prisma.dimensionalStandardMaster.update({
       where: { id },
@@ -85,8 +95,9 @@ export async function DELETE(
     const { authorized, session, response, companyId } = await checkAccess("masters", "delete");
     if (!authorized) return response!;
 
-    const standard = await prisma.dimensionalStandardMaster.findUnique({
-      where: { id },
+    const scope = await catalogScope(companyId);
+    const standard = await prisma.dimensionalStandardMaster.findFirst({
+      where: catalogRow(scope, id),
       select: {
         name: true,
         _count: { select: { products: true } },

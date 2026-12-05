@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { catalogScope, catalogRow, inCatalog } from "@/lib/masters/catalog-scope";
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,8 +16,9 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get("limit") || "50");
     const skip = (page - 1) * limit;
 
-    // Catalog data is global — the product catalog is shared across all
-    // company entities (the physical steel is the same); no company scoping.
+    // The shared catalog (NPipe and its test company) or the company's own;
+    // see src/lib/masters/catalog-scope.ts.
+    const scope = await catalogScope(companyId);
     const where: any = {};
 
     if (category) {
@@ -35,7 +37,7 @@ export async function GET(request: NextRequest) {
 
     const [products, total] = await Promise.all([
       prisma.productSpecMaster.findMany({
-        where,
+        where: inCatalog(scope, where),
         skip,
         take: limit,
         orderBy: { product: "asc" },
@@ -43,7 +45,7 @@ export async function GET(request: NextRequest) {
           dimensionalStandard: true,
         },
       }),
-      prisma.productSpecMaster.count({ where }),
+      prisma.productSpecMaster.count({ where: inCatalog(scope, where) }),
     ]);
 
     return NextResponse.json({
@@ -81,6 +83,14 @@ export async function POST(request: NextRequest) {
         { error: "Product is required" },
         { status: 400 }
       );
+    }
+
+    const scope = await catalogScope(companyId);
+    if (
+      dimensionalStandardId &&
+      !(await prisma.dimensionalStandardMaster.count({ where: catalogRow(scope, dimensionalStandardId) }))
+    ) {
+      return NextResponse.json({ error: "Dimensional standard not found" }, { status: 404 });
     }
 
     const fields = {

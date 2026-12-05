@@ -306,3 +306,6 @@ financial year.
 
 ## Document numbers per company (2026-12-05)
 Every document-number column (soNo, poNo, invoiceNo, ... 24 of them) is unique per company (`@@unique([companyId, <no>])`), and Quotation is `@@unique([companyId, quotationNo, version])`. `DocumentSequence.useStoredFormat` marks counters of console-onboarded companies. Migration `20261205140000_document_numbers_per_company`.
+
+## Per-company catalog (2026-12-05)
+`CompanyMaster.ownCatalog` (default false). `UomMaster` and `TaxMaster` gain nullable `companyId`. Unique per company: `UomMaster(companyId, code)`, `LengthMaster(companyId, label)`, `DimensionalStandardMaster(companyId, code)`, `AdditionalSpecOption(companyId, product, specName)`. Migration `20261205150000_per_company_catalog`.

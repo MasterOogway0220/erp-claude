@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/shared/page-header";
+import { CatalogImport } from "@/components/masters/catalog-import";
+import { useActiveCompany } from "@/hooks/use-active-company";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -30,6 +32,8 @@ interface SizeEntry {
 }
 
 export default function SizesPage() {
+  // Excel upload only for companies with their own catalog; NPipe's page renders exactly as before.
+  const ownCatalog = useActiveCompany().company?.ownCatalog === true;
   const router = useRouter();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<PipeType>("CS_AS");
@@ -79,7 +83,9 @@ export default function SizesPage() {
       <PageHeader
         title="Size Master"
         description="Manage size specifications (271 total: 191 CS/AS + 80 SS/DS)"
-      />
+      >
+        {ownCatalog ? <CatalogImport kinds={["sizes"]} /> : null}
+      </PageHeader>
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as PipeType)}>
         <div className="flex items-center justify-between">

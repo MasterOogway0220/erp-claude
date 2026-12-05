@@ -86,3 +86,6 @@ Adds `loginSlug` and `customDomain` to `CompanyMaster` with unique indexes. Addi
 
 ## 20261205140000_document_numbers_per_company
 Swaps the global unique index on 24 document-number columns (and Quotation's number+version) for a per-company one, and adds `DocumentSequence.useStoredFormat`. No data changes; existing numbers are already globally unique so the new indexes cannot fail. Uses `DROP INDEX IF EXISTS` because some tables predate the migration history. Not yet applied.
+
+## 20261205150000_per_company_catalog
+Adds `CompanyMaster.ownCatalog`, `companyId` on `UomMaster` and `TaxMaster`, and swaps four global unique indexes for per-company ones. No existing row changes. Not yet applied.

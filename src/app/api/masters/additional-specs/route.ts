@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { catalogScope, inCatalog } from "@/lib/masters/catalog-scope";
 
 export async function GET(request: NextRequest) {
   try {
@@ -10,12 +11,13 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const product = searchParams.get("product") || "";
 
-    // Catalog data is global — shared across company entities.
+    // The shared catalog or the company's own (src/lib/masters/catalog-scope.ts).
+    const scope = await catalogScope(companyId);
     const where: any = { isActive: true };
     if (product) where.product = product;
 
     const specs = await prisma.additionalSpecOption.findMany({
-      where,
+      where: inCatalog(scope, where),
       orderBy: [{ product: "asc" }, { specName: "asc" }],
     });
 
@@ -36,6 +38,13 @@ export async function POST(request: NextRequest) {
 
     if (!specName) {
       return NextResponse.json({ error: "Spec name is required" }, { status: 400 });
+    }
+
+    // Unique within a catalog; the shared catalog is checked here as the old
+    // global index did.
+    const scope = await catalogScope(companyId);
+    if (await prisma.additionalSpecOption.count({ where: inCatalog(scope, { product: product || "ALL", specName }) })) {
+      return NextResponse.json({ error: "This additional spec already exists for this product" }, { status: 400 });
     }
 
     const spec = await prisma.additionalSpecOption.create({

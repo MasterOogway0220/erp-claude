@@ -23,7 +23,7 @@ export async function GET() {
   try {
     const company = await realPrisma.companyMaster.findUnique({
       where: { id: companyId },
-      select: { id: true, companyName: true, companyLogoUrl: true, brandColor: true, enabledModules: true },
+      select: { id: true, companyName: true, companyLogoUrl: true, brandColor: true, enabledModules: true, ownCatalog: true },
     });
     if (!company) return NextResponse.json({ company: null });
     const { enabledModules, ...rest } = company;

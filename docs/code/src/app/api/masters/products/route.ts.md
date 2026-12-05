@@ -34,3 +34,6 @@ Operates on `productSpecMaster`.
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`
 - [Module overview](../README.md)
+
+## Per-company catalog (2026-12-05)
+Reads, updates and deletes go through `src/lib/masters/catalog-scope.ts`: a company with its own catalog sees and changes only its own rows (another catalog's id is a 404); the shared catalog (NPipe) sees what it always did. Duplicates are checked within the visible catalog, so the shared catalog refuses the same duplicates as before.

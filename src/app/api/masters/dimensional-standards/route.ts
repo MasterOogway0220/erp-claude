@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { catalogScope, catalogRow, inCatalog } from "@/lib/masters/catalog-scope";
 
 export async function GET(request: NextRequest) {
   try {
@@ -11,6 +12,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") || "";
 
+    const scope = await catalogScope(companyId);
     const where = search
       ? {
           OR: [
@@ -21,7 +23,7 @@ export async function GET(request: NextRequest) {
       : {};
 
     const dimensionalStandards = await prisma.dimensionalStandardMaster.findMany({
-      where,
+      where: inCatalog(scope, where),
       orderBy: { name: "asc" },
     });
 
@@ -48,6 +50,13 @@ export async function POST(request: NextRequest) {
         { error: "Name and code are required" },
         { status: 400 }
       );
+    }
+
+    // Codes are unique within a catalog (see lengths/route.ts for why the
+    // shared catalog is checked here).
+    const scope = await catalogScope(companyId);
+    if (await prisma.dimensionalStandardMaster.count({ where: inCatalog(scope, { code }) })) {
+      return NextResponse.json({ error: "A dimensional standard with this code already exists" }, { status: 400 });
     }
 
     const newStandard = await prisma.dimensionalStandardMaster.create({

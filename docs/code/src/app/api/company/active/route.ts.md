@@ -13,3 +13,6 @@ and the sandbox copy lags a schema change until the nightly refresh.
 
 ## Related
 `src/hooks/use-active-company.ts`, `src/lib/platform/modules.ts`.
+
+## ownCatalog
+Also returns `ownCatalog`, which master pages use to decide whether to show Excel import.

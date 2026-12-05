@@ -51,6 +51,12 @@ Console: status badge and Suspend/Reactivate, module checkboxes, user limit, tri
   refactor was reverted. Any document branding for other companies must leave NPipe's
   output byte-for-byte unchanged.
 
+### Phase 3c: Per-company catalog masters (BUILT 2026-12-05, migration not yet applied)
+- Console-onboarded companies (`ownCatalog`) start with an empty catalog and fill it by
+  hand or Excel upload (fixed templates). They see only their own rows.
+- Existing companies (NPipe, its test company) keep the shared catalog, unchanged.
+- Not included yet: company-defined custom masters (their own list types).
+
 ### Phase 4: Data separation hardening (IN PROGRESS)
 Done: `companyFilter` fails closed; users can no longer be created without a
 company; company master GET/PATCH/DELETE and list scoped to the caller's own
@@ -87,7 +93,8 @@ Read-only "view as" mode, platform audit log screen, error and health view, rese
    (`npx prisma migrate deploy`), and the same ALTER on `sbx_CompanyMaster` (or trigger a sandbox refresh).
 3. Upload NPipe's logo on its Company master if it is not set; the sidebar no longer falls back to the NPipe logo file.
 4. Apply `prisma/migrations/20261205130000_company_login_link/migration.sql` and
-   `20261205140000_document_numbers_per_company` (same for the sbx_* copies).
+   `20261205140000_document_numbers_per_company` and `20261205150000_per_company_catalog`
+   (same for the sbx_* copies).
 5. Check no NPipe record lost its company (all must be 0, else set NPipe's id):
    `SELECT COUNT(*) FROM SalesOrder WHERE companyId IS NULL;` and the same for Quotation,
    Invoice, DispatchNote, InspectionOffer, PurchaseOrder.

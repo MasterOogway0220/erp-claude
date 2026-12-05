@@ -115,6 +115,8 @@ export async function POST(request: NextRequest) {
           maxUsers: plan.maxUsers,
           enabledModules: serializeEnabledModules(plan.modules),
           loginSlug,
+          // Starts with an empty catalog of its own (src/lib/masters/catalog-scope.ts).
+          ownCatalog: true,
         },
         select: { id: true, companyName: true, loginSlug: true },
       });

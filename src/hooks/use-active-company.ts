@@ -10,6 +10,8 @@ export interface ActiveCompany {
   brandColor: string | null;
   /** null = every module (no plan restriction). */
   modules: string[] | null;
+  /** true: keeps its own catalog masters (Excel upload shown on master pages). */
+  ownCatalog: boolean;
 }
 
 /**

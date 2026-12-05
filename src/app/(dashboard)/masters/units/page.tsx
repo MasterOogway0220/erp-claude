@@ -3,6 +3,8 @@
 import { useReferenceQuery } from "@/hooks/use-api-query";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
+import { CatalogImport } from "@/components/masters/catalog-import";
+import { useActiveCompany } from "@/hooks/use-active-company";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +21,8 @@ interface Unit {
 }
 
 export default function UnitsPage() {
+  // Excel upload only for companies with their own catalog; NPipe's page renders exactly as before.
+  const ownCatalog = useActiveCompany().company?.ownCatalog === true;
   const router = useRouter();
   const { data, isLoading: loading } = useReferenceQuery<{ units: Unit[] }>(
     ["units-master"],
@@ -70,6 +74,7 @@ export default function UnitsPage() {
         title="Unit Master (UOM)"
         description="Manage units of measurement for products and materials"
       >
+        {ownCatalog ? <CatalogImport kinds={["units"]} /> : null}
         <Button onClick={() => router.push("/masters/units/create")}>
           <Plus className="h-4 w-4 mr-2" />
           Add Unit

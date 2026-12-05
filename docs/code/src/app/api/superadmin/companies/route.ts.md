@@ -33,3 +33,6 @@ POST gives every new company a login link (`uniqueSlug` from the company name, s
 
 ## Document counters
 POST also creates the company's own document counters (`onboardingSequences`) in the same transaction, so its first quotation, order and invoice are number 1 of its own series.
+
+## Own catalog
+POST creates the company with `ownCatalog: true`: it starts with an empty catalog of its own and fills it by hand or Excel upload.
