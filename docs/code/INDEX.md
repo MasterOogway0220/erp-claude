@@ -290,6 +290,8 @@ The ERP is sold to many companies; `SUPER_ADMIN` is the operator, each
   [`api/public/company-logo`](./src/app/api/public/company-logo/[slug]/route.ts.md),
   [`api/superadmin/companies/[id]/access`](./src/app/api/superadmin/companies/[id]/access/route.ts.md),
   [`login-access.tsx`](./src/components/platform/login-access.tsx.md) (console section).
+- Delete company: [`delete-company.tsx`](./src/components/platform/delete-company.tsx.md) (console section),
+  [`delete-company-route.test.ts`](./src/lib/platform/delete-company-route.test.ts.md).
 - [`scripts/set-super-admin.ts`](./scripts/set-super-admin.ts.md): create or reset the platform operator account.
 - Per-company catalog: [`catalog-scope.ts`](./src/lib/masters/catalog-scope.ts.md) (who sees which rows),
   [`catalog-templates.ts`](./src/lib/masters/catalog-templates.ts.md) +

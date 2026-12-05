@@ -86,3 +86,9 @@ Left panel is a solid navy colour (no gradient, no SVG pattern overlay). The thr
 
 ## No console link
 The "Super Admin Portal" link at the bottom was removed (2026-12-05) at the owner's request: the shared sign-in page does not advertise the platform console.
+
+## Super admin landing
+After a successful sign-in the page reads the session: a `SUPER_ADMIN` goes to
+`/superadmin` (the platform console), everyone else to `/` as before. Without
+this, an operator who had opened a company in the last 24 h (the
+`activeCompanyId` cookie) landed in that company's dashboard instead.

@@ -14,7 +14,6 @@ export const doc: ModuleDoc = {
   whoUsesIt:
     "Sales and tendering staff who watch tender portals and prepare bids. Management follows which tenders were bid, won or lost.",
   screens: [
-    { name: "Tenders list", path: "/tenders", what: "All tender records with status and key dates. Reached from Quotations, and tender rows also appear in the Quotations list." },
     { name: "New tender", path: "/tenders/create", what: "Opened from the Tender Quotation card on the New quotation screen. Captures the source, the client's own tender number, organisation, project, location, dates, EMD, the item list and terms. Also the edit screen with `?editId=`." },
     { name: "Tender detail", path: "/tenders/[id]", what: "Status, documents, and buttons to create a standard or non-standard quotation, or an order, from the tender. Lists quotations and orders already raised from it." },
   ],

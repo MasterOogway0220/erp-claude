@@ -133,3 +133,55 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Failed to update company" }, { status: 500 });
   }
 }
+
+/**
+ * DELETE /api/superadmin/companies/[id] { confirmName }
+ *
+ * Removes a customer company from the platform. A soft delete: the company
+ * disappears from the console, its sign-in links stop working and every one
+ * of its users is refused at sign-in (status SUSPENDED, checked at login and
+ * every few minutes for open sessions). Its records are kept, so a company
+ * deleted by mistake can be restored. The caller must type the company's
+ * exact name, so a wrong click cannot remove a live customer.
+ */
+export async function DELETE(request: NextRequest, { params }: Params) {
+  const guard = await requireSuperAdmin();
+  if (!guard.ok) return guard.response;
+  const { id } = await params;
+
+  let confirmName: unknown;
+  try {
+    ({ confirmName } = await request.json());
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  try {
+    const company = await prisma.companyMaster.findFirst({
+      where: { id, deletedAt: null },
+      select: { id: true, companyName: true, status: true },
+    });
+    if (!company) return NextResponse.json({ error: "Company not found" }, { status: 404 });
+    if (typeof confirmName !== "string" || confirmName.trim() !== company.companyName.trim()) {
+      return NextResponse.json({ error: "Type the company name exactly as shown to confirm." }, { status: 400 });
+    }
+
+    await prisma.companyMaster.update({
+      where: { id },
+      data: { deletedAt: new Date(), status: "SUSPENDED" },
+    });
+    await createAuditLog({
+      tableName: "CompanyMaster",
+      recordId: id,
+      action: "DELETE",
+      oldValue: `status ${company.status}`,
+      newValue: `Platform admin deleted ${company.companyName} (soft delete; data kept, users blocked)`,
+      userId: guard.session.user.id,
+      companyId: id,
+    });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("[superadmin] delete company failed:", error);
+    return NextResponse.json({ error: "Failed to delete company" }, { status: 500 });
+  }
+}

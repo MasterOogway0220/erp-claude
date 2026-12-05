@@ -105,3 +105,6 @@ done
 
 ## /superadmin
 `/superadmin/login` is reachable signed out. Any other `/superadmin` path without a session redirects to `/superadmin/login`, never to the companies' `/login`.
+Visiting any `/superadmin` page also clears the `activeCompanyId` cookie, so the
+operator leaves the company workspace they had opened and `/` no longer drops
+them back into it.

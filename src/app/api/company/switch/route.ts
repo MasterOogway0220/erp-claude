@@ -23,8 +23,8 @@ export async function POST(request: NextRequest) {
   }
 
   // Validate company exists
-  const company = await prisma.companyMaster.findUnique({
-    where: { id: companyId },
+  const company = await prisma.companyMaster.findFirst({
+    where: { id: companyId, deletedAt: null },
     select: { id: true, companyName: true },
   });
 

@@ -64,6 +64,13 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
     if (req.nextUrl.pathname === "/superadmin/login") return NextResponse.next();
     const token = await getToken({ req });
     if (!token?.id) return NextResponse.redirect(new URL("/superadmin/login", req.url));
+    // Entering the console leaves any company workspace the operator had
+    // opened, so the next visit to / does not drop them back into it.
+    if (req.cookies.get("activeCompanyId")?.value) {
+      const res = NextResponse.next();
+      res.cookies.set("activeCompanyId", "", { maxAge: 0, path: "/" });
+      return res;
+    }
   }
   return pages(req as NextRequestWithAuth, event);
 }

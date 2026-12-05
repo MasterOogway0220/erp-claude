@@ -78,7 +78,11 @@ export default function LoginPage() {
       setLoading(false);
       return;
     }
-    router.push("/");
+    // The platform operator always starts in the console, even if a company
+    // they opened earlier is still remembered (activeCompanyId, 24 h).
+    // Everyone else goes to their dashboard exactly as before.
+    const who = await fetch("/api/auth/session").then((r) => r.json()).catch(() => null);
+    router.push(who?.user?.role === "SUPER_ADMIN" ? "/superadmin" : "/");
     router.refresh();
   };
 

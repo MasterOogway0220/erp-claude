@@ -22,6 +22,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ALL_MODULE_KEYS } from "@/lib/platform/modules";
 import { LoginAccessSection } from "@/components/platform/login-access";
+import { DeleteCompanySection } from "@/components/platform/delete-company";
 
 const EDITABLE = [
   ["companyName", "Company name"],
@@ -490,6 +491,8 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
           </Table>
         </div>
       </section>
+
+      {c && <DeleteCompanySection company={c} />}
 
       {c && editing && <EditDetailsDialog company={c} open={editing} onOpenChange={setEditing} />}
       {c && editingPlan && <EditPlanDialog company={c} onOpenChange={setEditingPlan} />}

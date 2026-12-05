@@ -333,7 +333,7 @@ function CreateTenderPage() {
         title={editId ? "Edit Tender" : "Create Tender"}
         description={editId ? `Edit ${editTenderNo ?? "tender"}` : "Register a new tender"}
       >
-        <Button variant="outline" onClick={() => router.push(editId ? `/tenders/${editId}` : "/tenders")}>
+        <Button variant="outline" onClick={() => router.push(editId ? `/tenders/${editId}` : "/quotations")}>
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back
         </Button>
@@ -757,7 +757,7 @@ function CreateTenderPage() {
           <Button
             type="button"
             variant="outline"
-            onClick={() => router.push(editId ? `/tenders/${editId}` : "/tenders")}
+            onClick={() => router.push(editId ? `/tenders/${editId}` : "/quotations")}
             disabled={saving}
           >
             Cancel

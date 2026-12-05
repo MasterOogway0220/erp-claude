@@ -23,3 +23,7 @@ after a switch every tenant route scopes to that company.
 
 ## Related
 `src/components/platform/open-dashboard-button.tsx`, `src/middleware.ts`, `src/lib/rbac.ts`.
+
+## Deleted companies
+Both the list and the switch ignore companies with `deletedAt` set, so a
+company removed from the console cannot be opened from the switcher.

@@ -306,7 +306,7 @@ export default function TenderDetailPage({
         throw new Error(err.error || "Failed to delete tender");
       }
       toast.success("Tender deleted");
-      router.push("/tenders");
+      router.push("/quotations");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to delete tender");
     }
@@ -318,7 +318,7 @@ export default function TenderDetailPage({
     return (
       <div className="flex flex-col items-center justify-center py-32">
         <p className="text-muted-foreground">Tender not found</p>
-        <Button variant="ghost" className="mt-4" onClick={() => router.push("/tenders")}>
+        <Button variant="ghost" className="mt-4" onClick={() => router.push("/quotations")}>
           <ArrowLeft className="mr-2 h-4 w-4" /> Back to Tenders
         </Button>
       </div>
@@ -380,7 +380,7 @@ export default function TenderDetailPage({
             </Button>
           )}
 
-          <Button variant="outline" size="sm" onClick={() => router.push("/tenders")}>
+          <Button variant="outline" size="sm" onClick={() => router.push("/quotations")}>
             <ArrowLeft className="mr-1 h-4 w-4" /> Back
           </Button>
         </div>
