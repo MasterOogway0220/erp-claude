@@ -318,6 +318,71 @@ The ERP is sold to many companies; `SUPER_ADMIN` is the operator, each
   makes Excel read it.
 - [`utils.ts`](./src/lib/utils.ts.md) — `cn()`.
 
+## Documentation site (/document) — [design README](./src/lib/document/README.md)
+
+Password-protected, plain-language docs site. No database; content is typed TS
+data, history and schema are committed JSON snapshots.
+
+- Gate: [`session.ts`](./src/lib/document/session.ts.md) (token and password
+  check, tested) · [`gate.ts`](./src/lib/document/gate.ts.md) ·
+  [`api/document/login`](./src/app/api/document/login/route.ts.md) ·
+  [`api/document/logout`](./src/app/api/document/logout/route.ts.md)
+- History: [`history.ts`](./src/lib/document/history.ts.md) (grouping, tested) ·
+  [`history-data.ts`](./src/lib/document/history-data.ts.md) ·
+  [`data/milestones.ts`](./src/lib/document/data/milestones.ts.md) ·
+  [`api/document/commits/[sha]`](./src/app/api/document/commits/[sha]/route.ts.md) ·
+  [`scripts/document/build-history.ts`](./scripts/document/build-history.ts.md)
+- Schema: [`schema-parse.ts`](./src/lib/document/schema-parse.ts.md) ·
+  [`scripts/document/build-schema.ts`](./scripts/document/build-schema.ts.md)
+- Content: [`content/types.ts`](./src/lib/document/content/types.ts.md) ·
+  [`content/index.ts`](./src/lib/document/content/index.ts.md) ·
+  [`content/system.ts`](./src/lib/document/content/system.ts.md) ·
+  [`content/glossary.ts`](./src/lib/document/content/glossary.ts.md) ·
+  [`rich.ts`](./src/lib/document/rich.ts.md) · module pages:
+  [masters](./src/lib/document/content/modules/masters.ts.md),
+  [quotations](./src/lib/document/content/modules/quotations.ts.md),
+  [tenders](./src/lib/document/content/modules/tenders.ts.md),
+  [client-po](./src/lib/document/content/modules/client-po.ts.md),
+  [po-acceptance](./src/lib/document/content/modules/po-acceptance.ts.md),
+  [orders](./src/lib/document/content/modules/orders.ts.md),
+  [order-tracking](./src/lib/document/content/modules/order-tracking.ts.md),
+  [purchase](./src/lib/document/content/modules/purchase.ts.md),
+  [inventory](./src/lib/document/content/modules/inventory.ts.md),
+  [quality](./src/lib/document/content/modules/quality.ts.md),
+  [mtc](./src/lib/document/content/modules/mtc.ts.md),
+  [ncr](./src/lib/document/content/modules/ncr.ts.md),
+  [lab](./src/lib/document/content/modules/lab.ts.md),
+  [dispatch-finance](./src/lib/document/content/modules/dispatch-finance.ts.md),
+  [reports](./src/lib/document/content/modules/reports.ts.md),
+  [alerts](./src/lib/document/content/modules/alerts.ts.md),
+  [admin-audit](./src/lib/document/content/modules/admin-audit.ts.md),
+  [super-admin](./src/lib/document/content/modules/super-admin.ts.md),
+  [sandbox](./src/lib/document/content/modules/sandbox.ts.md),
+  [auth](./src/lib/document/content/modules/auth.ts.md),
+  [pdfs](./src/lib/document/content/modules/pdfs.ts.md),
+  [numbering](./src/lib/document/content/modules/numbering.ts.md)
+- Pages: [`layout`](./src/app/document/layout.tsx.md) ·
+  [`loading`](./src/app/document/loading.tsx.md) ·
+  [`/document`](./src/app/document/page.tsx.md) ·
+  [`/system`](./src/app/document/system/page.tsx.md) ·
+  [`/system/deep`](./src/app/document/system/deep/page.tsx.md) ·
+  [`/modules`](./src/app/document/modules/page.tsx.md) ·
+  [`/modules/[slug]`](./src/app/document/modules/[slug]/page.tsx.md) ·
+  [`/history`](./src/app/document/history/page.tsx.md) ·
+  [`/glossary`](./src/app/document/glossary/page.tsx.md)
+- Components: [`docs-shell`](./src/components/document/docs-shell.tsx.md) ·
+  [`nav-links`](./src/components/document/nav-links.tsx.md) ·
+  [`mobile-nav`](./src/components/document/mobile-nav.tsx.md) ·
+  [`gate-screen`](./src/components/document/gate-screen.tsx.md) ·
+  [`gate-form`](./src/components/document/gate-form.tsx.md) ·
+  [`blocks`](./src/components/document/blocks.tsx.md) ·
+  [`rich-text`](./src/components/document/rich-text.tsx.md) ·
+  [`term`](./src/components/document/term.tsx.md) ·
+  [`architecture-diagram`](./src/components/document/architecture-diagram.tsx.md) ·
+  [`chain-diagram`](./src/components/document/chain-diagram.tsx.md) ·
+  [`history-explorer`](./src/components/document/history-explorer.tsx.md) ·
+  [`data-model-explorer`](./src/components/document/data-model-explorer.tsx.md)
+
 ---
 
 ## Things these docs flag as worth fixing
