@@ -1,0 +1,18 @@
+# src/app/api/superadmin/companies/[id]/route.ts
+
+> GET one customer's full console view; PATCH its registration details.
+
+## What it does
+- **GET**: `company` (registration fields), `stats`, a 6-month `trend`, `users`
+  (no password hashes), `recentActivity` (last 15 audit rows with user name).
+  404 for unknown or soft-deleted ids.
+- **PATCH**: any subset of `updateCompanySchema` fields. Only keys present in
+  the body are written. Audited as `UPDATE` in the customer's company, listing
+  the field names changed.
+
+## Gotchas and constraints
+PATCH cannot touch logo, financial year or warehouse address. Those stay with
+the customer's own Company master screen.
+
+## Related
+`src/lib/platform/*`, `src/app/(platform)/superadmin/companies/[id]/page.tsx`.

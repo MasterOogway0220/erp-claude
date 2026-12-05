@@ -4,7 +4,7 @@ Companion explainers for every code file, mirroring the source tree. See
 [CONVENTIONS.md](./CONVENTIONS.md) for structure and depth, and the repo root
 `CLAUDE.md` for the standing rule that keeps them true.
 
-## Coverage: 518 / 518 ✅
+## Coverage: 555 / 555 ✅
 
 Every `.ts`, `.tsx` and `.prisma` file under `src/`, `prisma/` and `scripts/`
 has a doc at the mirrored path. Test files are covered by the doc for what they
@@ -67,7 +67,8 @@ authoritative, need maintaining, and teach nothing.
 [alerts](./src/app/api/alerts/README.md) ·
 [search](./src/app/api/search/README.md) ·
 [tracking](./src/app/api/po-tracking/README.md) ·
-[admin](./src/app/api/admin/README.md)
+[admin](./src/app/api/admin/README.md) ·
+[superadmin](./src/app/api/superadmin/README.md)
 
 **Pages** — [quotations](./src/app/(dashboard)/quotations/README.md) ·
 [masters](./src/app/(dashboard)/masters/README.md) ·
@@ -76,7 +77,8 @@ authoritative, need maintaining, and teach nothing.
 [inventory](./src/app/(dashboard)/inventory/README.md) ·
 [dispatch](./src/app/(dashboard)/dispatch/README.md) ·
 [sales](./src/app/(dashboard)/sales/README.md) ·
-[reports](./src/app/(dashboard)/reports/README.md)
+[reports](./src/app/(dashboard)/reports/README.md) ·
+[super admin console](./src/app/(platform)/README.md)
 
 **Other** — [UI primitives](./src/components/ui/README.md) ·
 [PDF templates](./src/lib/pdf/README.md) ·
@@ -264,6 +266,19 @@ binary in the deployment any more.
 - [`hooks/use-logout.ts`](./src/hooks/use-logout.ts.md) — empties the cache
   before signing out. Sessions run 30 idle days and in practice end here,
   and the terminals are shared.
+
+### Platform (SaaS operator console)
+The ERP is sold to many companies; `SUPER_ADMIN` is the operator, each
+`CompanyMaster` row is one customer.
+- [`(platform)/`](./src/app/(platform)/README.md): `/superadmin` pages (overview,
+  companies, onboarding, company detail).
+- [`lib/platform/`](./src/lib/platform/README.md): `requireSuperAdmin()`, per-company
+  usage stats, company zod schemas.
+- [`components/platform/`](./src/components/platform/README.md): console shell,
+  Open dashboard button.
+- [`api/superadmin/`](./src/app/api/superadmin/README.md) and
+  [`api/company/switch`](./src/app/api/company/switch/route.ts.md) (audited entry
+  into a customer's workspace).
 
 ### Infrastructure
 - [`cache/master-cache.ts`](./src/lib/cache/master-cache.ts.md) — server-side

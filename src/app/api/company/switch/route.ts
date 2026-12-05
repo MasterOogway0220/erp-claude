@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { createAuditLog } from "@/lib/audit";
 
 /**
  * POST /api/company/switch - Switch active company (SUPER_ADMIN only)
@@ -30,6 +31,17 @@ export async function POST(request: NextRequest) {
   if (!company) {
     return NextResponse.json({ error: "Company not found" }, { status: 404 });
   }
+
+  // Lands in the tenant's own audit log, so a customer can see when the
+  // platform operator opened their workspace.
+  await createAuditLog({
+    tableName: "PlatformAccess",
+    recordId: companyId,
+    action: "LOGIN",
+    newValue: "Platform admin opened this company's workspace",
+    userId: session.user.id,
+    companyId,
+  });
 
   const response = NextResponse.json({ message: "Company switched", company });
   response.cookies.set("activeCompanyId", companyId, {

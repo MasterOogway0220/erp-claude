@@ -1,0 +1,24 @@
+# src/app/api/superadmin/companies/route.ts
+
+> GET to list and search customers; POST to onboard one with its first admin.
+
+## What it does
+- **GET** `?q=`: companies not soft-deleted, filtered by `q` against name,
+  GST, city and email (`contains`; MariaDB's default collation makes it
+  case-insensitive), each with `stats`.
+- **POST** `{ company, admin }`: validated by `createCompanySchema`. Creates the
+  `CompanyMaster` row and an `ADMIN` user for it in one `$transaction`, then
+  writes a `CREATE` audit row in the new company. 201 with `{ company, admin }`.
+  409 if the admin email is taken; 400 with the first validation message.
+
+## How it works
+Emails are globally unique on `User`, so the email check runs before the
+transaction for a friendly message. The unique index still decides a race
+(P2002 maps to 409). Passwords use bcrypt cost 10, like the other user routes.
+
+## Gotchas and constraints
+The new company starts empty: no document number sequences, terms templates or
+masters. Sequences are created lazily by `document-numbering.ts` on first use.
+
+## Related
+`src/lib/platform/schemas.ts`, `src/lib/platform/stats.ts`, `src/lib/audit.ts`.

@@ -1,0 +1,126 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireSuperAdmin } from "@/lib/platform/guard";
+import { getCompanyStats, getMonthlyTrend, emptyStats } from "@/lib/platform/stats";
+import { updateCompanySchema, firstIssue } from "@/lib/platform/schemas";
+import { createAuditLog } from "@/lib/audit";
+
+export const dynamic = "force-dynamic";
+
+type Params = { params: Promise<{ id: string }> };
+
+const COMPANY_SELECT = {
+  id: true,
+  companyName: true,
+  companyType: true,
+  regAddressLine1: true,
+  regAddressLine2: true,
+  regCity: true,
+  regState: true,
+  regPincode: true,
+  gstNo: true,
+  panNo: true,
+  email: true,
+  telephoneNo: true,
+  website: true,
+  companyLogoUrl: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
+/**
+ * GET /api/superadmin/companies/:id
+ * Everything the console's company page shows: details, usage stats, a
+ * six-month trend, the user list and the latest activity.
+ */
+export async function GET(_request: NextRequest, { params }: Params) {
+  const guard = await requireSuperAdmin();
+  if (!guard.ok) return guard.response;
+
+  try {
+    const { id } = await params;
+    const company = await prisma.companyMaster.findFirst({
+      where: { id, deletedAt: null },
+      select: COMPANY_SELECT,
+    });
+    if (!company) return NextResponse.json({ error: "Company not found" }, { status: 404 });
+
+    const [stats, trend, users, recentActivity] = await Promise.all([
+      getCompanyStats([id]),
+      getMonthlyTrend(id),
+      prisma.user.findMany({
+        where: { companyId: id },
+        select: { id: true, name: true, email: true, role: true, isActive: true, lastLogin: true, createdAt: true },
+        orderBy: [{ isActive: "desc" }, { name: "asc" }],
+      }),
+      prisma.auditLog.findMany({
+        where: { companyId: id },
+        select: {
+          id: true,
+          tableName: true,
+          action: true,
+          timestamp: true,
+          user: { select: { name: true } },
+        },
+        orderBy: { timestamp: "desc" },
+        take: 15,
+      }),
+    ]);
+
+    return NextResponse.json({
+      company,
+      stats: stats.get(id) ?? emptyStats(),
+      trend,
+      users,
+      recentActivity,
+    });
+  } catch (error) {
+    console.error("[superadmin] company detail failed:", error);
+    return NextResponse.json({ error: "Failed to load company" }, { status: 500 });
+  }
+}
+
+/** PATCH /api/superadmin/companies/:id - edit a company's registration details. */
+export async function PATCH(request: NextRequest, { params }: Params) {
+  const guard = await requireSuperAdmin();
+  if (!guard.ok) return guard.response;
+
+  const { id } = await params;
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  const parsed = updateCompanySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 });
+  }
+
+  // .partial() still runs each field's transform, turning an absent optional
+  // field into null; keep only the keys the caller actually sent.
+  const sent = body as Record<string, unknown>;
+  const data = Object.fromEntries(Object.entries(parsed.data).filter(([key]) => key in sent));
+  if (Object.keys(data).length === 0) {
+    return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
+  }
+
+  try {
+    const exists = await prisma.companyMaster.findFirst({ where: { id, deletedAt: null }, select: { id: true } });
+    if (!exists) return NextResponse.json({ error: "Company not found" }, { status: 404 });
+
+    const company = await prisma.companyMaster.update({ where: { id }, data, select: COMPANY_SELECT });
+    await createAuditLog({
+      tableName: "CompanyMaster",
+      recordId: id,
+      action: "UPDATE",
+      newValue: `Platform admin edited: ${Object.keys(data).join(", ")}`,
+      userId: guard.session.user.id,
+      companyId: id,
+    });
+    return NextResponse.json({ company });
+  } catch (error) {
+    console.error("[superadmin] update company failed:", error);
+    return NextResponse.json({ error: "Failed to update company" }, { status: 500 });
+  }
+}
