@@ -18,3 +18,12 @@ export async function docsAccess(): Promise<DocsAccess> {
   const jar = await cookies();
   return verifyDocsToken(jar.get(DOCS_COOKIE)?.value, key) ? "ok" : "locked";
 }
+
+/**
+ * Page-level re-check. The layout already swaps in the password form, but
+ * each page checks again so its content is never rendered into a response
+ * for a visitor without the cookie, whatever the layout does.
+ */
+export async function docsAuthed(): Promise<boolean> {
+  return (await docsAccess()) === "ok";
+}
