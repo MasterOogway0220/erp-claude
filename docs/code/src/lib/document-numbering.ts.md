@@ -139,3 +139,9 @@ Do not change them casually — they are what people say on the phone.
 - `src/lib/quotations/listing.ts` — why tenders appear in the quotation list.
 - `src/app/api/dispatch/invoices/route.ts`, `src/app/api/dispatch/payments/route.ts`
   — the callers that pass their transaction.
+
+## Per-company numbering (2026-12-05)
+Document numbers are unique per company (migration `20261205140000_document_numbers_per_company`), so every company can have its own SO/2026-27/00001.
+- Companies onboarded from the console get their own counters at onboarding (`onboardingSequences`, `useStoredFormat = true`): prefix from `ONBOARDED_PREFIXES` (quotations use `QTN`, not the original company's `NPS`), full financial year, numbered from 1, no quotation base of 15000.
+- Such a company never falls back to the shared legacy counter (companyId NULL). That counter is the original company's series; borrowing it would leave gaps in that company's numbers (GST invoices must be gap-free). A counter missing for an onboarded company is created for it.
+- Every existing counter has `useStoredFormat = false` and numbers exactly as before, including the legacy fallback. NPipe's numbering is unchanged; `document-numbering.test.ts` pins this.

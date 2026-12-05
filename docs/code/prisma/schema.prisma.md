@@ -303,3 +303,6 @@ financial year.
 
 ## Company login links (2026-12-05)
 `CompanyMaster.loginSlug` (unique, VarChar 60) and `customDomain` (unique, VarChar 253), both nullable. Migration `20261205130000_company_login_link`. NULL for every existing company, so nothing changes until the super admin creates a link.
+
+## Document numbers per company (2026-12-05)
+Every document-number column (soNo, poNo, invoiceNo, ... 24 of them) is unique per company (`@@unique([companyId, <no>])`), and Quotation is `@@unique([companyId, quotationNo, version])`. `DocumentSequence.useStoredFormat` marks counters of console-onboarded companies. Migration `20261205140000_document_numbers_per_company`.

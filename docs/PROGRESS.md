@@ -10,6 +10,7 @@ State that outlives the session. Newest entry on top. Keep the top 40 lines curr
 - Blocked on: nothing. Do NOT push until the deploy checklist in docs/specs/platform-admin.md is done (migration first)
 
 ## Log
+- 2026-12-05 · Document numbers unique per company; onboarded companies get own counters (QTN prefix), never the legacy one; NPipe numbering pinned by test · success (local) · migration 20261205140000 NOT applied
 - 2026-12-05 · Company login links (/c/<slug>/login + custom domain), PDF branding reverted (NPipe formats frozen) · success (local) · tsc clean, vitest 507 pass, build ok, /login unchanged (curl) · migration 20261205130000 NOT applied; company page untested in browser (needs column); custom domain untested live
 - 2026-12-05 · Phase 4 IDOR fixes across ~45 handlers (3 parallel agents) + company delete SUPER_ADMIN only · success (local) · tsc clean, vitest 461 pass, next build ok · not pushed
 - 2026-12-05 · Phase 2 plans + company branding UI + first Phase 4 fixes · success (local) · tsc clean, no new lint errors, vitest 440 pass · migration written, NOT applied; nothing pushed; signed-in flows not clicked through (live DB lacks the new columns)

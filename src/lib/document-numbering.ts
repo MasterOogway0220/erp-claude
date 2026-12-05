@@ -105,7 +105,16 @@ export async function generateDocumentNumber(
     where: { documentType: seriesType, companyId: companyId ?? null },
   });
 
-  if (!sequence) {
+  // A company onboarded from the console has its own counters (created by
+  // onboardingSequences) and must never fall back to the shared legacy
+  // counter: that is the original company's series, and drawing from it
+  // would leave gaps in that company's numbers.
+  const onboarded =
+    !sequence &&
+    !!companyId &&
+    (await db.documentSequence.count({ where: { companyId, useStoredFormat: true } })) > 0;
+
+  if (!sequence && !onboarded) {
     // Try legacy sequence without companyId
     sequence = await db.documentSequence.findFirst({
       where: { documentType: seriesType, companyId: null },
@@ -115,13 +124,15 @@ export async function generateDocumentNumber(
   if (!sequence) {
     // Auto-create sequence
     sequence = await db.documentSequence.create({
-      data: {
-        documentType: seriesType,
-        prefix,
-        currentNumber: 0,
-        financialYear: currentFY,
-        companyId: companyId || null,
-      },
+      data: onboarded
+        ? onboardingSequenceData(companyId!, seriesType, currentFY)
+        : {
+            documentType: seriesType,
+            prefix,
+            currentNumber: 0,
+            financialYear: currentFY,
+            companyId: companyId || null,
+          },
     });
   }
 
@@ -148,7 +159,45 @@ export async function generateDocumentNumber(
     nextNumber = updated.currentNumber;
   }
 
+  // Onboarded companies: their own prefix, full FY, numbered from 1.
+  if (sequence.useStoredFormat) {
+    return `${sequence.prefix}/${currentFY}/${nextNumber.toString().padStart(5, "0")}`;
+  }
+
+  // Everything below is the original format, unchanged for existing counters.
   const fy = isQuotationSeries ? getShortFinancialYear() : currentFY;
   const displayNumber = isQuotationSeries ? nextNumber + QUOTATION_NUMBER_BASE : nextNumber;
   return `${prefix}/${fy}/${displayNumber.toString().padStart(5, "0")}`;
+}
+
+/**
+ * Prefixes for companies onboarded from the console. Same as PREFIXES except
+ * the quotation series, whose "NPS" prefix is the original company's own.
+ */
+export const ONBOARDED_PREFIXES: Record<DocumentType, string> = {
+  ...PREFIXES,
+  QUOTATION: "QTN",
+  TENDER: "QTN",
+};
+
+function onboardingSequenceData(companyId: string, documentType: DocumentType, financialYear: string) {
+  return {
+    documentType,
+    prefix: ONBOARDED_PREFIXES[documentType],
+    currentNumber: 0,
+    financialYear,
+    companyId,
+    useStoredFormat: true,
+  };
+}
+
+/**
+ * Counters for a newly onboarded company, one per series, starting at 0.
+ * Created inside the onboarding transaction so the company's first document
+ * is number 1 and never touches another company's counter.
+ */
+export function onboardingSequences(companyId: string) {
+  const fy = getCurrentFinancialYear();
+  const series = (Object.keys(PREFIXES) as DocumentType[]).filter((t) => !QUOTATION_SERIES.includes(t) || t === "QUOTATION");
+  return series.map((t) => onboardingSequenceData(companyId, t, fy));
 }

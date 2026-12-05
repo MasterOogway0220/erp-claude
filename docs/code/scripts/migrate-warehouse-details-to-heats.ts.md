@@ -43,3 +43,6 @@ documents to reference the same heat, and one MTC to cover many items.
 
 - `prisma/schema.prisma` → `HeatEntry`, `HeatMTCDocument`,
   `WarehouseItemDetail`, `InspectionOfferItemHeat`.
+
+## Note
+`prepNo` is unique per company now, so the existing-prep check uses `findFirst` with the intimation's company.

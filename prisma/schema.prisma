@@ -490,7 +490,7 @@ model Quotation {
   terms                QuotationTerm[]
   salesOrders          SalesOrder[]
 
-  @@unique([quotationNo, version])
+  @@unique([companyId, quotationNo, version])
   @@index([quotationNo])
   @@index([customerId])
   @@index([buyerId])
@@ -964,7 +964,7 @@ model TechnicalExchangeDetail {
 
 model SalesOrder {
   id                        String                   @id @default(cuid())
-  soNo                      String                   @unique
+  soNo                      String                  
   soDate                    DateTime                 @default(now())
   customerId                String
   quotationId               String?
@@ -1021,6 +1021,8 @@ model SalesOrder {
   @@index([clientPurchaseOrderId])
   @@index([quotationId], map: "SalesOrder_quotationId_fkey")
   @@index([sourceTenderId], map: "SalesOrder_sourceTenderId_fkey")
+
+  @@unique([companyId, soNo])
 }
 
 model SalesOrderItem {
@@ -1095,7 +1097,7 @@ model StockReservation {
 model ClientPurchaseOrder {
   id                        String            @id @default(cuid())
   companyId                 String?
-  cpoNo                     String            @unique
+  cpoNo                     String           
   cpoDate                   DateTime          @default(now())
   customerId                String
   quotationId               String
@@ -1186,6 +1188,8 @@ model ClientPurchaseOrder {
   @@index([createdById], map: "ClientPurchaseOrder_createdById_fkey")
   @@index([dispatchAddressId])
   @@index([billingAddressId])
+
+  @@unique([companyId, cpoNo])
 }
 
 // The client PO's terms and conditions: copied from the quotation's offer terms
@@ -1242,7 +1246,7 @@ model ClientPOItem {
 
 model PurchaseRequisition {
   id                    String                 @id @default(cuid())
-  prNo                  String                 @unique
+  prNo                  String                
   prDate                DateTime               @default(now())
   salesOrderId          String?
   requiredByDate        DateTime?
@@ -1282,6 +1286,8 @@ model PurchaseRequisition {
   @@index([departmentId])
   @@index([dispatchAddressId])
   @@index([suggestedVendorId], map: "PurchaseRequisition_suggestedVendorId_fkey")
+
+  @@unique([companyId, prNo])
 }
 
 model PRItem {
@@ -1307,7 +1313,7 @@ model PRItem {
 
 model PurchaseOrder {
   id                  String               @id @default(cuid())
-  poNo                String               @unique
+  poNo                String              
   poDate              DateTime             @default(now())
   vendorId            String
   prId                String?
@@ -1348,6 +1354,8 @@ model PurchaseOrder {
   @@index([parentPoId], map: "PurchaseOrder_parentPoId_fkey")
   @@index([prId], map: "PurchaseOrder_prId_fkey")
   @@index([salesOrderId], map: "PurchaseOrder_salesOrderId_fkey")
+
+  @@unique([companyId, poNo])
 }
 
 model POItem {
@@ -1377,7 +1385,7 @@ model POItem {
 model RFQ {
   id                   String                @id @default(cuid())
   companyId            String?
-  rfqNo                String                @unique
+  rfqNo                String               
   rfqDate              DateTime              @default(now())
   prId                 String
   submissionDeadline   DateTime?
@@ -1397,6 +1405,8 @@ model RFQ {
   @@index([rfqNo])
   @@index([prId])
   @@index([createdById], map: "RFQ_createdById_fkey")
+
+  @@unique([companyId, rfqNo])
 }
 
 model RFQVendor {
@@ -1464,7 +1474,7 @@ model VendorQuotationItem {
 model ComparativeStatement {
   id                   String              @id @default(cuid())
   companyId            String?
-  csNo                 String              @unique
+  csNo                 String             
   csDate               DateTime            @default(now())
   rfqId                String              @unique
   prId                 String
@@ -1493,6 +1503,8 @@ model ComparativeStatement {
   @@index([approvedById], map: "ComparativeStatement_approvedById_fkey")
   @@index([preparedById], map: "ComparativeStatement_preparedById_fkey")
   @@index([selectedVendorId], map: "ComparativeStatement_selectedVendorId_fkey")
+
+  @@unique([companyId, csNo])
 }
 
 model CSEntry {
@@ -1521,7 +1533,7 @@ model CSEntry {
 
 model GoodsReceiptNote {
   id              String         @id @default(cuid())
-  grnNo           String         @unique
+  grnNo           String        
   grnDate         DateTime       @default(now())
   poId            String
   vendorId        String
@@ -1547,6 +1559,8 @@ model GoodsReceiptNote {
   @@index([poId])
   @@index([receivedById], map: "GoodsReceiptNote_receivedById_fkey")
   @@index([vendorId], map: "GoodsReceiptNote_vendorId_fkey")
+
+  @@unique([companyId, grnNo])
 }
 
 model GRNItem {
@@ -1659,7 +1673,7 @@ model PipeMaterialDetail {
 
 model Inspection {
   id               String                  @id @default(cuid())
-  inspectionNo     String                  @unique
+  inspectionNo     String                 
   inspectionDate   DateTime                @default(now())
   grnItemId        String?
   inventoryStockId String?
@@ -1689,6 +1703,8 @@ model Inspection {
   @@index([inventoryStockId])
   @@index([tpiAgencyId])
   @@index([inspectorId], map: "Inspection_inspectorId_fkey")
+
+  @@unique([companyId, inspectionNo])
 }
 
 model InspectionParameter {
@@ -1709,7 +1725,7 @@ model InspectionParameter {
 model InspectionOffer {
   id                     String                  @id @default(cuid())
   companyId              String?
-  offerNo                String                  @unique
+  offerNo                String                 
   offerDate              DateTime                @default(now())
   clientPurchaseOrderId  String?
   salesOrderId           String?
@@ -1754,6 +1770,8 @@ model InspectionOffer {
   @@index([rejectedById], map: "InspectionOffer_rejectedById_fkey")
   @@index([salesOrderId], map: "InspectionOffer_salesOrderId_fkey")
   @@index([tpiAgencyId], map: "InspectionOffer_tpiAgencyId_fkey")
+
+  @@unique([companyId, offerNo])
 }
 
 model InspectionOfferItem {
@@ -1860,7 +1878,7 @@ model MTCNoteMaster {
 model MTCCertificate {
   id                    String               @id @default(cuid())
   companyId             String?
-  certificateNo         String               @unique
+  certificateNo         String              
   certificateDate       DateTime             @default(now())
   issuedAgainst         MTCIssuedAgainst     @default(PURCHASE_ORDER)
   customerId            String?
@@ -1898,6 +1916,8 @@ model MTCCertificate {
   @@index([materialSpecId])
   @@index([createdById], map: "MTCCertificate_createdById_fkey")
   @@index([quotationId], map: "MTCCertificate_quotationId_fkey")
+
+  @@unique([companyId, certificateNo])
 }
 
 model MTCCertificateItem {
@@ -1995,7 +2015,7 @@ model MTCDocument {
 
 model NCR {
   id                  String          @id @default(cuid())
-  ncrNo               String          @unique
+  ncrNo               String         
   ncrDate             DateTime        @default(now())
   grnItemId           String?
   inventoryStockId    String?
@@ -2038,11 +2058,13 @@ model NCR {
   @@index([responsiblePersonId], map: "NCR_responsiblePersonId_fkey")
   @@index([vendorId], map: "NCR_vendorId_fkey")
   @@index([verifiedById], map: "NCR_verifiedById_fkey")
+
+  @@unique([companyId, ncrNo])
 }
 
 model LabLetter {
   id                 String                  @id @default(cuid())
-  letterNo           String                  @unique
+  letterNo           String                 
   letterDate         DateTime                @default(now())
   heatNo             String?
   specification      String?
@@ -2080,6 +2102,8 @@ model LabLetter {
   @@index([inventoryStockId])
   @@index([generatedById], map: "LabLetter_generatedById_fkey")
   @@index([tpiAgencyId], map: "LabLetter_tpiAgencyId_fkey")
+
+  @@unique([companyId, letterNo])
 }
 
 model WarehouseMaster {
@@ -2151,7 +2175,7 @@ model WarehouseLocation {
 
 model StockIssue {
   id             String           @id @default(cuid())
-  issueNo        String           @unique
+  issueNo        String          
   issueDate      DateTime         @default(now())
   salesOrderId   String
   issuedById     String
@@ -2172,6 +2196,8 @@ model StockIssue {
   @@index([salesOrderId])
   @@index([authorizedById], map: "StockIssue_authorizedById_fkey")
   @@index([issuedById], map: "StockIssue_issuedById_fkey")
+
+  @@unique([companyId, issueNo])
 }
 
 model StockIssueItem {
@@ -2193,7 +2219,7 @@ model StockIssueItem {
 
 model QCRelease {
   id               String         @id @default(cuid())
-  releaseNo        String         @unique
+  releaseNo        String        
   releaseDate      DateTime       @default(now())
   inspectionId     String
   inventoryStockId String
@@ -2212,12 +2238,14 @@ model QCRelease {
   @@index([inspectionId])
   @@index([inventoryStockId])
   @@index([releasedById], map: "QCRelease_releasedById_fkey")
+
+  @@unique([companyId, releaseNo])
 }
 
 model LabReport {
   id               String            @id @default(cuid())
   companyId        String?
-  reportNo         String            @unique
+  reportNo         String           
   reportDate       DateTime          @default(now())
   reportType       LabReportType
   heatNo           String
@@ -2249,11 +2277,13 @@ model LabReport {
   @@index([inventoryStockId])
   @@index([grnId], map: "LabReport_grnId_fkey")
   @@index([uploadedById], map: "LabReport_uploadedById_fkey")
+
+  @@unique([companyId, reportNo])
 }
 
 model PackingList {
   id            String            @id @default(cuid())
-  plNo          String            @unique
+  plNo          String           
   plDate        DateTime          @default(now())
   salesOrderId  String
   remarks       String?
@@ -2271,6 +2301,8 @@ model PackingList {
   @@index([plNo])
   @@index([salesOrderId], map: "PackingList_salesOrderId_fkey")
   @@index([warehouseId], map: "PackingList_warehouseId_fkey")
+
+  @@unique([companyId, plNo])
 }
 
 model PackingListItem {
@@ -2296,7 +2328,7 @@ model PackingListItem {
 
 model DispatchNote {
   id                String                   @id @default(cuid())
-  dnNo              String                   @unique
+  dnNo              String                  
   dispatchDate      DateTime                 @default(now())
   packingListId     String
   salesOrderId      String
@@ -2327,11 +2359,13 @@ model DispatchNote {
   @@index([salesOrderId], map: "DispatchNote_salesOrderId_fkey")
   @@index([transporterId], map: "DispatchNote_transporterId_fkey")
   @@index([warehouseId], map: "DispatchNote_warehouseId_fkey")
+
+  @@unique([companyId, dnNo])
 }
 
 model Invoice {
   id                String                   @id @default(cuid())
-  invoiceNo         String                   @unique
+  invoiceNo         String                  
   invoiceDate       DateTime                 @default(now())
   invoiceType       InvoiceType              @default(DOMESTIC)
   dispatchNoteId    String?
@@ -2379,6 +2413,8 @@ model Invoice {
   @@index([dispatchNoteId], map: "Invoice_dispatchNoteId_fkey")
   @@index([salesOrderId], map: "Invoice_salesOrderId_fkey")
   @@index([warehouseId], map: "Invoice_warehouseId_fkey")
+
+  @@unique([companyId, invoiceNo])
 }
 
 model InvoiceItem {
@@ -2419,7 +2455,7 @@ model InvoiceEmailLog {
 
 model PaymentReceipt {
   id             String         @id @default(cuid())
-  receiptNo      String         @unique
+  receiptNo      String        
   receiptDate    DateTime       @default(now())
   invoiceId      String
   customerId     String
@@ -2442,6 +2478,8 @@ model PaymentReceipt {
   @@index([receiptNo])
   @@index([invoiceId])
   @@index([customerId], map: "PaymentReceipt_customerId_fkey")
+
+  @@unique([companyId, receiptNo])
 }
 
 model CustomerContact {
@@ -2464,7 +2502,7 @@ model CustomerContact {
 model POAcceptance {
   id                        String                 @id @default(cuid())
   companyId                 String?
-  acceptanceNo              String                 @unique
+  acceptanceNo              String                
   clientPurchaseOrderId     String                 @unique
   acceptanceDate            DateTime
   committedDeliveryDate     DateTime
@@ -2523,12 +2561,14 @@ model POAcceptance {
   @@index([clientPurchaseOrderId])
   @@index([acceptanceNo])
   @@index([createdById], map: "POAcceptance_createdById_fkey")
+
+  @@unique([companyId, acceptanceNo])
 }
 
 model WarehouseIntimation {
   id              String                    @id @default(cuid())
   companyId       String?
-  mprNo           String                    @unique
+  mprNo           String                   
   mprDate         DateTime                  @default(now())
   salesOrderId    String
   warehouseId     String?
@@ -2555,6 +2595,8 @@ model WarehouseIntimation {
   @@index([mprNo])
   @@index([assignedToId], map: "WarehouseIntimation_assignedToId_fkey")
   @@index([createdById], map: "WarehouseIntimation_createdById_fkey")
+
+  @@unique([companyId, mprNo])
 }
 
 model WarehouseIntimationItem {
@@ -2673,6 +2715,10 @@ model DocumentSequence {
   currentNumber Int            @default(0)
   financialYear String
   resetMonth    Int            @default(4)
+  /// true: number as prefix/FY/NNNNN from this row's own prefix, no quotation
+  /// base offset. Set only on sequences created when a company is onboarded from
+  /// the console. Existing rows (NPipe) stay false and number exactly as before.
+  useStoredFormat Boolean      @default(false)
   companyId     String?
   company       CompanyMaster? @relation(fields: [companyId], references: [id])
 
@@ -2798,7 +2844,7 @@ model WarehouseItemDetail {
 model Tender {
   id             String           @id @default(cuid())
   companyId      String?
-  tenderNo       String           @unique
+  tenderNo       String          
   tenderDate     DateTime         @default(now())
   closingDate    DateTime?
   openingDate    DateTime?
@@ -2837,6 +2883,8 @@ model Tender {
   @@index([closingDate])
   @@index([createdById], map: "Tender_createdById_fkey")
   @@index([customerId], map: "Tender_customerId_fkey")
+
+  @@unique([companyId, tenderNo])
 }
 
 model TenderItem {
@@ -2896,7 +2944,7 @@ model TenderDocument {
 model SupplierQuotation {
   id            String                      @id @default(cuid())
   companyId     String?
-  sqNo          String                      @unique
+  sqNo          String                     
   sqDate        DateTime                    @default(now())
   vendorId      String
   vendorRef     String?
@@ -2931,6 +2979,8 @@ model SupplierQuotation {
   @@index([rfqId])
   @@index([status])
   @@index([createdById], map: "SupplierQuotation_createdById_fkey")
+
+  @@unique([companyId, sqNo])
 }
 
 model SupplierQuotationItem {
@@ -2985,7 +3035,7 @@ model SupplierQuotationDocument {
 
 model InspectionPrep {
   id                    String               @id @default(cuid())
-  prepNo                String               @unique
+  prepNo                String              
   poId                  String?
   warehouseIntimationId String?
   status                String               @default("DRAFT")
@@ -3004,6 +3054,8 @@ model InspectionPrep {
   @@index([poId])
   @@index([warehouseIntimationId])
   @@index([preparedById], map: "InspectionPrep_preparedById_fkey")
+
+  @@unique([companyId, prepNo])
 }
 
 model InspectionPrepItem {

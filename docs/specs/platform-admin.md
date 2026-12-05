@@ -86,7 +86,8 @@ Read-only "view as" mode, platform audit log screen, error and health view, rese
 2. Apply `prisma/migrations/20261205120000_company_plan_and_branding/migration.sql`
    (`npx prisma migrate deploy`), and the same ALTER on `sbx_CompanyMaster` (or trigger a sandbox refresh).
 3. Upload NPipe's logo on its Company master if it is not set; the sidebar no longer falls back to the NPipe logo file.
-4. Apply `prisma/migrations/20261205130000_company_login_link/migration.sql` (same for `sbx_CompanyMaster`).
+4. Apply `prisma/migrations/20261205130000_company_login_link/migration.sql` and
+   `20261205140000_document_numbers_per_company` (same for the sbx_* copies).
 5. Check no NPipe record lost its company (all must be 0, else set NPipe's id):
    `SELECT COUNT(*) FROM SalesOrder WHERE companyId IS NULL;` and the same for Quotation,
    Invoice, DispatchNote, InspectionOffer, PurchaseOrder.

@@ -8,6 +8,7 @@ import { createCompanySchema, firstIssue } from "@/lib/platform/schemas";
 import { createAuditLog } from "@/lib/audit";
 import { parseEnabledModules, serializeEnabledModules, trialEndFrom } from "@/lib/platform/modules";
 import { uniqueSlug } from "@/lib/platform/login-link";
+import { onboardingSequences } from "@/lib/document-numbering";
 
 export const dynamic = "force-dynamic";
 
@@ -117,6 +118,9 @@ export async function POST(request: NextRequest) {
         },
         select: { id: true, companyName: true, loginSlug: true },
       });
+      // Its own document counters, so its numbering starts at 1 and never
+      // draws from another company's series.
+      await tx.documentSequence.createMany({ data: onboardingSequences(newCompany.id) });
       const newAdmin = await tx.user.create({
         data: {
           name: admin.name,

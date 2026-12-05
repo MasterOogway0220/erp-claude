@@ -55,8 +55,8 @@ async function main() {
       const prepNo = `MIGRATED-${intimation.id.slice(-8).toUpperCase()}`;
 
       // Check if this prepNo already exists (shouldn't happen but be safe)
-      const existing = await prisma.inspectionPrep.findUnique({
-        where: { prepNo },
+      const existing = await prisma.inspectionPrep.findFirst({
+        where: { prepNo, companyId: intimation.companyId ?? null },
       });
       if (existing) {
         prep = existing;

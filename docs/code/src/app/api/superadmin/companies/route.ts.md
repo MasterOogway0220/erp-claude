@@ -30,3 +30,6 @@ with the chosen user limit and modules.
 
 ## Login link
 POST gives every new company a login link (`uniqueSlug` from the company name, stored in `loginSlug`). A race on the same link hits the unique index and answers 409.
+
+## Document counters
+POST also creates the company's own document counters (`onboardingSequences`) in the same transaction, so its first quotation, order and invoice are number 1 of its own series.
