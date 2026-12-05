@@ -26,6 +26,8 @@ const COMPANY_SELECT = {
   website: true,
   companyLogoUrl: true,
   brandColor: true,
+  loginSlug: true,
+  customDomain: true,
   status: true,
   trialEndsAt: true,
   maxUsers: true,

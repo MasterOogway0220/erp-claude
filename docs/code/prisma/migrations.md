@@ -80,3 +80,6 @@ Naming: `YYYYMMDDHHMMSS_snake_case_description`.
 
 - `docs/code/prisma/schema.prisma.md`
 - `src/lib/prisma.ts`
+
+## 20261205130000_company_login_link
+Adds `loginSlug` and `customDomain` to `CompanyMaster` with unique indexes. Additive, nullable; rollback in the file's header. Not yet applied. Also needs `sbx_CompanyMaster` (or the nightly sandbox refresh).

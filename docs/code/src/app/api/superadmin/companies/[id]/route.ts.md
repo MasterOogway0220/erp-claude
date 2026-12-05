@@ -20,3 +20,6 @@ GET and PATCH responses include `status`, `trialEndsAt`, `maxUsers`,
 
 ## Related
 `src/lib/platform/*`, `src/app/(platform)/superadmin/companies/[id]/page.tsx`.
+
+## Login link
+GET also returns `loginSlug` and `customDomain` for the console's Login access section.

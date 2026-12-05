@@ -41,6 +41,8 @@ export interface CompanyRow extends CompanyPlan {
 export interface CompanyDetail {
   company: CompanyPlan & {
     brandColor: string | null;
+    loginSlug: string | null;
+    customDomain: string | null;
     id: string;
     companyName: string;
     companyType: string | null;

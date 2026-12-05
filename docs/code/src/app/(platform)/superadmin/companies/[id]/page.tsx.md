@@ -25,3 +25,6 @@ limit or no limit, modules or "all modules, including future ones". Saves via
 
 ## Related
 `GET/PATCH /api/superadmin/companies/:id`.
+
+## Login access
+Renders `LoginAccessSection` (`src/components/platform/login-access.tsx`) under the Plan section.

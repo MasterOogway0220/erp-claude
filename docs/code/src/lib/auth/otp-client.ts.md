@@ -74,3 +74,6 @@ None.
   portal was added late: without it, enabling 2FA would have locked out the one
   account able to turn it off.
 - `src/lib/auth/otp-policy.ts` — `otpRequiredFor`, which the endpoint applies.
+
+## Company login links
+`requestLoginOtp(email, password, companySlug?)`: the company login page passes its slug so no code is mailed for a sign-in that the company link would refuse. The shared pages call it without the third argument, exactly as before.

@@ -4,7 +4,7 @@ Companion explainers for every code file, mirroring the source tree. See
 [CONVENTIONS.md](./CONVENTIONS.md) for structure and depth, and the repo root
 `CLAUDE.md` for the standing rule that keeps them true.
 
-## Coverage: 623 / 623 ✅
+## Coverage: 631 / 631 ✅
 
 Every `.ts`, `.tsx` and `.prisma` file under `src/`, `prisma/` and `scripts/`
 has a doc at the mirrored path. Test files are covered by the doc for what they
@@ -282,6 +282,14 @@ The ERP is sold to many companies; `SUPER_ADMIN` is the operator, each
   [`company-brand.tsx`](./src/components/layout/company-brand.tsx.md) (company brand colour),
   [`use-active-company.ts`](./src/hooks/use-active-company.ts.md) +
   [`api/company/active`](./src/app/api/company/active/route.ts.md).
+- Company login links: [`login-link.ts`](./src/lib/platform/login-link.ts.md) (rules),
+  [`login-company.ts`](./src/lib/platform/login-company.ts.md),
+  [`company-login-form.tsx`](./src/components/auth/company-login-form.tsx.md),
+  [`/c/[slug]/login`](./src/app/(auth)/c/[slug]/login/page.tsx.md),
+  [`/domain-login`](./src/app/(auth)/domain-login/page.tsx.md) (custom domains),
+  [`api/public/company-logo`](./src/app/api/public/company-logo/[slug]/route.ts.md),
+  [`api/superadmin/companies/[id]/access`](./src/app/api/superadmin/companies/[id]/access/route.ts.md),
+  [`login-access.tsx`](./src/components/platform/login-access.tsx.md) (console section).
 - [`api/superadmin/`](./src/app/api/superadmin/README.md) and
   [`api/company/switch`](./src/app/api/company/switch/route.ts.md) (audited entry
   into a customer's workspace).

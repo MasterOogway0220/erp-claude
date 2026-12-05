@@ -659,6 +659,10 @@ model CompanyMaster {
   enabledModules        String?                @db.LongText
   /// Hex colour chosen by the company for its workspace accent; null = product default.
   brandColor            String?                @db.VarChar(7)
+  /// Company login link: /c/<loginSlug>/login. NULL = none (NPipe uses /login).
+  loginSlug             String?                @unique @db.VarChar(60)
+  /// Optional own domain (erp.acme.com) whose /login shows this company's page.
+  customDomain          String?                @unique @db.VarChar(253)
   alerts                Alert[]
   auditLogs             AuditLog[]
   clientPurchaseOrders  ClientPurchaseOrder[]

@@ -9,13 +9,14 @@ export type OtpRequest =
   | { ok: true; otpRequired: boolean; sent: boolean }
   | { ok: false; error: string };
 
-export async function requestLoginOtp(email: string, password: string): Promise<OtpRequest> {
+/** `companySlug` only from a company's own login page; the shared pages omit it. */
+export async function requestLoginOtp(email: string, password: string, companySlug?: string): Promise<OtpRequest> {
   let res: Response;
   try {
     res = await fetch("/api/auth/otp/request", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(companySlug ? { email, password, companySlug } : { email, password }),
     });
   } catch {
     return { ok: false, error: "Could not reach the server. Check your connection." };

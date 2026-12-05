@@ -21,6 +21,7 @@ import { ModulePicker, PlanBadge, moduleLabels } from "@/components/platform/pla
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ALL_MODULE_KEYS } from "@/lib/platform/modules";
+import { LoginAccessSection } from "@/components/platform/login-access";
 
 const EDITABLE = [
   ["companyName", "Company name"],
@@ -360,6 +361,8 @@ export default function CompanyDetailPage({ params }: { params: Promise<{ id: st
           </dl>
         )}
       </section>
+
+      <LoginAccessSection company={c} loading={isLoading} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Active users" value={s?.activeUsers ?? 0} hint={s ? `${s.totalUsers} total` : undefined} loading={isLoading} />

@@ -28,3 +28,6 @@ After the password check, a blocked company (suspended or trial ended) gets
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`
 - [Module overview](../../README.md)
+
+## Company login links
+When the body has `companySlug`, the user must belong to that company (`companyLinkAllows`), else 401 "Invalid credentials". Checked after the password, so it reveals nothing to a wrong password.

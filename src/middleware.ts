@@ -2,6 +2,7 @@ import { withAuth, type NextRequestWithAuth } from "next-auth/middleware";
 import { getToken } from "next-auth/jwt";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { markSandboxHeaders } from "@/lib/sandbox/headers";
+import { isPrimaryHost, primaryHostsFromEnv } from "@/lib/platform/login-link";
 
 const pages = withAuth(
   function middleware(req) {
@@ -46,6 +47,15 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
     const token = await getToken({ req });
     return NextResponse.next({ request: { headers: markSandboxHeaders(req.headers, token) } });
   }
+  // /login on a company's custom domain shows that company's login page.
+  // On the main app's hosts /login is untouched: the shared sign-in page.
+  if (req.nextUrl.pathname === "/login") {
+    const host = req.headers.get("host") ?? "";
+    if (host && !isPrimaryHost(host, primaryHostsFromEnv(process.env))) {
+      return NextResponse.rewrite(new URL("/domain-login", req.url));
+    }
+    return NextResponse.next();
+  }
   return pages(req as NextRequestWithAuth, event);
 }
 
@@ -66,6 +76,8 @@ export const config = {
   matcher: [
     // All API routes, for the sandbox marker above (not for auth).
     "/api/:path*",
+    // Only for the custom-domain rewrite above; never sent through withAuth.
+    "/login",
     "/",
     "/admin/:path*",
     "/alerts/:path*",

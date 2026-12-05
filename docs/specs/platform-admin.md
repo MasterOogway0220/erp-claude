@@ -34,11 +34,22 @@ Enforcement:
 
 Console: status badge and Suspend/Reactivate, module checkboxes, user limit, trial end.
 
-### Phase 3: Branding (UI part BUILT 2026-12-05; PDFs pending)
+### Phase 3: Branding (UI part BUILT 2026-12-05; PDFs: NOT changed)
 - The customer picks a brand colour and uploads a logo (logo field `companyLogoUrl` already exists).
 - Colour is applied by overriding the `--primary` CSS variable at the tenant layout; logo replaces
   the sidebar logo and the PDF header logo. All hard-coded NPipe logos and names are replaced by
   the company's own.
+
+### Phase 3b: Company login links (BUILT 2026-12-05, migration not yet applied)
+- Each onboarded company gets `/c/<slug>/login`, branded with its name, logo, colour.
+  Optional custom domain: its `/login` shows the company page (middleware rewrite).
+- Only that company's users can sign in there (authorize + OTP request); super admin never.
+- Shared `/login` unchanged and open to everyone (decided 2026-12-05; restrict once more
+  clients are live). NPipe has no slug.
+- Console: Login access section, create/edit link and domain (audited).
+- PDFs: NPipe's formats were supplied by NPipe and are frozen. A per-company letterhead
+  refactor was reverted. Any document branding for other companies must leave NPipe's
+  output byte-for-byte unchanged.
 
 ### Phase 4: Data separation hardening (IN PROGRESS)
 Done: `companyFilter` fails closed; users can no longer be created without a
@@ -75,4 +86,12 @@ Read-only "view as" mode, platform audit log screen, error and health view, rese
 2. Apply `prisma/migrations/20261205120000_company_plan_and_branding/migration.sql`
    (`npx prisma migrate deploy`), and the same ALTER on `sbx_CompanyMaster` (or trigger a sandbox refresh).
 3. Upload NPipe's logo on its Company master if it is not set; the sidebar no longer falls back to the NPipe logo file.
-4. Deploy the code.
+4. Apply `prisma/migrations/20261205130000_company_login_link/migration.sql` (same for `sbx_CompanyMaster`).
+5. Check no NPipe record lost its company (all must be 0, else set NPipe's id):
+   `SELECT COUNT(*) FROM SalesOrder WHERE companyId IS NULL;` and the same for Quotation,
+   Invoice, DispatchNote, InspectionOffer, PurchaseOrder.
+6. If the main app is served on more than one host, list the extra ones in `PRIMARY_HOSTS`
+   (comma list) so they are not treated as company custom domains.
+7. Deploy the code.
+8. Custom domain per company (when asked): the company adds a CNAME to the Vercel project,
+   the domain is added in Vercel, then set in the console. Test sign-in there once.

@@ -7,3 +7,6 @@ Hand-maintained. `CompanyStats` duplicates the server type in `src/lib/platform/
 
 ## Related
 `src/lib/platform/stats.ts`, `src/app/api/superadmin/*`.
+
+## Login link
+`CompanyDetail.company` carries `loginSlug` and `customDomain`.

@@ -8,6 +8,7 @@ import { createAuditLog } from "./audit";
 import { OTP_ERRORS, otpEnabled, otpRequiredFor, sessionExpired } from "./auth/otp-policy";
 import { verifyOtp } from "./auth/otp";
 import { COMPANY_BLOCK_ERROR, companyBlockReason, parseEnabledModules } from "./platform/modules";
+import { companyLinkAllows } from "./platform/login-link";
 
 declare module "next-auth" {
   interface Session {
@@ -70,6 +71,9 @@ export const authOptions: NextAuthOptions = {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
         otp: { label: "Login code", type: "text" },
+        // Set only by a company's own login page (/c/<slug>/login or its
+        // custom domain). The shared /login never sends it.
+        companySlug: { label: "Company", type: "text" },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
@@ -98,6 +102,19 @@ export const authOptions: NextAuthOptions = {
 
         if (!isPasswordValid) {
           throw new Error("Invalid credentials");
+        }
+
+        // Signing in through a company's own link: only that company's users.
+        // Same message as a wrong password, so the page cannot be used to
+        // find out which company an address belongs to.
+        if (credentials.companySlug) {
+          const linkCompany = await realPrisma.companyMaster.findFirst({
+            where: { loginSlug: credentials.companySlug, deletedAt: null },
+            select: { id: true },
+          });
+          if (!companyLinkAllows(user, linkCompany?.id ?? null)) {
+            throw new Error("Invalid credentials");
+          }
         }
 
         // The company's plan. Checked after the password so a wrong password

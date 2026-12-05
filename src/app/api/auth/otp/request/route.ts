@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { otpEnabled, otpRequiredFor } from "@/lib/auth/otp-policy";
 import { issueOtp } from "@/lib/auth/otp";
 import { COMPANY_BLOCK_MESSAGE, COMPANY_BLOCK_ERROR, companyBlockReason } from "@/lib/platform/modules";
+import { companyLinkAllows } from "@/lib/platform/login-link";
 
 // Vercel serverless: SMTP handshakes are slow, same allowance as the other
 // mail routes.
@@ -19,7 +20,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ otpRequired: false });
     }
 
-    const { email, password } = await request.json();
+    const { email, password, companySlug } = await request.json();
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
     }
@@ -28,6 +29,7 @@ export async function POST(request: NextRequest) {
       where: { email },
       select: {
         email: true,
+        companyId: true,
         name: true,
         role: true,
         isActive: true,
@@ -43,6 +45,18 @@ export async function POST(request: NextRequest) {
       !!user && user.isActive && (await bcrypt.compare(password, user.passwordHash));
     if (!passwordOk) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+    }
+
+    // Same company-link rule as authorize(): no code is mailed for a sign-in
+    // that could never succeed on this company's page.
+    if (typeof companySlug === "string" && companySlug) {
+      const linkCompany = await prisma.companyMaster.findFirst({
+        where: { loginSlug: companySlug, deletedAt: null },
+        select: { id: true },
+      });
+      if (!companyLinkAllows(user!, linkCompany?.id ?? null)) {
+        return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+      }
     }
 
     // Same plan check as authorize(), so a blocked company is told why and is

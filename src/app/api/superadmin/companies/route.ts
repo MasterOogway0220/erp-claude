@@ -7,6 +7,7 @@ import { getCompanyStats, emptyStats } from "@/lib/platform/stats";
 import { createCompanySchema, firstIssue } from "@/lib/platform/schemas";
 import { createAuditLog } from "@/lib/audit";
 import { parseEnabledModules, serializeEnabledModules, trialEndFrom } from "@/lib/platform/modules";
+import { uniqueSlug } from "@/lib/platform/login-link";
 
 export const dynamic = "force-dynamic";
 
@@ -97,6 +98,11 @@ export async function POST(request: NextRequest) {
 
     const passwordHash = await bcrypt.hash(admin.password, 10);
 
+    // Every onboarded company gets its own login link (/c/<slug>/login).
+    const loginSlug = await uniqueSlug(company.companyName, async (slug) =>
+      (await prisma.companyMaster.count({ where: { loginSlug: slug } })) > 0
+    );
+
     const created = await prisma.$transaction(async (tx) => {
       // Every onboarded customer starts on a trial; the operator switches it
       // to ACTIVE once they pay.
@@ -107,8 +113,9 @@ export async function POST(request: NextRequest) {
           trialEndsAt: trialEndFrom(new Date()),
           maxUsers: plan.maxUsers,
           enabledModules: serializeEnabledModules(plan.modules),
+          loginSlug,
         },
-        select: { id: true, companyName: true },
+        select: { id: true, companyName: true, loginSlug: true },
       });
       const newAdmin = await tx.user.create({
         data: {
@@ -135,8 +142,11 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
-    // Two requests racing on the same admin email: the unique index wins.
+    // Two requests racing on the same admin email or login link: the unique index wins.
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      if (String(error.meta?.target ?? "").includes("loginSlug")) {
+        return NextResponse.json({ error: "That login link was just taken. Try again." }, { status: 409 });
+      }
       return NextResponse.json({ error: "A user with this admin email already exists" }, { status: 409 });
     }
     console.error("[superadmin] create company failed:", error);

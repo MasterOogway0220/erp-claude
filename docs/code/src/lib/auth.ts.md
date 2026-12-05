@@ -149,3 +149,6 @@ this code, or every login fails.
 - `src/lib/rbac.ts` — consumes the session.
 - `src/middleware.ts` — requires `token.id`.
 - `src/app/(auth)/login/page.tsx`, `superadmin/login/page.tsx`.
+
+## Company login links
+`authorize()` accepts an optional `companySlug` credential, sent only by a company's own login page. When present, after the password check, the user must belong to that company (`companyLinkAllows`); otherwise the same "Invalid credentials" as a wrong password. The super admin cannot sign in on a company page. The shared `/login` never sends it, so its behaviour is unchanged.

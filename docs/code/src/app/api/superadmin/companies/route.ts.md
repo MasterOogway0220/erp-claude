@@ -27,3 +27,6 @@ with the chosen user limit and modules.
 
 ## Related
 `src/lib/platform/schemas.ts`, `src/lib/platform/stats.ts`, `src/lib/audit.ts`.
+
+## Login link
+POST gives every new company a login link (`uniqueSlug` from the company name, stored in `loginSlug`). A race on the same link hits the unique index and answers 409.

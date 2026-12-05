@@ -99,3 +99,6 @@ done
 - `src/lib/auth.ts` — the `jwt` callback that blanks tokens.
 - `src/lib/rbac.ts` — the per-route gate.
 - `src/lib/sandbox/headers.ts` — `markSandboxHeaders`.
+
+## Custom domains
+`/login` is in the matcher only for this: on a host that is not the main app's (`isPrimaryHost`: localhost, `*.vercel.app`, `NEXTAUTH_URL`'s host, `PRIMARY_HOSTS`), `/login` is rewritten to `/domain-login`, which shows the company whose custom domain it is. On the main hosts `/login` passes straight through, untouched, and is never sent through `withAuth`.

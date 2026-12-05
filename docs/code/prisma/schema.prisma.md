@@ -300,3 +300,6 @@ financial year.
 - `src/lib/soft-delete.ts`
 - `src/lib/document-numbering.ts`
 - `graphify-out/GRAPH_REPORT.md` — generated structural view.
+
+## Company login links (2026-12-05)
+`CompanyMaster.loginSlug` (unique, VarChar 60) and `customDomain` (unique, VarChar 253), both nullable. Migration `20261205130000_company_login_link`. NULL for every existing company, so nothing changes until the super admin creates a link.
