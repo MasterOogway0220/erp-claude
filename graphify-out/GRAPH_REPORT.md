@@ -1,17 +1,17 @@
 # Graph Report - erp-claude  (2026-12-05)
 
 ## Corpus Check
-- 1508 files · ~945,225 words
+- 1523 files · ~953,135 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: .log 14, (none) 3, .pid 2)
 
 ## Summary
-- 8872 nodes · 23520 edges · 583 communities (575 shown, 8 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 988 edges (avg confidence: 0.95)
+- 8975 nodes · 23891 edges · 605 communities (598 shown, 7 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 994 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `10bfd367`
+- Built from commit: `4920e91e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,32 +28,32 @@
 - invalidateMasters
 - api/reports/README.md
 - api/masters/README.md
-- PageHeader
+- Card
 - Button
 - api/warehouse/README.md
 - quotations/[id]/route.ts
 - api/quotations/README.md
 - inspection-offer-pdf.tsx
 - cn
-- src/app/api/inventory/grn/route.ts
+- quotations/[id]/page.tsx
 - rfq-reminders/route.ts
-- api/README.md
-- What it does
+- mtc/README.md
+- use-masters.ts
 - purchase-order-pdf.test.ts
-- quotation-nonstandard-template.ts
+- quotation-standard-template.ts
 - seed-new-masters.ts
 - package.json
 - mtc-certificate-pdf.tsx
 - Backend Engineering Checklist
-- mailer
+- quotations/[id]/email/route.tsx
 - @react-pdf/renderer
 - dependencies
 - numberToWords
 - INDEX.md
 - AuditAction
 - letter.ts
-- PageHeader
-- use-api-query.ts
+- catalog-import.ts
+- cleanTermValue
 - build-history.ts
 - refresh.ts
 - dossier/email/route.tsx
@@ -61,7 +61,7 @@
 - dossier-pdf.tsx
 - order-wizard/README.md
 - quotation-pdf.tsx
-- api/tenders/README.md
+- src/lib/quotations/pricing.ts
 - seed.ts
 - src/app/(dashboard)/client-purchase-orders/[id]/page.tsx
 - Separator
@@ -78,7 +78,7 @@
 - Warehouse Processing (3C) — Design Spec
 - Stock Allotment / Procurement Routing (3B) — Design Spec
 - vitest
-- use-masters.ts
+- [kind]/route.ts
 - supplier-quotations/create/page.tsx
 - orders/route.ts
 - lib/auth.ts
@@ -96,8 +96,8 @@
 - src/app/(dashboard)/masters/tax/page.tsx
 - src/app/(dashboard)/tenders/create/page.tsx
 - Inspection Offer List — Design Spec
-- document/README.md
-- src/lib — complete
+- scripts/document/build-history.ts
+- src/hooks/use-api-query.ts
 - src/lib/constants/order-processing.ts
 - RFQVendor
 - src/lib/export-utils.ts
@@ -114,7 +114,7 @@
 - src/lib/document/content/modules/dispatch-finance.ts
 - components/platform/README.md
 - plan-controls.tsx
-- Sales PRD — Plan 02: Step 1 (Register Client P.O.) Implementation Plan
+- get-rate.ts
 - Sales Dashboard & Client PO Enhancements — Implementation Plan
 - AuditLog
 - compilerOptions
@@ -127,7 +127,7 @@
 - AuditModule
 - src/lib/document-numbering.ts
 - src/app/api/sales-orders/[id]/processing/route.ts
-- fitting-flange-sizes.ts
+- quotation-nonstandard-template.ts
 - invalidateProductCache
 - src/app/(dashboard)/po-tracking/[id]/page.tsx
 - po-variance-detection.ts
@@ -151,24 +151,24 @@
 - migrate-customers.ts
 - rewrite.ts
 - gen-size-constants.ts
-- shouldIncludeTenders
+- How it works
 - parseModuleAccess
 - src/app/(dashboard)/layout.tsx
 - Order Processing Wizard — Implementation Plan
 - Supplier Quotations (Flexible) — Implementation Plan
 - Warehouse Processing (3C) — Implementation Plan
 - form.tsx
-- next-auth
+- platform-shell.tsx
 - api/dispatch/README.md
 - Rules that apply to every route
-- qap.ts
+- data-model-explorer.tsx
 - src/app/error.tsx
 - fillBlankCurrencyTerm
-- deep/page.tsx
+- content.test.ts
 - Order Processing (3A) — Implementation Plan
 - PO Acceptance Letter PDF & Email — Implementation Plan
 - Tasks
-- sheet.tsx
+- cn
 - Model groups
 - OrderWizard.tsx
 - gate.ts
@@ -196,44 +196,44 @@
 - Phases
 - SalesOrderItem
 - Modified Pages
-- src/lib/document/content/modules/inventory.ts
+- revise/route.ts
 - Sales PRD — Plan 01: Foundation Implementation Plan
 - Global Constraints
-- src/lib/pdf/packing-list-pdf.tsx
+- auto-pr-generation.ts
 - src/app/api/dispatch/invoices/[id]/email/route.tsx
 - src/app/api/quality/inspection-offers/[id]/pdf/route.tsx
 - src/app/(dashboard)/alerts/page.tsx
 - src/lib/alerts.ts
 - src/lib/auth.ts
 - src/lib/pdf/dossier-data.ts
-- src/app/api/sales-orders/[id]/allotment/route.ts
+- src/lib/fx/get-rate.ts
 - src/lib/po-acceptance/advance-cpo.ts
 - src/lib/prisma.ts
 - src/lib/purchase/po-milestones.ts
-- src/middleware.ts
+- app/layout.tsx
 - src/app/(auth)/login/page.tsx
-- src/app/api/quotations/[id]/email/route.tsx
+- src/app/api/client-purchase-orders/route.ts
 - scripts/gen-size-constants.ts
 - src/app/api/health/route.ts
 - e-invoice-generator.ts
 - src/components/shared/smart-combobox.tsx
 - order-quotation.ts
 - auto-pr-generation.ts
-- handleSubmit
-- useEmployeesQuery
+- Sales PRD — Plan 02: Step 1 (Register Client P.O.) Implementation Plan
+- §7 QAP → Order Wire-up — Implementation Plan
 - src/lib/weight-calculation.ts
-- Page 1 — Quotation module
+- src/lib/pdf/client-status-report-pdf.tsx
 - src/app/api/quotations/[id]/pdf/route.tsx
 - src/app/api/alerts/[id]/route.ts
 - prisma/seed-offer-terms.ts
 - prisma/seed.ts
 - scripts/document/build-schema.ts
-- src/app/api/quotations/[id]/route.ts
+- prisma/migrations/
 - parseStringArray
-- src/app/(dashboard)/po-acceptance/create/page.tsx
+- lab-letter-pdf.tsx
 - How it works
 - src/app/(dashboard)/page.tsx
-- src/lib/document/content/modules/ncr.ts
+- admin/page.tsx
 - src/app/layout.tsx
 - src/components/inventory/import-stock-dialog.tsx
 - src/components/inventory/warehouse-intimation-panel.tsx
@@ -242,8 +242,8 @@
 - src/lib/auth/otp.ts
 - src/app/api/admin/users/route.ts
 - src/lib/calc/cpo-balance.ts
-- src/lib/document/content/modules/quality.ts
-- src/app/api/document/commits/[sha]/route.ts
+- src/lib — complete
+- document/README.md
 - src/lib/constants/supplier-quotations.ts
 - src/lib/download-file.ts
 - src/lib/download.ts
@@ -251,46 +251,46 @@
 - src/lib/masters/product-names.ts
 - src/lib/pdf/issue-slip-pdf.tsx
 - src/lib/pdf/print-wrapper.ts
-- src/app/api/purchase/supplier-quotations/[id]/documents/[docId]/route.ts
+- Page 3 — Client Purchase Order create
 - src/lib/quality/witness-percent.ts
 - src/lib/quotations/client-items.ts
 - src/lib/quotations/deal-owner.ts
 - src/lib/utils.ts
-- src/app/api/purchase/supplier-quotations/route.ts
+- Order Processing — Single-Entry Wizard Reconstruction
 - 03/10/26 meeting fixes — design
 - scripts
 - src/app/api/quality/inspection-prep/[id]/generate-offer/route.ts
-- next
-- src/app/api/masters/departments/[id]/route.ts
-- src/app/api/quality/inspection-prep/[id]/items/[itemId]/heats/[heatId]/mtc/[mtcId]/route.ts
+- sales/dashboard/route.ts
+- quotation-rate-column.test.ts
+- src/app/api/dispatch/invoices/route.ts
 - router.ts
 - Code documentation conventions
 - prisma/seed-production.ts
 - sandbox.e2e.ts
 - prisma/seed-test-company.ts
 - prisma/seed-test-user.ts
-- src/app/api/quality/inspection-prep/[id]/items/[itemId]/heats/[heatId]/mtc/route.ts
+- src/app/api/purchase/orders/[id]/pdf/route.tsx
 - src/app/api/masters/employees/route.ts
 - src/app/api/inventory/ — stock, GRN and issues
-- src/app/api/quality/inspection-prep/[id]/route.ts
-- src/app/api/quality/mtc/route.ts
+- src/lib/dates.ts
+- src/lib/purchase/pr-item-fields.ts
 - src/app/api/fx/rate/route.ts
 - history-explorer.tsx
 - src/app/api/gst/search/route.ts
-- import/route.ts
+- src/app/api/inventory/stock/import/route.ts
 - src/app/api/cron/rfq-reminders/route.ts
-- src/app/api/sales-orders/from-cpo/route.ts
-- src/app/api/inventory/stock/[id]/route.ts
-- src/app/api/quality/ncr/route.ts
+- 4. UI surfaces (page-by-page)
+- api/inventory/README.md
+- supplier-quotations/[id]/documents/[docId]/route.ts
 - sandbox/README.md
-- src/app/api/sales-orders/[id]/allotment/analyze/route.ts
-- src/app/api/sales-orders/[id]/processing/[itemId]/lab-letter/route.ts
-- src/app/api/inventory/stock-issue/[id]/pdf/route.tsx
-- src/app/api/masters/customers/[id]/dispatch-addresses/[addressId]/route.ts
+- client-status-report-template.ts
+- Code documentation index
+- src/app/api/client-purchase-orders/[id]/route.ts
+- src/app/api/document/logout/route.ts
 - How it works
-- src/components/document/chain-diagram.tsx
+- src/app/api/geo/cities/route.ts
 - src/app/(dashboard)/dispatch/bank-reconciliation/page.tsx
-- src/app/api/sales-orders/[id]/processing/[itemId]/route.ts
+- src/app/api/masters/customer-contacts/[id]/route.ts
 - useVendorsQuery
 - src/app/(dashboard)/purchase/orders/create/page.tsx
 - src/app/(dashboard)/purchase/requisitions/[id]/page.tsx
@@ -303,10 +303,10 @@
 - src/components/shared/page-header.tsx
 - src/components/shared/page-loading.tsx
 - src/app/api/sales-orders/[id]/qap/route.ts
-- src/app/api/purchase/supplier-quotations/[id]/route.ts
+- src/app/api/masters/customers/[id]/route.ts
 - src/hooks/use-current-user.ts
-- src/app/api/sales-orders/[id]/route.ts
-- src/app/api/sales-orders/route.ts
+- src/app/api/masters/products/route.ts
+- src/app/api/masters/tax/[id]/route.ts
 - src/lib/pagination.ts
 - src/lib/pdf/client-status-report-template.ts
 - src/app/api/masters/industry-segments/[id]/route.ts
@@ -316,59 +316,59 @@
 - src/lib/storage/signatures.ts
 - src/lib/tenders/items.ts
 - overrides
-- @prisma/adapter-mariadb
+- seed-offer-terms.ts
 - src/app/api/tenders/[id]/documents/[docId]/route.ts
 - src/app/api/masters/customers/[id]/dispatch-addresses/route.ts
 - scripts/migration/migrate-customers.ts
-- src/app/api/auth/otp/request/route.ts
-- src/app/api/client-purchase-orders/[id]/route.ts
-- dropdown-menu.tsx
-- src/app/api/masters/customers/route.ts
+- src/app/api/auth/change-password/route.ts
+- api/README.md
+- src/app/api/po-acceptance/[id]/email/route.tsx
+- src/app/api/quality/inspection-offers/route.ts
 - src/app/document/history/page.tsx
-- src/components/document/rich-text.tsx
+- src/app/api/quality/inspection-prep/[id]/items/[itemId]/heats/route.ts
 - src/components/shared/size-select.tsx
 - src/components/document/gate-form.tsx
 - src/components/document/history-explorer.tsx
-- src/components/document/nav-links.tsx
+- src/app/api/quality/lab-letters/[id]/route.ts
 - src/hooks/use-units.ts
 - src/app/(dashboard)/masters/material-codes/client-items-tab.tsx
 - src/app/(dashboard)/sales/page.tsx
-- src/app/document/glossary/page.tsx
+- src/app/api/quality/qc-release/route.ts
 - document/layout.tsx
 - src/app/api/quality/mtc/[id]/route.ts
 - src/lib/auth/secret-equal.ts
-- signatures.ts
+- src/app/document/modules/[slug]/page.tsx
 - scripts/seed-new-masters.ts
 - src/app/document/layout.tsx
 - src/lib/access/owned.ts
-- src/lib/document/gate.ts
-- src/lib/document/session.ts
+- src/app/document/system/deep/page.tsx
+- src/app/document/system/page.tsx
 - src/app/api/masters/additional-specs/route.ts
 - src/lib/pdf/primitives.tsx
 - src/app/api/admin/seed-company-admin/route.ts
 - src/components/document/blocks.tsx
 - src/app/api/masters/buyers/route.ts
-- src/app/api/admin/users/[id]/route.ts
+- src/app/(platform)/superadmin/companies/[id]/page.tsx
 - src/app/api/masters/client-items/route.ts
 - src/components/document/gate-screen.tsx
 - src/app/api/masters/customers/[id]/quotation-history/route.ts
-- src/app/api/masters/delivery-terms/[id]/route.ts
+- src/components/document/data-model-explorer.tsx
 - src/app/api/masters/dimensional-standards/[id]/route.ts
 - src/lib/location-tag.ts
-- src/app/api/masters/inspection-agencies/[id]/route.ts
+- src/components/document/term.tsx
 - src/app/(dashboard)/masters/company/[id]/edit/page.tsx
 - src/app/(dashboard)/masters/warehouses/page.tsx
-- src/app/api/masters/dimensional-standards/route.ts
+- src/components/ui/ — shadcn/ui primitives
 - src/app/api/masters/lengths/[id]/route.ts
 - src/app/api/masters/material-codes/[id]/customer-history/route.ts
 - src/app/(dashboard)/quality/requirements/page.tsx
 - src/app/api/masters/units/[id]/route.ts
-- src/app/api/masters/sizes/route.ts
-- src/app/api/masters/vendors/[id]/route.ts
-- src/app/api/masters/units/route.ts
+- src/hooks/use-logout.ts
+- src/lib/masters/catalog-scope.ts
+- src/lib/sandbox/context.ts
 - src/app/api/masters/additional-specs/seed/route.ts
 - src/app/api/masters/buyers/[id]/route.ts
-- src/app/api/masters/customer-contacts/route.ts
+- getVal
 - src/app/api/masters/company/[id]/route.ts
 - src/app/(dashboard)/sales/dashboard/page.tsx
 - src/app/api/masters/warehouses/[id]/locations/route.ts
@@ -378,7 +378,7 @@
 - src/app/api/masters/vendors/route.ts
 - src/app/api/masters/payment-terms/route.ts
 - src/app/api/offer-term-templates/route.ts
-- src/app/api/mtc/certificates/[id]/pdf/route.tsx
+- scripts/check-recent-logins.ts
 - src/app/api/files/[id]/route.ts
 - src/app/api/masters/tags/route.ts
 - src/app/(auth)/layout.tsx
@@ -394,8 +394,8 @@
 - src/app/(dashboard)/dispatch/page.tsx
 - src/app/(dashboard)/dispatch/payments/create/page.tsx
 - src/app/(dashboard)/dispatch/payments/[id]/page.tsx
-- src/components/layout/company-brand.tsx
-- src/app/(dashboard)/inventory/grn/create/page.tsx
+- modules.ts
+- src/app/api/company/active/route.ts
 - src/app/api/masters/tax/route.ts
 - src/app/(dashboard)/masters/buyers/create/page.tsx
 - src/app/(dashboard)/masters/buyers/[id]/edit/page.tsx
@@ -425,8 +425,8 @@
 - src/app/(dashboard)/masters/sizes/[id]/edit/page.tsx
 - src/app/(dashboard)/masters/sizes/page.tsx
 - src/app/(dashboard)/masters/terms-conditions/page.tsx
-- src/app/(dashboard)/masters/testing/page.tsx
-- src/app/(dashboard)/masters/units/create/page.tsx
+- (dashboard)/masters/README.md
+- src/app/api/inventory/stock/route.ts
 - src/app/(dashboard)/masters/units/[id]/edit/page.tsx
 - src/app/(dashboard)/masters/units/page.tsx
 - src/app/(dashboard)/masters/vendors/create/page.tsx
@@ -436,11 +436,11 @@
 - src/app/(dashboard)/not-found.tsx
 - src/app/(dashboard)/purchase/comparative-statement/[id]/page.tsx
 - src/app/(dashboard)/purchase/comparative-statement/page.tsx
-- src/app/(dashboard)/purchase/dashboard/page.tsx
+- (dashboard)/purchase/README.md
 - src/app/(dashboard)/purchase/follow-up/page.tsx
 - src/app/(dashboard)/purchase/orders/[id]/edit/page.tsx
 - src/app/(dashboard)/purchase/orders/[id]/page.tsx
-- src/app/(dashboard)/purchase/page.tsx
+- src/app/api/masters/currencies/route.ts
 - src/app/(dashboard)/purchase/requisitions/create/page.tsx
 - src/app/(dashboard)/purchase/rfq/create/page.tsx
 - src/app/(dashboard)/purchase/rfq/page.tsx
@@ -498,7 +498,7 @@
 - src/lib/pdf/issue-slip-template.ts
 - src/app/(dashboard)/sales/[id]/review/page.tsx
 - src/components/platform/platform-shell.tsx
-- generateDocumentNumber
+- inspections/route.ts
 - (dashboard)/quotations/README.md
 - src/app/api/po-tracking/[id]/route.ts
 - src/app/(dashboard)/quotations/page.tsx
@@ -509,27 +509,27 @@
 - PLAN — nps-erp (erp-claude)
 - reports/page.tsx
 - createEmptyRow
-- src/app/(dashboard)/quotations/ — quotation screens
+- src/app/api/masters/customers/[id]/terms/route.ts
 - src/app/(dashboard)/sales/[id]/allotment/page.tsx
 - src/app/(dashboard)/sales/[id]/page.tsx
 - sales-orders/README.md
 - src/app/(dashboard)/sales/[id]/process/page.tsx
 - src/lib/business-logic/technical-requirements.ts
-- src/lib/document/content/modules/admin-audit.ts
-- src/lib/pdf/po-acceptance-template.ts
+- src/app/api/masters/departments/route.ts
+- src/app/api/masters/industry-segments/route.ts
 - src/app/not-found.tsx
-- src/lib/document/content/modules/alerts.ts
+- src/app/api/masters/inspection-agencies/route.ts
 - src/app/(dashboard)/inventory/stock/[id]/page.tsx
 - src/lib/document/content/types.ts
 - src/app/api/superadmin/companies/[id]/plan/route.ts
 - [slug]/route.ts
 - dotenv
 - (dashboard)/dispatch/README.md
-- (dashboard)/purchase/README.md
+- src/app/api/masters/material-codes/check-duplicate/route.ts
 - (dashboard)/reports/README.md
-- src/lib/document/content/modules/auth.ts
+- src/app/api/masters/material-codes/route.ts
 - PROGRESS
-- src/lib/document/content/modules/numbering.ts
+- src/app/api/masters/testing/route.ts
 - breadcrumbs.tsx
 - functions
 - src/app/api/dispatch/dispatch-notes/[id]/bundle-pdf/route.tsx
@@ -552,13 +552,13 @@
 - AGENTS.md
 - DECISIONS.md
 - postcss.config.mjs
-- src/lib/document/content/modules/pdfs.ts
-- src/lib/document/content/modules/reports.ts
-- src/lib/document/content/modules/sandbox.ts
+- src/app/api/quality/requirements/route.ts
+- src/app/api/quotations/[id]/emails/route.ts
+- src/app/api/quotations/past-prices/route.ts
 - src/components/platform/plan-controls.tsx
 - src/app/document/loading.tsx
 - src/app/document/modules/page.tsx
-- How it works
+- src/app/api/sales/dashboard/route.ts
 - src/app/document/page.tsx
 - src/app/api/public/company-logo/[slug]/route.ts
 - src/components/document/architecture-diagram.tsx
@@ -566,65 +566,87 @@
 - src/components/document/docs-shell.tsx
 - src/app/api/po-tracking/route.ts
 - src/app/api/search/route.ts
-- src/components/document/mobile-nav.tsx
-- productKey
+- src/app/(dashboard)/inventory/grn/[id]/page.tsx
+- product-material-select.tsx
 - src/app/api/tenders/route.ts
-- src/lib/document/content/glossary.ts
+- glossary.ts.md
 - src/lib/document/content/index.ts
 - src/lib/document/content/modules/client-po.ts
 - src/lib/document/content/modules/masters.ts
 - src/lib/document/content/modules/order-tracking.ts
 - src/lib/document/content/modules/orders.ts
 - src/lib/document/content/modules/po-acceptance.ts
-- src/lib/pdf/inspection-offer-pdf.tsx
+- src/app/(dashboard)/inventory/stock-issue/create/page.tsx
 - src/lib/document/content/modules/quotations.ts
 - src/lib/document/content/modules/tenders.ts
 - src/lib/document/content/system.ts
-- (dashboard)/masters/README.md
+- src/app/(dashboard)/quotations/create/page.tsx
 - sales/README.md
 - src/lib/document/rich.ts
 - src/lib/document/schema-parse.ts
 - src/components/auth/company-login-form.tsx
-- Existing Model Migrations
+- src/app/(platform)/superadmin/companies/new/page.tsx
 - seed-test-user.ts
 - quotation-nsfield.test.ts
-- src/components/platform/login-access.tsx
-- src/components/ui/select.tsx
+- src/app/(platform)/superadmin/companies/page.tsx
+- src/app/(platform)/superadmin/page.tsx
+- src/components/platform/open-dashboard-button.tsx
+- How it works
+- How it works
+- src/lib/pdf/quotation-pdf.tsx
+- src/lib/sandbox/headers.ts
 - src/app/api/masters/delivery-terms/route.ts
+- eslint.config.mjs
 - src/app/api/masters/payment-terms/[id]/route.ts
-- src/app/api/masters/products/[id]/route.ts
+- check-recent-logins.ts
 - src/app/api/masters/sizes/[id]/route.ts
-- src/app/(dashboard)/inventory/stock-issue/[id]/page.tsx
+- quotations/[id]/pdf/route.tsx
+- audit-middleware.ts
+- business-rules.ts
+- src/app/api/masters/catalog-import/[kind]/route.ts
+- src/components/platform/stat-tile.tsx
+- src/components/platform/types.ts
+- src/lib/masters/catalog-import.ts
+- src/lib/pdf/ — shared notes for the document templates
+- src/lib/platform/login-link.ts
+- 5. Integrations
+- 6. Testing
+- seed-production.ts
+- reset-password.js
+- migrate-warehouse-details-to-heats.ts
+- locations/route.ts
+- File Map
+- types/index.ts
 - src/lib/pdf/quotation-nonstandard-template.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `checkAccess()` - 566 edges
-2. `next` - 408 edges
-3. `Button()` - 352 edges
+1. `checkAccess()` - 569 edges
+2. `next` - 411 edges
+3. `Button()` - 354 edges
 4. `companyFilter()` - 326 edges
 5. `PageHeader()` - 303 edges
 6. `Card()` - 275 edges
 7. `CardContent()` - 275 edges
-8. `createAuditLog()` - 260 edges
+8. `createAuditLog()` - 262 edges
 9. `CardHeader()` - 253 edges
 10. `CardTitle()` - 253 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Sizes are updated in place, never deleted` --references--> `updatePipeSizes()`  [INFERRED]
   docs/code/scripts/seed-new-masters.ts.md → scripts/seed-new-masters.ts
+- `Related` --references--> `AuditLog`  [INFERRED]
+  docs/code/scripts/check-recent-logins.ts.md → src/app/(dashboard)/admin/page.tsx
 - `Domain notes` --references--> `AuditLog`  [INFERRED]
   docs/code/src/lib/platform/stats.ts.md → src/app/(dashboard)/admin/page.tsx
-- `Two handlers: `/api/*` first, then `withAuth` for pages` --references--> `AuditLog`  [INFERRED]
-  docs/code/src/middleware.ts.md → src/app/(dashboard)/admin/page.tsx
-- ``HeatEntry`` --references--> `HeatEntry`  [INFERRED]
-  docs/superpowers/specs/2026-04-14-inspection-offer-list-design.md → src/app/(dashboard)/quality/inspection-prep/[id]/page.tsx
-- ``WarehouseItemDetail` → migration` --references--> `HeatEntry`  [INFERRED]
-  docs/superpowers/specs/2026-04-14-inspection-offer-list-design.md → src/app/(dashboard)/quality/inspection-prep/[id]/page.tsx
+- `How it works` --references--> `RFQVendor`  [INFERRED]
+  docs/code/src/lib/sandbox/router.ts.md → src/app/(dashboard)/purchase/rfq/[id]/page.tsx
+- `Domain notes` --references--> `HeatEntry`  [INFERRED]
+  docs/code/prisma/schema.prisma.md → src/app/(dashboard)/quality/inspection-prep/[id]/page.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (583 total, 8 thin omitted)
+## Communities (605 total, 7 thin omitted)
 
 ### Community 0 - "PROGRESS"
 Cohesion: 0.22
@@ -636,35 +658,35 @@ Nodes (4): fetchTender(), handleDeleteDocument(), handleStatusChange(), handleUp
 
 ### Community 2 - "Badge"
 Cohesion: 0.03
-Nodes (172): recharts, ArrowConnector(), inspectionResultColors, invoiceStatusColors, StageCardProps, stockStatusColors, TraceabilityData, TraceabilityPage() (+164 more)
+Nodes (202): Gotchas and constraints, recharts, ArrowConnector(), inspectionResultColors, invoiceStatusColors, StageCardProps, stockStatusColors, TraceabilityData (+194 more)
 
 ### Community 3 - "react"
-Cohesion: 0.03
-Nodes (176): class-variance-authority, date-fns, lucide-react, radix-ui, react, sonner, AlertSummary, MODULE_ROUTES (+168 more)
+Cohesion: 0.05
+Nodes (78): class-variance-authority, date-fns, lucide-react, radix-ui, react, AlertSummary, MODULE_ROUTES, SEVERITY_BADGE_VARIANT (+70 more)
 
 ### Community 4 - "companyFilter"
-Cohesion: 0.03
-Nodes (131): Related, GET(), PATCH(), GET(), POST(), GET(), GET(), GET() (+123 more)
+Cohesion: 0.02
+Nodes (186): Company isolation, Company isolation, Related, Company isolation, nextConfig, next, GET(), PATCH() (+178 more)
 
 ### Community 5 - "content/index.ts"
 Cohesion: 0.07
-Nodes (40): Domain notes, How it works, Related, src/lib/document/content/modules/purchase.ts, What it does, Why this exists, What it does, glossary (+32 more)
+Nodes (40): Domain notes, How it works, Related, src/lib/document/content/modules/inventory.ts, What it does, Why this exists, What it does, glossary (+32 more)
 
 ### Community 6 - "createAuditLog"
 Cohesion: 0.04
-Nodes (105): Company isolation, Company isolation, Company isolation, Company isolation, Company isolation, Company isolation, Company isolation, Company isolation (+97 more)
+Nodes (123): Company isolation, Company isolation, Company isolation, Company isolation, Company isolation, Ground truth, @prisma/client, GET() (+115 more)
 
 ### Community 7 - "api/purchase/README.md"
 Cohesion: 0.02
-Nodes (83): Gotchas, How it works, Related, src/app/api/purchase/comparative-statement/[id]/route.ts, What it does, Change (2026-11-18, row cap), Gotchas, How it works (+75 more)
+Nodes (94): Gotchas, How it works, Related, src/app/api/purchase/comparative-statement/[id]/route.ts, What it does, Change (2026-11-18, row cap), Gotchas, How it works (+86 more)
 
 ### Community 8 - "api/quality/README.md"
 Cohesion: 0.02
-Nodes (90): Company isolation, Gotchas, How it works, Related, src/app/api/quality/inspection-offers/[id]/route.ts, What it does, Change (2026-11-18, row cap), Gotchas (+82 more)
+Nodes (91): Company isolation, Gotchas, How it works, Related, src/app/api/quality/inspection-offers/[id]/route.ts, What it does, Gotchas, How it works (+83 more)
 
 ### Community 9 - "invalidateMasters"
-Cohesion: 0.03
-Nodes (116): Domain notes, Gotchas and constraints, How it works, Related, src/lib/cache/master-cache.ts, What it does, Why this exists, POST() (+108 more)
+Cohesion: 0.05
+Nodes (79): Domain notes, Gotchas and constraints, How it works, Related, src/lib/cache/master-cache.ts, What it does, Why this exists, Related (+71 more)
 
 ### Community 10 - "api/reports/README.md"
 Cohesion: 0.02
@@ -672,67 +694,67 @@ Nodes (82): Gotchas, How it works, Related, src/app/api/reports/buyer-performanc
 
 ### Community 11 - "api/masters/README.md"
 Cohesion: 0.02
-Nodes (77): Company isolation, How it works, Related, src/app/api/masters/client-items/[id]/route.ts, What it does, Gotchas, How it works, Related (+69 more)
+Nodes (78): Company isolation, How it works, Related, src/app/api/masters/client-items/[id]/route.ts, What it does, Gotchas, How it works, Related (+70 more)
 
-### Community 12 - "PageHeader"
-Cohesion: 0.07
-Nodes (155): LoginPage(), FeatureItem(), SuperAdminLoginPage(), StageCard(), AlertsPage(), CreateClientPOPage(), BankReconciliationPage(), CreateCreditNotePage() (+147 more)
+### Community 12 - "Card"
+Cohesion: 0.04
+Nodes (239): LoginPage(), FeatureItem(), SuperAdminLoginPage(), StageCard(), AlertsPage(), CreateClientPOPage(), BankReconciliationPage(), FilterStatus (+231 more)
 
 ### Community 13 - "Button"
-Cohesion: 0.06
-Nodes (91): @tanstack/react-query, actionColors, AdminPage(), describeLog(), emptyFormData, humanize(), roleColors, ROLES (+83 more)
+Cohesion: 0.05
+Nodes (176): sonner, @tanstack/react-query, AdminPage(), DispatchPage(), DispatchPageContent(), invoiceStatusColors, invoiceTypeColors, plStatusColors (+168 more)
 
 ### Community 14 - "api/warehouse/README.md"
 Cohesion: 0.06
 Nodes (30): Company isolation, Gotchas, How it works, Related, src/app/api/warehouse/intimation/[id]/details/[detailId]/route.ts, What it does, Gotchas, How it works (+22 more)
 
 ### Community 15 - "quotations/[id]/route.ts"
-Cohesion: 0.06
-Nodes (51): Customer item IDs, The price gate, Change (2026-11-18, row cap), Company isolation, Customer item IDs, Gotchas, How it works, Item rates on create (+43 more)
+Cohesion: 0.09
+Nodes (35): Customer item IDs, The price gate, How it works, How it works, What it does, How it works, `isSettled`, Line numbering (+27 more)
 
 ### Community 16 - "api/quotations/README.md"
-Cohesion: 0.05
-Nodes (31): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/quotations/[id]/balance/route.ts, What it does, Gotchas, How it works (+23 more)
+Cohesion: 0.06
+Nodes (29): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/quotations/[id]/balance/route.ts, What it does, Company isolation, Gotchas (+21 more)
 
 ### Community 17 - "inspection-offer-pdf.tsx"
 Cohesion: 0.11
-Nodes (47): Gotchas and constraints, How it works, What it does, Related, Related, DEFAULT_COMPANY, GET(), A4_LANDSCAPE (+39 more)
+Nodes (50): Domain notes, Gotchas and constraints, How it works, Related, src/lib/pdf/inspection-offer-pdf.tsx, What it does, Why this exists, Related (+42 more)
 
 ### Community 18 - "cn"
 Cohesion: 0.04
-Nodes (45): src/components/ui/alert-dialog.tsx, src/components/ui/avatar.tsx, src/components/ui/badge.tsx, src/components/ui/button.tsx, Change (2026-10-22, follow-up 3), src/components/ui/card.tsx, src/components/ui/checkbox.tsx, src/components/ui/dialog.tsx (+37 more)
+Nodes (25): src/components/ui/alert-dialog.tsx, src/components/ui/avatar.tsx, src/components/ui/badge.tsx, src/components/ui/button.tsx, Change (2026-10-22, follow-up 3), src/components/ui/card.tsx, src/components/ui/checkbox.tsx, src/components/ui/dialog.tsx (+17 more)
 
-### Community 19 - "src/app/api/inventory/grn/route.ts"
-Cohesion: 0.29
-Nodes (7): Change (2026-10-22, frontend and API follow-up), Gotchas, How it works, Related, Security change (2026-10-22, follow-up), src/app/api/inventory/grn/route.ts, What it does
+### Community 19 - "quotations/[id]/page.tsx"
+Cohesion: 0.14
+Nodes (29): CreateEmployeePage(), EmployeeFormData, emptyForm, MODULE_GROUPS, EditEmployeePage(), Employee, EmployeeFormData, MODULE_GROUPS (+21 more)
 
 ### Community 20 - "rfq-reminders/route.ts"
-Cohesion: 0.16
-Nodes (14): `hasExpired`, How it works, `needsReminder`, Why a 20-hour cooldown for a daily job, dynamic, GET(), maxDuration, hasExpired() (+6 more)
+Cohesion: 0.11
+Nodes (26): Gotchas and constraints, What it does, `hasExpired`, How it works, `needsReminder`, Why a 20-hour cooldown for a daily job, dynamic, GET() (+18 more)
 
-### Community 21 - "api/README.md"
-Cohesion: 0.02
-Nodes (73): Related, src/app/api/admin/ — administration, Gotchas, How it works, Related, src/app/api/inventory/grn/[id]/route.ts, What it does, Gotchas (+65 more)
+### Community 21 - "mtc/README.md"
+Cohesion: 0.04
+Nodes (40): Gotchas, How it works, Related, src/app/api/mtc/certificates/[id]/generate-results/route.ts, What it does, Gotchas, How it works, Related (+32 more)
 
-### Community 22 - "What it does"
-Cohesion: 0.13
-Nodes (21): What it does, MasterCustomer, useAdditionalSpecs(), useAdditionalSpecsQuery(), useCustomerContacts(), useCustomerContactsQuery(), useDeliveryTerms(), useDeliveryTermsQuery() (+13 more)
+### Community 22 - "use-masters.ts"
+Cohesion: 0.09
+Nodes (45): How it works, How it works, Gotchas and constraints, What it does, MasterAdditionalSpec, MasterBuyer, MasterCompany, MasterCustomer (+37 more)
 
 ### Community 23 - "purchase-order-pdf.test.ts"
-Cohesion: 0.09
-Nodes (30): Column widths must total 100%, and nothing checks that, Domain notes, Formatting and fallbacks, Gotchas and constraints, How it works, src/lib/pdf/purchase-order-pdf.tsx, Terms and conditions, The header grid, and why the widths look arbitrary (+22 more)
+Cohesion: 0.11
+Nodes (25): Column widths must total 100%, and nothing checks that, Domain notes, Formatting and fallbacks, Gotchas and constraints, How it works, Related, src/lib/pdf/purchase-order-pdf.tsx, Terms and conditions (+17 more)
 
-### Community 24 - "quotation-nonstandard-template.ts"
-Cohesion: 0.07
-Nodes (36): How it works, `REGRET` and `QUOTED` in the price columns, company, quotation, admin, base, company, owner (+28 more)
+### Community 24 - "quotation-standard-template.ts"
+Cohesion: 0.13
+Nodes (15): admin, base, company, owner, base, company, Quotation, CompanyInfo (+7 more)
 
 ### Community 25 - "seed-new-masters.ts"
 Cohesion: 0.21
 Nodes (14): Per-file handling, `toProductSpecPairs` vs `toFlangeSpecRows`, adapter, DIR, DRY, f(), legacyLabel(), main() (+6 more)
 
 ### Community 26 - "package.json"
-Cohesion: 0.06
-Nodes (42): eslintConfig, devDependencies, babel-plugin-react-compiler@1.0.0, eslint@^9, eslint-config-next@16.1.6, shadcn@^3.8.4, tailwindcss@^4, @tailwindcss/postcss@^4 (+34 more)
+Cohesion: 0.07
+Nodes (37): devDependencies, babel-plugin-react-compiler@1.0.0, shadcn@^3.8.4, tailwindcss@^4, @tailwindcss/postcss@^4, ts-node@^10.9.2, tsx@^4.21.0, tw-animate-css@^1.4.0 (+29 more)
 
 ### Community 27 - "mtc-certificate-pdf.tsx"
 Cohesion: 0.09
@@ -742,41 +764,41 @@ Nodes (37): Domain notes, Gotchas and constraints, How it works, Related, Result
 Cohesion: 0.05
 Nodes (39): AI Features, API Contracts, APIs & Web, Async & Messaging, Authentication & Sessions, Authorization & Access Control, Backend Engineering Checklist, Build, Ship & Deploy (+31 more)
 
-### Community 29 - "mailer"
-Cohesion: 0.12
-Nodes (27): What it does, How a sandbox request flows, nodemailer, dynamic, maxDuration, POST(), DEFAULT_COMPANY, POST() (+19 more)
+### Community 29 - "quotations/[id]/email/route.tsx"
+Cohesion: 0.22
+Nodes (7): nodemailer, DEFAULT_COMPANY, POST(), DEFAULT_COMPANY, dynamic, maxDuration, POST()
 
 ### Community 30 - "@react-pdf/renderer"
-Cohesion: 0.08
-Nodes (36): What it does, @react-pdf/renderer, DEFAULT_COMPANY, GET(), Cell(), COLS, CompanyInfo, InfoBox() (+28 more)
+Cohesion: 0.09
+Nodes (33): DEFAULT_COMPANY, GET(), Cell(), COLS, CompanyInfo, InfoBox(), InfoRow(), IssueSlipData (+25 more)
 
 ### Community 31 - "dependencies"
 Cohesion: 0.05
-Nodes (39): dependencies, bcryptjs@^3.0.3, class-variance-authority@^0.7.1, clsx@^2.1.1, country-state-city@^3.2.1, date-fns@^4.1.0, exceljs@^4.4.0, @hookform/resolvers@^5.2.2 (+31 more)
+Nodes (42): dependencies, bcryptjs@^3.0.3, class-variance-authority@^0.7.1, clsx@^2.1.1, country-state-city@^3.2.1, date-fns@^4.1.0, @hookform/resolvers@^5.2.2, lucide-react@^0.563.0 (+34 more)
 
 ### Community 32 - "numberToWords"
-Cohesion: 0.18
-Nodes (10): Currency table, Domain notes, Gotchas and constraints, How it works, Related, src/lib/amount-in-words.ts, Subunits, Two grouping systems (+2 more)
+Cohesion: 0.14
+Nodes (16): Currency table, Domain notes, Gotchas and constraints, How it works, Related, src/lib/amount-in-words.ts, Subunits, Two grouping systems (+8 more)
 
 ### Community 33 - "INDEX.md"
-Cohesion: 0.09
-Nodes (8): Gotchas and constraints, How it works, Related, src/lib/document/content/modules/super-admin.ts, What it does, Why this exists, src/lib/platform/login-company.ts, Why it exists
+Cohesion: 0.08
+Nodes (10): src/components/masters/catalog-import.tsx, Where it shows, Why it exists, Notes, src/components/platform/login-access.tsx, Why it exists, src/lib/masters/catalog-templates.ts, Why it exists (+2 more)
 
 ### Community 34 - "AuditAction"
 Cohesion: 0.11
-Nodes (18): Domain notes, Gotchas and constraints, How it works, src/lib/audit/audit-logger.ts, Why this exists, AuditAction, APPROVE, CREATE (+10 more)
+Nodes (19): Domain notes, Gotchas and constraints, How it works, Related, src/lib/audit/audit-logger.ts, Why this exists, AuditAction, APPROVE (+11 more)
 
 ### Community 35 - "letter.ts"
-Cohesion: 0.07
-Nodes (39): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/po-acceptance/[id]/pdf/route.tsx, What it does, Why this exists, Gotchas and constraints (+31 more)
+Cohesion: 0.10
+Nodes (25): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/po-acceptance/[id]/pdf/route.tsx, What it does, Why this exists, Gotchas and constraints (+17 more)
 
-### Community 36 - "PageHeader"
-Cohesion: 0.05
-Nodes (88): DispatchPage(), DispatchPageContent(), invoiceStatusColors, invoiceTypeColors, plStatusColors, InventoryPage(), stockStatusColors, VendorOption (+80 more)
+### Community 36 - "catalog-import.ts"
+Cohesion: 0.12
+Nodes (19): xlsx@^0.18.5, xlsx, cell(), IDENTITY, ImportRow, ImportValue, MAX_IMPORT_BYTES, MAX_IMPORT_ROWS (+11 more)
 
-### Community 37 - "use-api-query.ts"
-Cohesion: 0.16
-Nodes (45): Buyer, BuyersPage(), CompanyData, CompanyMasterPage(), CustomersPage(), TabValue, Employee, EmployeesPage() (+37 more)
+### Community 37 - "cleanTermValue"
+Cohesion: 0.13
+Nodes (18): Domain notes, Gotchas and constraints, How it works, Related, src/lib/quotations/terms.ts, What it does, Why this exists, Global Constraints (+10 more)
 
 ### Community 38 - "build-history.ts"
 Cohesion: 0.07
@@ -784,79 +806,79 @@ Nodes (36): Adding a milestone after new work, Domain notes, Gotchas and constra
 
 ### Community 39 - "refresh.ts"
 Cohesion: 0.09
-Nodes (31): Gotchas and constraints, How it works, Related, src/lib/sandbox/refresh.ts, What it does, Why this exists, dynamic, GET() (+23 more)
+Nodes (29): Gotchas and constraints, How it works, Related, src/lib/sandbox/refresh.ts, What it does, Why this exists, adapter, prisma (+21 more)
 
 ### Community 40 - "dossier/email/route.tsx"
-Cohesion: 0.09
-Nodes (28): Badges, Domain notes, `DTable` — a table, without any of the table features, Gotchas and constraints, Grouping and de-duplication, How it works, Nothing is omitted, ever, Related (+20 more)
+Cohesion: 0.08
+Nodes (32): Badges, Domain notes, `DTable` — a table, without any of the table features, Gotchas and constraints, Grouping and de-duplication, How it works, Nothing is omitted, ever, Related (+24 more)
 
 ### Community 41 - "po-acceptance-pdf.tsx"
-Cohesion: 0.12
-Nodes (22): Domain notes, How it works, Related, src/lib/pdf/po-acceptance-pdf.tsx, What it does, Why this exists, What it does, Cell() (+14 more)
+Cohesion: 0.09
+Nodes (25): Domain notes, How it works, Related, src/lib/pdf/po-acceptance-pdf.tsx, What it does, Why this exists, Domain notes, Gotchas and constraints (+17 more)
 
 ### Community 42 - "dossier-pdf.tsx"
-Cohesion: 0.26
-Nodes (32): Badge(), BadgeTone, ClientPOPage(), Col, ColourCodingPage(), ContactCard(), CoverPage(), DispatchNotePage() (+24 more)
+Cohesion: 0.27
+Nodes (31): Badge(), BadgeTone, ClientPOPage(), Col, ColourCodingPage(), ContactCard(), CoverPage(), DispatchNotePage() (+23 more)
 
 ### Community 43 - "order-wizard/README.md"
 Cohesion: 0.08
 Nodes (20): Gotchas, Notes, Related, src/components/order-wizard/AllotmentStep.tsx, Gotchas, Notes, Related, src/components/order-wizard/OrderWizard.tsx (+12 more)
 
 ### Community 44 - "quotation-pdf.tsx"
-Cohesion: 0.10
-Nodes (35): DEFAULT_COMPANY, dynamic, GET(), maxDuration, BOLD_BORDER, BOLD_TEXT, BORDER, buildItemDescriptionLines() (+27 more)
+Cohesion: 0.12
+Nodes (30): BOLD_BORDER, BOLD_TEXT, BORDER, buildItemDescriptionLines(), CELL, CELL_BOLD, CELL_BOLD_END, CELL_BOLD_TOP (+22 more)
 
-### Community 45 - "api/tenders/README.md"
-Cohesion: 0.08
-Nodes (17): Failure modes, How it works, Related, src/app/api/tenders/[id]/order-quotation/route.ts, Gotchas, Related, src/app/api/tenders/[id]/route.ts, What it does (+9 more)
+### Community 45 - "src/lib/quotations/pricing.ts"
+Cohesion: 0.11
+Nodes (15): Change (2026-11-18, row cap), Gotchas, Related, src/app/api/quotations/route.ts, What it does, Related, src/lib/quotations/item-rows.ts, Why this exists (+7 more)
 
 ### Community 46 - "seed.ts"
-Cohesion: 0.13
-Nodes (29): adapter, DOCUMENTS_DIR, excelDateToJS(), getNum(), getVal(), main(), NEW_MASTER_DIR, prisma (+21 more)
+Cohesion: 0.15
+Nodes (22): adapter, DOCUMENTS_DIR, main(), NEW_MASTER_DIR, prisma, seedAdminUser(), seedCertificationTypes(), seedCompanyAdmin() (+14 more)
 
 ### Community 47 - "src/app/(dashboard)/client-purchase-orders/[id]/page.tsx"
-Cohesion: 0.12
-Nodes (14): Gotchas, How it works, Notes, Related, src/app/(dashboard)/client-purchase-orders/[id]/page.tsx, What it does, Gotchas, How it works (+6 more)
+Cohesion: 0.07
+Nodes (21): Failure modes, How it works, Related, src/app/api/tenders/[id]/order-quotation/route.ts, What it does, Related, src/app/api/tenders/ — tenders, Gotchas (+13 more)
 
 ### Community 48 - "Separator"
-Cohesion: 0.07
-Nodes (51): CreatePOPage(), CreatePOPageWrapper(), POItem, POItemCategory, SalesOrder, Vendor, EditPOPage(), EditPOPageWrapper() (+43 more)
+Cohesion: 0.08
+Nodes (50): The helpers live here, not in the output, BalanceItem, ClientTender, CreateClientPOPageWrapper(), Customer, CustomerContact, EMPTY_ADDRESS, INDIAN_STATES (+42 more)
 
 ### Community 49 - "Sales PRD — Plan 05: PO-Workflow Gap Closure"
-Cohesion: 0.18
-Nodes (10): How it works, Change (2026-11-18, row cap), Gotchas, How it works, Related, src/app/api/quality/inspections/route.ts, What it does, Related (+2 more)
+Cohesion: 0.12
+Nodes (15): Company isolation, Gotchas, How it works, Related, src/app/api/po-acceptance/[id]/finalize/route.ts, What it does, Change (2026-11-18, row cap), Gotchas (+7 more)
 
 ### Community 50 - "src/app/(dashboard)/warehouse/intimation/create/page.tsx"
 Cohesion: 0.07
 Nodes (23): Gotchas, How it works, Related, src/app/(dashboard)/warehouse/intimation/create/page.tsx, What it does, Gotchas, How it works, Related (+15 more)
 
 ### Community 51 - "userWriteError"
-Cohesion: 0.23
-Nodes (13): bcryptjs, POST(), GET(), PATCH(), PUT, GET(), POST(), GET() (+5 more)
+Cohesion: 0.17
+Nodes (15): Gotchas and constraints, POST(), GET(), PATCH(), PUT, GET(), POST(), DELETE() (+7 more)
 
 ### Community 52 - "TenderTerm"
-Cohesion: 0.08
-Nodes (25): 20261205130000_company_login_link, 20261205140000_document_numbers_per_company, Conventions in this repo, Gotchas, prisma/migrations/, Recent migrations worth knowing, Related, The procedure (+17 more)
+Cohesion: 0.12
+Nodes (17): Recent migrations worth knowing, Client PO registration, Global Constraints, Task 1: Storage and row helper, Task 2: Tender API (sandbox copies), Task 3: Tender form and detail page (sandbox copies), Task 4: Quotation from a tender starts with its terms (sandbox copies), Task 5: Live DB (user runs it) (+9 more)
 
 ### Community 53 - "src/components/inventory/add-stock-dialog.tsx"
 Cohesion: 0.18
 Nodes (10): Gotchas, How it works, Related, src/components/inventory/add-stock-dialog.tsx, What it does, Why this exists, Domain notes, Related (+2 more)
 
 ### Community 54 - "Order Processing (3A) — Design Spec"
-Cohesion: 0.07
-Nodes (26): 1. Auto-Create Sales Order from CPO, 2. Order Processing Data Model, 3. Order Processing API, 4. Order Processing Wizard Page, 5. SO Detail Page Changes, 6. CPO Detail Page Changes, 7. Files Summary, 8. Error Handling (+18 more)
+Cohesion: 0.09
+Nodes (22): 1. Auto-Create Sales Order from CPO, 3. Order Processing API, 4. Order Processing Wizard Page, 5. SO Detail Page Changes, 6. CPO Detail Page Changes, 7. Files Summary, 8. Error Handling, API (+14 more)
 
 ### Community 55 - "Inspection Offer List Implementation Plan"
 Cohesion: 0.09
-Nodes (22): File Map, Inspection Offer List Implementation Plan, Modified Files, New Files, Role Reference (used throughout), Self-Review, Spec Coverage Check, Task 10: InspectionPrep Create Page (+14 more)
+Nodes (23): Quality (the largest cluster, ~20), Inspection Offer List Implementation Plan, Role Reference (used throughout), Self-Review, Spec Coverage Check, Task 10: InspectionPrep Create Page, Task 11: InspectionPrep Detail Page (Tabs), Task 12: Extend InspectionOffer Detail Page (Approval UI) (+15 more)
 
 ### Community 56 - "api/po-acceptance/README.md"
-Cohesion: 0.04
-Nodes (42): Gotchas, How it works, Related, src/app/api/admin/audit-logs/route.ts, What it does, Gotchas, How it works, Related (+34 more)
+Cohesion: 0.07
+Nodes (24): Gotchas, How it works, Related, src/app/api/admin/audit-logs/route.ts, What it does, Company isolation, Gotchas, How it works (+16 more)
 
 ### Community 57 - "(platform)/README.md"
-Cohesion: 0.05
-Nodes (31): Gotchas and constraints, Related, src/app/(platform)/layout.tsx, What it does, Why this exists, Access, Related, src/app/(platform)/: the super admin console (+23 more)
+Cohesion: 0.17
+Nodes (8): Gotchas and constraints, Related, src/app/(platform)/layout.tsx, What it does, Why this exists, Access, Related, src/app/(platform)/: the super admin console
 
 ### Community 58 - "Supplier Quotations (Flexible) — Design Spec"
 Cohesion: 0.08
@@ -871,32 +893,32 @@ Cohesion: 0.08
 Nodes (24): 1. Schema Changes, 2. Auto-Analyze Stock Availability, 3. Confirm Allotment, 4. Wizard Integration (Order Processing Page), 5. Dedicated Allotment Page, 6. SO Detail Page Changes, 7. Notification Bell (Topbar), 8. Files Summary (+16 more)
 
 ### Community 61 - "vitest"
-Cohesion: 0.06
+Cohesion: 0.07
 Nodes (19): vitest, files, calls, profiles, revalidated, sandbox, FY, Row (+11 more)
 
-### Community 62 - "use-masters.ts"
-Cohesion: 0.19
-Nodes (16): Gotchas and constraints, MasterAdditionalSpec, MasterBuyer, MasterCompany, MasterCustomerContact, MasterLength, MasterMaterialCode, MasterOption (+8 more)
+### Community 62 - "[kind]/route.ts"
+Cohesion: 0.20
+Nodes (13): dynamic, existingKeys(), GET(), insert(), maxDuration, Params, POST(), tableName() (+5 more)
 
 ### Community 63 - "supplier-quotations/create/page.tsx"
-Cohesion: 0.16
-Nodes (16): formatCurrency(), formatFileSize(), getChargeTypeLabel(), getDocIcon(), getPricingUnitLabel(), getStatusColor(), SQCharge, SQDocument (+8 more)
+Cohesion: 0.12
+Nodes (22): buildInitialCharges(), ChargeRow, createEmptyItem(), LineItem, RFQ, Vendor, formatCurrency(), formatFileSize() (+14 more)
 
 ### Community 64 - "orders/route.ts"
-Cohesion: 0.15
-Nodes (9): DELETE(), GET(), PATCH(), DELETE(), GET(), PATCH(), GET(), POST() (+1 more)
+Cohesion: 0.18
+Nodes (7): DELETE(), GET(), PATCH(), DELETE(), GET(), PATCH(), { db }
 
 ### Community 65 - "lib/auth.ts"
-Cohesion: 0.07
-Nodes (49): Document counters, Per-company numbering (2026-12-05), dynamic, GET(), dynamic, Params, PATCH(), COMPANY_SELECT (+41 more)
+Cohesion: 0.09
+Nodes (37): dynamic, GET(), dynamic, Params, PATCH(), COMPANY_SELECT, dynamic, GET() (+29 more)
 
 ### Community 66 - "src/lib/quotations/listing.ts"
-Cohesion: 0.18
-Nodes (11): Revisions, `collapseRevisions`, Domain notes, Gotchas and constraints, How it works, Related, `shouldIncludeTenders`, src/lib/quotations/listing.ts (+3 more)
+Cohesion: 0.33
+Nodes (5): Domain notes, Gotchas and constraints, src/lib/quotations/listing.ts, What it does, Why this exists
 
 ### Community 67 - "deliveryScheduleToDate"
-Cohesion: 0.09
-Nodes (21): Gotchas, How it works, Related, src/app/(dashboard)/sales/create/page.tsx, What it does, deliveryScheduleToDate, Domain notes, Gotchas and constraints (+13 more)
+Cohesion: 0.10
+Nodes (22): Gotchas, How it works, Related, src/app/(dashboard)/client-purchase-orders/create/page.tsx, What it does, What registration captures beyond the obvious, Gotchas, How it works (+14 more)
 
 ### Community 68 - "lib/platform/README.md"
 Cohesion: 0.04
@@ -911,32 +933,32 @@ Cohesion: 0.07
 Nodes (28): Domain notes, Gotchas and constraints, How it works, Related, src/lib/calc/cpo-totals.ts, What it does, Why this exists, Task 9: USD subtotal + INR equivalent display (+20 more)
 
 ### Community 71 - "sidebar.tsx"
-Cohesion: 0.14
-Nodes (22): DashboardLayout(), SessionKeepAlive(), CompanyBrand(), SandboxBanner(), CompanyMark(), NavGroup(), NavItem, NavSection (+14 more)
+Cohesion: 0.18
+Nodes (17): CompanyMark(), NavGroup(), NavItem, NavSection, navSections, Sidebar(), Avatar(), AvatarFallback() (+9 more)
 
 ### Community 72 - "HeatEntry"
-Cohesion: 0.20
-Nodes (10): Domain notes, Domain notes, Gotchas and constraints, Note, Related, scripts/migrate-warehouse-details-to-heats.ts, What it does, Why this exists (+2 more)
+Cohesion: 0.22
+Nodes (9): Domain notes, Gotchas and constraints, Note, Related, scripts/migrate-warehouse-details-to-heats.ts, What it does, Why this exists, GLOSSARY (+1 more)
 
 ### Community 73 - "normalizeQapInput"
-Cohesion: 0.15
-Nodes (15): Order-level inspection regime, `blankToNull`, Domain notes, Gotchas and constraints, How it works, Order-level inspection regime, Related, src/lib/quality/qap.ts (+7 more)
+Cohesion: 0.10
+Nodes (23): Order-level inspection regime, `blankToNull`, Domain notes, Gotchas and constraints, How it works, Order-level inspection regime, Related, src/lib/quality/qap.ts (+15 more)
 
 ### Community 74 - "Tender Management — Implementation Plan"
 Cohesion: 0.13
 Nodes (14): File Map, Modified Files, New Files, Task 10: Final Verification, Task 1: Schema — Tender, TenderItem, TenderDocument Models, Task 3: API — Tender List + Create, Task 4: API — Tender Detail + Update, Task 5: API — Document Upload + List + Delete (+6 more)
 
 ### Community 75 - "displaySizeLabel"
-Cohesion: 0.08
-Nodes (27): Domain notes, Gotchas and constraints, How it works, Related, src/lib/pdf/quotation-pdf.tsx, What it does, Why this exists, How it works (+19 more)
+Cohesion: 0.16
+Nodes (18): How it works, How it works, `REGRET` and `QUOTED` in the price columns, Conventions across all templates, `displayInquiryNo`, `displaySizeLabel`, Domain notes, Gotchas and constraints (+10 more)
 
 ### Community 76 - "PO Acceptance Letter PDF & Email — Design Spec"
-Cohesion: 0.09
-Nodes (22): 1. Schema Changes, 2. PDF Template, 3. Auto-Generate on ISSUED, 4. Download PDF, 5. Send to Client (Email), 6. Files Summary, 7. Error Handling, Add `generatedPath` to POAcceptance (+14 more)
+Cohesion: 0.10
+Nodes (20): 1. Schema Changes, 2. PDF Template, 4. Download PDF, 5. Send to Client (Email), 6. Files Summary, 7. Error Handling, Add `generatedPath` to POAcceptance, Add POAcceptanceEmailLog model (+12 more)
 
 ### Community 77 - "src/app/(dashboard)/masters/tax/page.tsx"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/tax/page.tsx, What it does
+Cohesion: 0.29
+Nodes (6): Excel import, Gotchas, How it works, Related, src/app/(dashboard)/masters/tax/page.tsx, What it does
 
 ### Community 78 - "src/app/(dashboard)/tenders/create/page.tsx"
 Cohesion: 0.09
@@ -946,33 +968,33 @@ Nodes (18): Gotchas, How it works, Related, src/app/(dashboard)/tenders/create/p
 Cohesion: 0.15
 Nodes (12): API Routes, Approval Workflow, Extended Routes (existing), Inspection Offer List — Design Spec, Item Selection Dialog (Generate Offer), New Routes, Notifications (using existing alert system), Out of Scope (+4 more)
 
-### Community 80 - "document/README.md"
-Cohesion: 0.04
-Nodes (47): Gotchas and constraints, How it works, Related, scripts/document/build-history.ts, What it does, Why this exists, Gotchas and constraints, How it works (+39 more)
+### Community 80 - "scripts/document/build-history.ts"
+Cohesion: 0.29
+Nodes (6): Gotchas and constraints, How it works, Related, scripts/document/build-history.ts, What it does, Why this exists
 
-### Community 81 - "src/lib — complete"
-Cohesion: 0.05
-Nodes (40): Auth and access, Code documentation index, Coverage: 631 / 631 ✅, Data fetching (src/hooks), Documentation site (/document) — [design README](./src/lib/document/README.md), Infrastructure, Inventory entry, Masters and calculation (+32 more)
+### Community 81 - "src/hooks/use-api-query.ts"
+Cohesion: 0.12
+Nodes (14): Data fetching (src/hooks), Debouncing the value, not the fetch, Domain notes, How it works, Related, src/hooks/use-api-query.ts, The key is the cache, not the URL, What it does (+6 more)
 
 ### Community 82 - "src/lib/constants/order-processing.ts"
 Cohesion: 0.12
 Nodes (15): Domain notes, Gotchas and constraints, How it works, Related, src/lib/constants/order-processing.ts, What it does, Why this exists, Domain notes (+7 more)
 
 ### Community 83 - "RFQVendor"
-Cohesion: 0.11
-Nodes (19): Domain notes, Gotchas and constraints, Related, src/app/(dashboard)/purchase/rfq/[id]/quote/[rfqVendorId]/page.tsx, What it does, Why this exists, Domain notes, Gotchas and constraints (+11 more)
+Cohesion: 0.17
+Nodes (13): Domain notes, Gotchas and constraints, Related, src/app/(dashboard)/purchase/rfq/[id]/quote/[rfqVendorId]/page.tsx, What it does, Why this exists, Domain notes, Gotchas and constraints (+5 more)
 
 ### Community 84 - "src/lib/export-utils.ts"
 Cohesion: 0.10
 Nodes (18): Gotchas and constraints, How it works, Related, src/components/shared/export-button.tsx, What it does, Domain notes, `format`, Gotchas and constraints (+10 more)
 
 ### Community 85 - "audit-logger.ts"
-Cohesion: 0.20
-Nodes (18): What it does, AuditLogEntry, detectFieldChanges(), FieldChange, getAuditContext(), getIpAddress(), getUserAgent(), logApproval() (+10 more)
+Cohesion: 0.25
+Nodes (13): What it does, AuditLogEntry, detectFieldChanges(), FieldChange, logApproval(), logAudit(), logAuthEvent(), logCreate() (+5 more)
 
 ### Community 86 - "Sales Module PRD — Design Spec"
-Cohesion: 0.07
-Nodes (30): Spec patch — schema discoveries, 1. Brainstorming decisions, 3.1 Modified models, 3.2 New table, 3.3 New enums, 3.4 Enum additions to existing, 3.5 Migration, 3. Schema changes (+22 more)
+Cohesion: 0.12
+Nodes (17): Spec patch — schema discoveries, 1. Brainstorming decisions, 3.1 Modified models, 3.2 New table, 3.3 New enums, 3.4 Enum additions to existing, 3.5 Migration, 3. Schema changes (+9 more)
 
 ### Community 87 - "2. API Endpoints"
 Cohesion: 0.10
@@ -983,20 +1005,20 @@ Cohesion: 0.10
 Nodes (19): aliases, components, hooks, lib, ui, utils, iconLibrary, registries (+11 more)
 
 ### Community 89 - "getActiveCompanyId"
-Cohesion: 0.12
-Nodes (17): Gotchas and constraints, How it works, Related, src/app/api/company/switch/route.ts, What it does, Gotchas and constraints, How it works, Related (+9 more)
+Cohesion: 0.11
+Nodes (18): Gotchas and constraints, How it works, Related, src/app/api/company/switch/route.ts, What it does, Related, Gotchas and constraints, How it works (+10 more)
 
 ### Community 90 - "stock-rows.ts"
-Cohesion: 0.19
-Nodes (14): What it does, Size, cellValue(), ImportIssue, ImportPlan, MtcType, mtcTypeOf(), NormalizeResult (+6 more)
+Cohesion: 0.16
+Nodes (16): What it does, exceljs@^4.4.0, exceljs, Size, cellValue(), ImportIssue, ImportPlan, MtcType (+8 more)
 
 ### Community 91 - "document/page.tsx"
 Cohesion: 0.11
-Nodes (37): GlossaryPage(), metadata, ORDER, fmt(), HistoryPage(), metadata, metadata, ModulesIndex() (+29 more)
+Nodes (39): What it does, GlossaryPage(), metadata, ORDER, fmt(), HistoryPage(), metadata, metadata (+31 more)
 
 ### Community 92 - "files.ts"
-Cohesion: 0.18
-Nodes (17): Failure behaviour, dynamic, maxDuration, POST(), deleteStoredFile(), downscale(), filePathFor(), storeFile() (+9 more)
+Cohesion: 0.17
+Nodes (14): downscale(), filePathFor(), storeFile(), DOWNSCALABLE, humanSize(), IMAGE_DOWNSCALE_MIN_BYTES, IMAGE_JPEG_QUALITY, IMAGE_MAX_EDGE (+6 more)
 
 ### Community 93 - "validators/auth.ts"
 Cohesion: 0.11
@@ -1007,28 +1029,28 @@ Cohesion: 0.10
 Nodes (19): 1. Sales Dashboard, 2. Client PO Form — Delivery Date, 3. Client PO Form — Rate Negotiation, 4. Sidebar Navigation, 5. Error Handling, 6. Testing Considerations, API Changes, API Endpoint (+11 more)
 
 ### Community 95 - "src/lib/document/content/modules/dispatch-finance.ts"
-Cohesion: 0.07
-Nodes (22): Domain notes, Gotchas and constraints, How it works, Related, src/lib/document/content/modules/dispatch-finance.ts, What it does, Why this exists, Domain notes (+14 more)
+Cohesion: 0.04
+Nodes (42): Domain notes, Gotchas and constraints, How it works, Related, src/lib/document/content/modules/dispatch-finance.ts, What it does, Why this exists, Domain notes (+34 more)
 
 ### Community 96 - "components/platform/README.md"
-Cohesion: 0.08
-Nodes (19): Domain notes, Related, src/components/platform/format.ts, What it does, Gotchas and constraints, How it works, Related, src/components/platform/open-dashboard-button.tsx (+11 more)
+Cohesion: 0.22
+Nodes (5): Domain notes, Related, src/components/platform/format.ts, What it does, src/components/platform/: super admin console UI
 
 ### Community 97 - "plan-controls.tsx"
-Cohesion: 0.25
-Nodes (8): Platform, CompanyDetail, CompanyPlan, CompanyRow, CompanyStats, CompanyStatus, Overview, OverviewRow
+Cohesion: 0.15
+Nodes (13): Masters (~25), Model groups, Platform, Purchase, Sales, ComparativeStatement, CompanyDetail, CompanyPlan (+5 more)
 
-### Community 98 - "Sales PRD — Plan 02: Step 1 (Register Client P.O.) Implementation Plan"
-Cohesion: 0.06
-Nodes (33): Cache keyed by day, Domain notes, Gotchas and constraints, How it works, Related, Security change (2026-10-22), src/lib/fx/get-rate.ts, Test seams (+25 more)
+### Community 98 - "get-rate.ts"
+Cohesion: 0.17
+Nodes (12): What it does, Done — what shipped, Done — what shipped, Task 6: Create form — header section, GET(), cache, CacheEntry, _clearCacheForTests() (+4 more)
 
 ### Community 99 - "Sales Dashboard & Client PO Enhancements — Implementation Plan"
-Cohesion: 0.13
-Nodes (14): File Map, Modified Files, New Files, Sales Dashboard & Client PO Enhancements — Implementation Plan, Task 10: Rate Revisions API — History Endpoint, Task 11: Client PO Detail Page — Display Delivery Dates and Rate Revision History, Task 12: Final Verification, Task 1: Prisma Schema — Add RateRevision Model & deliveryDate Fields (+6 more)
+Cohesion: 0.11
+Nodes (18): File Map, Modified Files, New Files, Sales Dashboard & Client PO Enhancements — Implementation Plan, Task 10: Rate Revisions API — History Endpoint, Task 11: Client PO Detail Page — Display Delivery Dates and Rate Revision History, Task 12: Final Verification, Task 1: Prisma Schema — Add RateRevision Model & deliveryDate Fields (+10 more)
 
 ### Community 100 - "AuditLog"
-Cohesion: 0.13
-Nodes (14): Gotchas and constraints, Related, scripts/check-recent-logins.ts, What it does, Why this exists, Related, Domain notes, Gotchas and constraints (+6 more)
+Cohesion: 0.15
+Nodes (13): Domain notes, Gotchas and constraints, How it works, Related, src/lib/audit.ts, What it does, Why this exists, `authorized: ({ token }) => !!token?.id` (+5 more)
 
 ### Community 101 - "compilerOptions"
 Cohesion: 0.11
@@ -1040,43 +1062,43 @@ Nodes (14): Feature 1 — PO Edit, Feature 2 — Tender Linkage, File Map, PO Ed
 
 ### Community 103 - "secretEquals"
 Cohesion: 0.23
-Nodes (10): mariadb@^3.5.1, mariadb, driverProbe(), GET(), parsedDbUrl(), tcpProbe(), dynamic, POST() (+2 more)
+Nodes (8): dynamic, GET(), maxDuration, driverProbe(), GET(), parsedDbUrl(), tcpProbe(), bearerMatches()
 
 ### Community 104 - "Sales PRD — Plan 04: Lab Letter from Order Processing"
-Cohesion: 0.20
-Nodes (11): The "other test", Audit basis (why this is the only task), Done — what shipped, File structure, Key facts (verified), Open flags, Sales PRD — Plan 04: Lab Letter from Order Processing, Task 1: Lab-letter-from-processing endpoint (+3 more)
+Cohesion: 0.11
+Nodes (18): Company isolation, Gotchas, How it works, Related, src/app/api/sales-orders/[id]/processing/[itemId]/lab-letter/route.ts, testIds / testNames are JSON strings, not arrays, The "other test", What it does (+10 more)
 
 ### Community 105 - "superadmin/README.md"
-Cohesion: 0.09
-Nodes (19): Gotchas and constraints, Login link, Plan and brand fields, Related, src/app/api/superadmin/companies/[id]/route.ts, What it does, Gotchas and constraints, How it works (+11 more)
+Cohesion: 0.07
+Nodes (23): Gotchas and constraints, Login link, Plan and brand fields, Related, src/app/api/superadmin/companies/[id]/route.ts, What it does, Document counters, Gotchas and constraints (+15 more)
 
 ### Community 106 - "src/app/(dashboard)/po-acceptance/[id]/page.tsx"
-Cohesion: 0.11
-Nodes (14): Gotchas, How it works, Notes, Related, src/app/(dashboard)/po-acceptance/[id]/page.tsx, What it does, Gotchas, How it works (+6 more)
+Cohesion: 0.08
+Nodes (20): Gotchas, How it works, Related, src/app/(dashboard)/po-acceptance/create/page.tsx, What it does, Gotchas, How it works, Notes (+12 more)
 
 ### Community 107 - "src/lib/masters/spec-import.ts"
-Cohesion: 0.15
-Nodes (12): Domain notes, How it works, Related, Section detection, `sectionDim` throws on purpose, src/lib/masters/spec-import.ts, What it does, Why `ends` became a pool (+4 more)
+Cohesion: 0.29
+Nodes (6): Domain notes, Related, src/lib/masters/spec-import.ts, What it does, Why this exists, SectionedFile
 
 ### Community 108 - "AuditModule"
 Cohesion: 0.11
 Nodes (18): AuditModule, AUTH, CUSTOMER, DISPATCH, GRN, INSPECTION, INVENTORY, INVOICE (+10 more)
 
 ### Community 109 - "src/lib/document-numbering.ts"
-Cohesion: 0.12
-Nodes (15): Change (2026-10-22, frontend and API follow-up), Gotchas, How it works, Related, src/app/api/dispatch/invoices/route.ts, What it does, Domain notes, Gotchas and constraints (+7 more)
+Cohesion: 0.13
+Nodes (15): Company scoping, Domain notes, Financial-year rollover is compare-and-set, Gotchas and constraints, How it works, Indian financial year, Passing the caller's transaction (no gaps in GST series), Related (+7 more)
 
 ### Community 110 - "src/app/api/sales-orders/[id]/processing/route.ts"
 Cohesion: 0.22
 Nodes (7): Company isolation, Gotchas, How it works, Related, src/app/api/sales-orders/[id]/processing/route.ts, What it does, wholePercent()
 
-### Community 111 - "fitting-flange-sizes.ts"
-Cohesion: 0.29
-Nodes (9): The helpers live here, not in the output, B16_47_SIZES, FITTING_SIZES, FLANGE_DIM_STANDARD, FLANGE_SIZES, flangeDimForSize(), getFittingDimStandard(), getFittingEnds() (+1 more)
+### Community 111 - "quotation-nonstandard-template.ts"
+Cohesion: 0.23
+Nodes (12): How it works, company, quotation, buildItemDescription(), CompanyInfo, escapeHtml(), exportNotes, formatDate() (+4 more)
 
 ### Community 112 - "invalidateProductCache"
-Cohesion: 0.22
-Nodes (10): Products is the exception, Additional specs, Gotchas and constraints, How it works, One module-level cache, fetched once, Related, src/components/shared/product-material-select.tsx, What it does (+2 more)
+Cohesion: 0.18
+Nodes (11): Gotchas, Products is the exception, Gotchas, Additional specs, Gotchas and constraints, How it works, One module-level cache, fetched once, Related (+3 more)
 
 ### Community 113 - "src/app/(dashboard)/po-tracking/[id]/page.tsx"
 Cohesion: 0.12
@@ -1091,20 +1113,20 @@ Cohesion: 0.14
 Nodes (16): Amount in words, Columns and the missing colspan, Domain notes, Gotchas and constraints, How it works, Related, src/lib/pdf/invoice-pdf.tsx, The `t()` helper (+8 more)
 
 ### Community 116 - "src/lib/storage/files.ts"
-Cohesion: 0.15
-Nodes (12): Domain notes, Gotchas and constraints, How it works, Reading, Related, Security change (2026-10-22), src/lib/storage/files.ts, The contract that made this cheap (+4 more)
+Cohesion: 0.20
+Nodes (9): Domain notes, Gotchas and constraints, Related, Security change (2026-10-22), src/lib/storage/files.ts, The contract that made this cheap, What it does, Why this exists (+1 more)
 
 ### Community 117 - "New Models"
-Cohesion: 0.18
-Nodes (11): Quality (the largest cluster, ~20), Task 1: Schema — New Models, Data Migration, Data Model, `HeatEntry`, `InspectionPrep`, `InspectionPrepItem`, `MTCDocument` (+3 more)
+Cohesion: 0.17
+Nodes (12): Data Migration, Data Model, Existing Model Migrations, `HeatEntry`, `InspectionOffer` — add fields, `InspectionOfferItem` — add fields, `InspectionPrepItem`, `MTCDocument` (+4 more)
 
 ### Community 118 - "client-status-report-pdf.tsx"
-Cohesion: 0.09
-Nodes (35): PDF — [shared notes](./src/lib/pdf/README.md), Domain notes, Gotchas and constraints, How it works, `qty()` rather than `fmtIN()`, Related, src/lib/pdf/client-status-report-pdf.tsx, Status colours are keyed off vocabulary, not an enum (+27 more)
+Cohesion: 0.20
+Nodes (12): Badge(), ClientStatusReportDocument(), COL, InfoRow(), ItemRow(), PAGE_SIZE, s, SummaryCard() (+4 more)
 
 ### Community 119 - "QuotationItem"
-Cohesion: 0.06
-Nodes (33): Quotations, Gotchas, How it works, Related, src/app/api/quotations/[id]/compare/route.ts, What it does, Company isolation, Gotchas (+25 more)
+Cohesion: 0.07
+Nodes (26): Quotations, Gotchas, How it works, Related, src/app/api/quotations/[id]/compare/route.ts, What it does, Company isolation, Gotchas (+18 more)
 
 ### Community 120 - "src/app/(dashboard)/admin/page.tsx"
 Cohesion: 0.12
@@ -1112,7 +1134,7 @@ Nodes (13): Gotchas, How it works, Related, src/app/(dashboard)/admin/page.tsx, 
 
 ### Community 121 - "(dashboard)/inventory/README.md"
 Cohesion: 0.09
-Nodes (18): Gotchas, How it works, Related, src/app/(dashboard)/inventory/grn/[id]/page.tsx, What it does, Gotchas, How it works, Related (+10 more)
+Nodes (18): Gotchas, How it works, Related, src/app/(dashboard)/inventory/grn/create/page.tsx, What it does, Gotchas, How it works, Related (+10 more)
 
 ### Community 122 - "src/app/(dashboard)/quality/qc-release/[id]/page.tsx"
 Cohesion: 0.33
@@ -1120,14 +1142,14 @@ Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/quality/qc-releas
 
 ### Community 123 - "lib/auth.ts"
 Cohesion: 0.07
-Nodes (38): Related, src/app/api/auth/ — authentication, Domain notes, `generateCode`, Gotchas and constraints, How it works, Off by default, and read per call, `otpUsable` returns a reason, not a boolean (+30 more)
+Nodes (44): Related, src/app/api/auth/ — authentication, Domain notes, `generateCode`, Gotchas and constraints, How it works, Off by default, and read per call, `otpUsable` returns a reason, not a boolean (+36 more)
 
 ### Community 124 - "Global Constraints"
 Cohesion: 0.12
 Nodes (15): 03/10 meeting fixes — implementation plan, Global Constraints, Task 10: Item 4 — payment/delivery terms on quotation, Task 11: Items 14 + 13 — other-charge description, custom addresses (schema), Task 12: Item 2 — soft delete; Item 1 — tender edit, Task 13: Item 11 — product dedupe; Item 10 — copy row, Task 14: Final verification, Task 1: Crash fixes (NEW-A, NEW-B) (+7 more)
 
 ### Community 125 - "companies/[id]/page.tsx"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (20): BackLink(), CompanyDetailPage(), EDITABLE, EditKey, EMPTY_COMPANY, Field(), NewCompanyPage(), PlatformCompaniesPage() (+12 more)
 
 ### Community 126 - "technical-requirements.ts"
@@ -1139,40 +1161,40 @@ Cohesion: 0.13
 Nodes (13): Gotchas, How it works, Related, src/app/(dashboard)/inventory/page.tsx, Stock View columns, What it does, Gotchas and constraints, How it works (+5 more)
 
 ### Community 128 - "cpoGst"
-Cohesion: 0.08
-Nodes (29): Change (2026-11-18, row cap), Company isolation, Fields worth knowing about, Gotchas, How it works, Related, src/app/api/client-purchase-orders/route.ts, What it does (+21 more)
+Cohesion: 0.20
+Nodes (12): Domain notes, Gotchas and constraints, How it works, Related, src/lib/calc/cpo-charges.ts, What it does, Why this exists, Task 2: Item 15 — tax flags (+4 more)
 
 ### Community 129 - "checkAuth"
-Cohesion: 0.08
-Nodes (23): Gotchas and constraints, How it works, Related, src/app/api/geo/cities/route.ts, What it does, Why this exists, Company isolation, Gotchas (+15 more)
+Cohesion: 0.11
+Nodes (18): Company isolation, Gotchas, How it works, Related, src/app/api/upload/route.ts, What it does, Company plan (module) enforcement, src/lib/rbac.ts (+10 more)
 
 ### Community 130 - "src/lib/mailer.ts"
-Cohesion: 0.18
-Nodes (10): Domain notes, Failing loudly, Gotchas and constraints, How it works, Related, Security change (2026-10-22), src/lib/mailer.ts, The From fallback chain (+2 more)
+Cohesion: 0.20
+Nodes (9): Domain notes, Failing loudly, How it works, Related, Security change (2026-10-22), src/lib/mailer.ts, The From fallback chain, The port/TLS relationship (+1 more)
 
 ### Community 131 - "Sandbox user (Akash) — design"
 Cohesion: 0.13
 Nodes (14): Architecture, Decisions (owner, 2026-09-24), Goal, Identity, Known limits, Marking the request (`src/middleware.ts`), Routing (`src/lib/prisma.ts`), Sandbox user (Akash) — design (+6 more)
 
 ### Community 132 - "migrate-customers.ts"
-Cohesion: 0.23
-Nodes (10): xlsx@^0.18.5, xlsx, args, cleanData(), CustomerRow, generateValidationReport(), migrateCustomers(), prisma (+2 more)
+Cohesion: 0.31
+Nodes (7): args, cleanData(), CustomerRow, migrateCustomers(), prisma, readExcelFile(), validateCustomer()
 
 ### Community 133 - "rewrite.ts"
-Cohesion: 0.26
-Nodes (10): assertNoRealTables(), bareCache, bareNames(), join(), SandboxSqlError, Segment, segments(), r() (+2 more)
+Cohesion: 0.12
+Nodes (21): Routing to the sandbox client, Gotchas and constraints, How it works, Related, src/lib/sandbox/adapter.ts, What it does, Why this exists, What it does (+13 more)
 
 ### Community 134 - "gen-size-constants.ts"
 Cohesion: 0.15
 Nodes (15): b1647Sizes, bw, bwReducing, dest, dir, flange, flange1647, flangePools (+7 more)
 
-### Community 135 - "shouldIncludeTenders"
-Cohesion: 0.24
-Nodes (10): How it works, The quotation series, and why tenders share it, `quotationSearchWhere` / `tenderSearchWhere`, 3. Tender ref or quotation ref number in search — PARTIAL, Task 9: Item 3 — search, QuotationListFilters, quotationSearchWhere(), shouldIncludeTenders() (+2 more)
+### Community 135 - "How it works"
+Cohesion: 0.14
+Nodes (20): Customer item IDs, How it works, Item rates on create, Line mapping, Remarks, The quotation series, and why tenders share it, `collapseRevisions`, How it works (+12 more)
 
 ### Community 136 - "parseModuleAccess"
 Cohesion: 0.07
-Nodes (28): JSON in text columns, Gotchas, Notable routes, Related, Soft delete, src/app/api/masters/ — reference data endpoints, Two kinds of master, scoped differently, Where the catalogue actually comes from (+20 more)
+Nodes (26): JSON in text columns, Notable routes, Related, Soft delete, src/app/api/masters/ — reference data endpoints, Two kinds of master, scoped differently, Where the catalogue actually comes from, Gotchas and constraints (+18 more)
 
 ### Community 137 - "src/app/(dashboard)/layout.tsx"
 Cohesion: 0.13
@@ -1191,12 +1213,12 @@ Cohesion: 0.14
 Nodes (13): File Map, Modified Files, New Files, Task 1: Schema — WarehouseItemDetail Model, Task 2: API — Detail Sub-Rows GET + POST, Task 3: API — Detail PATCH (MTC) + DELETE, Task 4: API — Generate Inspection Offer from Ready Items, Task 5: Update MPR GET API to Include Details (+5 more)
 
 ### Community 141 - "form.tsx"
-Cohesion: 0.19
-Nodes (12): react-hook-form@^7.71.1, react-hook-form, FormControl(), FormDescription(), FormFieldContext, FormFieldContextValue, FormItem(), FormItemContext (+4 more)
+Cohesion: 0.23
+Nodes (10): FormControl(), FormDescription(), FormFieldContext, FormFieldContextValue, FormItem(), FormItemContext, FormItemContextValue, FormLabel() (+2 more)
 
-### Community 142 - "next-auth"
-Cohesion: 0.15
-Nodes (15): Domain notes, Gotchas, How it works, Related, src/hooks/use-logout.ts, What it does, Why this exists, next-auth (+7 more)
+### Community 142 - "platform-shell.tsx"
+Cohesion: 0.27
+Nodes (9): DashboardLayout(), SessionKeepAlive(), PlatformLayout(), SandboxBanner(), NAV, NavLinks(), PlatformShell(), UserBlock() (+1 more)
 
 ### Community 143 - "api/dispatch/README.md"
 Cohesion: 0.02
@@ -1206,21 +1228,21 @@ Nodes (82): Company isolation, Gotchas, How it works, Related, src/app/api/dispa
 Cohesion: 0.15
 Nodes (13): `checkAccess` is authentication, not authorisation, Company scoping is per query, Gotchas, JSX means `.tsx`, `params` is a Promise, Recurring shapes, Rules that apply to every route, Soft delete is opt-in (+5 more)
 
-### Community 145 - "qap.ts"
+### Community 145 - "data-model-explorer.tsx"
 Cohesion: 0.19
-Nodes (11): Related, src/app/api/warehouse/ — warehouse intimation (MPR), Domain notes, deriveWarehouseStatuses(), ItemTestingFlags, MprCheckStatus, QapHeader, QapLocation (+3 more)
+Nodes (11): out, parsed, root, schema, ModelGroupView, TYPE_WORDS, ParsedSchema, parseSchema() (+3 more)
 
 ### Community 146 - "src/app/error.tsx"
 Cohesion: 0.19
 Nodes (9): Gotchas and constraints, How it works, Related, src/app/error.tsx, What it does, Why this exists, Error(), reset() (+1 more)
 
 ### Community 147 - "fillBlankCurrencyTerm"
-Cohesion: 0.30
-Nodes (11): Edit mode must not change what it did not touch, Domain notes, Gotchas and constraints, How it works, Related, src/lib/quotations/currency.ts, What it does, Why this exists (+3 more)
+Cohesion: 0.32
+Nodes (10): Domain notes, Gotchas and constraints, How it works, Related, src/lib/quotations/currency.ts, What it does, Why this exists, fillBlankCurrencyTerm() (+2 more)
 
-### Community 148 - "deep/page.tsx"
-Cohesion: 0.09
-Nodes (29): out, parsed, root, schema, metadata, DataModelExplorer(), ModelGroupView, TYPE_WORDS (+21 more)
+### Community 148 - "content.test.ts"
+Cohesion: 0.16
+Nodes (17): glossaryById, modules, architectureEdges, architectureNodes, ChainStep, DeepTopic, deepTopics, DiagramEdge (+9 more)
 
 ### Community 149 - "Order Processing (3A) — Implementation Plan"
 Cohesion: 0.15
@@ -1231,28 +1253,28 @@ Cohesion: 0.15
 Nodes (12): File Map, Modified Files, New Files, PO Acceptance Letter PDF & Email — Implementation Plan, Task 1: Schema — POAcceptanceEmailLog + generatedPath, Task 2: PO Acceptance Letter HTML Template, Task 3: PDF Download API Endpoint, Task 4: Email API Endpoint (+4 more)
 
 ### Community 151 - "Tasks"
-Cohesion: 0.15
-Nodes (12): Global Constraints, Proven by spike (local, 2026-09-24), Sandbox User (Akash) Implementation Plan, Task 1: Schema + local fixture, Task 2: SQL renamer (pure, TDD) — `src/lib/sandbox/rewrite.ts`, Task 3: Adapter wrapper + copy builder — `src/lib/sandbox/adapter.ts`, `src/lib/sandbox/refresh.ts`, Task 4: Routing — `src/lib/sandbox/headers.ts`, `context.ts`, `src/lib/prisma.ts`, Task 6: Side effects (+4 more)
+Cohesion: 0.14
+Nodes (13): Global Constraints, Proven by spike (local, 2026-09-24), Sandbox User (Akash) Implementation Plan, Task 1: Schema + local fixture, Task 2: SQL renamer (pure, TDD) — `src/lib/sandbox/rewrite.ts`, Task 3: Adapter wrapper + copy builder — `src/lib/sandbox/adapter.ts`, `src/lib/sandbox/refresh.ts`, Task 4: Routing — `src/lib/sandbox/headers.ts`, `context.ts`, `src/lib/prisma.ts`, Task 5: Identity — middleware, auth, rbac (+5 more)
 
-### Community 152 - "sheet.tsx"
-Cohesion: 0.22
-Nodes (8): Sheet(), SheetContent(), SheetDescription(), SheetFooter(), SheetHeader(), SheetOverlay(), SheetPortal(), SheetTitle()
+### Community 152 - "cn"
+Cohesion: 0.08
+Nodes (27): AlertDialogMedia(), AlertDialogOverlay(), AvatarBadge(), AvatarGroup(), AvatarGroupCount(), AvatarImage(), CardAction(), CardFooter() (+19 more)
 
 ### Community 153 - "Model groups"
-Cohesion: 0.15
-Nodes (12): Company login links (2026-12-05), Document numbers per company (2026-12-05), Gotchas and constraints, Masters (~25), Model groups, prisma/schema.prisma, Purchase, Related (+4 more)
+Cohesion: 0.20
+Nodes (9): Company login links (2026-12-05), Document numbers per company (2026-12-05), Domain notes, Gotchas and constraints, Per-company catalog (2026-12-05), prisma/schema.prisma, Related, The spine (+1 more)
 
 ### Community 154 - "OrderWizard.tsx"
 Cohesion: 0.16
 Nodes (9): Phase 2 — Wizard shell, deriveInitialStep(), OrderWizard(), OrderWizardProps, STEP_BODIES, StepId, StepIndicator(), StepIndicatorProps (+1 more)
 
 ### Community 155 - "gate.ts"
-Cohesion: 0.12
-Nodes (26): Gotchas and constraints, How it works, Related, src/app/api/document/login/route.ts, What it does, Why this exists, Content stays server-side, How it works (+18 more)
+Cohesion: 0.09
+Nodes (31): Gotchas and constraints, How it works, Related, src/lib/document/gate.ts, What it does, Why this exists, Content stays server-side, How it works (+23 more)
 
 ### Community 156 - "prItemFields"
-Cohesion: 0.11
-Nodes (17): Gotchas, How it works, Notes, Related, src/app/(dashboard)/purchase/rfq/[id]/page.tsx, What it does, How it works, Domain notes (+9 more)
+Cohesion: 0.20
+Nodes (10): Gotchas, How it works, Notes, Related, src/app/(dashboard)/purchase/rfq/[id]/page.tsx, What it does, How it works, PrItemDisplay (+2 more)
 
 ### Community 157 - "Sales PRD — Plan 05: PO-Workflow Gap Closure"
 Cohesion: 0.15
@@ -1271,40 +1293,40 @@ Cohesion: 0.31
 Nodes (8): Gotchas and constraints, FlangeSpecRow, parseNps(), parsePipeSizes(), PipeSizeRow, PipeSpecRow, s(), sheetRows()
 
 ### Community 161 - "stock/route.ts"
-Cohesion: 0.44
-Nodes (8): How it works, POST(), primaryRack(), stockKey(), StockRow, createStockRows(), existingStockKeys(), stockLocationIds()
+Cohesion: 0.29
+Nodes (13): How it works, How it works, Change (2026-10-22, follow-up 2), POST(), POST(), fromSheetRow(), planStockImport(), primaryRack() (+5 more)
 
 ### Community 162 - "2. Tender → Quotation / Sales Order Linkage"
 Cohesion: 0.17
 Nodes (11): 1. PO Edit (DRAFT Only), 2. Tender → Quotation / Sales Order Linkage, Backend, Backend, Design: PO Edit (DRAFT) + Tender → Quotation/SO Linkage, Frontend, Frontend, Goal (+3 more)
 
 ### Community 163 - "§7 QAP → Order Wire-up — Design"
-Cohesion: 0.10
-Nodes (22): §7 QAP → Order Wire-up — Implementation Plan, Guardrails, Pre-flight, Self-review notes (spec coverage), Task 1: Schema + migration — QAP columns on SalesOrder, Task 2: Pure helpers + tests — `src/lib/quality/qap.ts`, Task 3: QAP read/write endpoint — `GET`/`PUT /api/sales-orders/[id]/qap`, Task 4: ProcessStep — order-level QAP panel (+14 more)
+Cohesion: 0.21
+Nodes (12): Guardrails, 1. Data model, 2. UI — `ProcessStep` (wizard Process step), 3. Downstream wiring, 4. Migration & testing, §7 QAP → Order Wire-up — Design, Context: the real gap (corrected from the initial audit), Decision: "Full wire-up" (chosen over capture-only / repurpose-catalog) (+4 more)
 
 ### Community 164 - "src/app/api/quotations/ — quotation endpoints"
-Cohesion: 0.25
-Nodes (7): Related, src/app/api/quotations/ — quotation endpoints, Status flow, The domain, The files, Things that bit, and are now guarded, dealOwnerPatch()
+Cohesion: 0.11
+Nodes (16): Company isolation, Gotchas, How it works, PUT guards against silent data loss, Related, Remarks, src/app/api/quotations/[id]/route.ts, What it does (+8 more)
 
 ### Community 165 - "src/app/api/setup/route.ts"
 Cohesion: 0.29
 Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/setup/route.ts, What it does
 
 ### Community 166 - "src/hooks/use-active-company.ts"
-Cohesion: 0.40
-Nodes (4): Gotchas and constraints, Related, src/hooks/use-active-company.ts, What it does
+Cohesion: 0.33
+Nodes (5): Gotchas and constraints, ownCatalog, Related, src/hooks/use-active-company.ts, What it does
 
 ### Community 167 - "packing-list-pdf.test.ts"
-Cohesion: 0.22
-Nodes (9): Dispatch and finance, What it does, PackingList, PackingListCompany, PackingListData, PackingListItem, company, data (+1 more)
+Cohesion: 0.11
+Nodes (18): Dispatch and finance, Domain notes, Gotchas and constraints, How it works, Numbers arrive as strings, and are parsed as such, src/lib/pdf/packing-list-pdf.tsx, The one-off borders, The table, and why the widths are hand-arithmetic (+10 more)
 
 ### Community 168 - "Page 3 — Client Purchase Order create"
-Cohesion: 0.09
-Nodes (22): 10. Copy item — MISSING, 11. CS Seamless appearing twice — BUG, but not on this screen, 12. Terms and conditions appearing twice — UNCLEAR, 13. Custom address for billing and dispatch — MISSING, 14. "Other" charge: say what it is — MISSING, 15. Additional charges: tax applicable not working, default yes — BUG (money), 16. CDD auto-fetch on generate acceptance — MISSING, 17. PO acceptance PDF header: company logo — MISSING (+14 more)
+Cohesion: 0.11
+Nodes (18): 16. CDD auto-fetch on generate acceptance — MISSING, 17. PO acceptance PDF header: company logo — MISSING, 18. PO acceptance PDF: follow-up person details — UNCLEAR, two readings, 19. PDF not open in PO acceptance — BUG (root cause certain), 1. Tender Quotation edit module — MISSING, 2. Soft delete — MISSING (hard delete today), 4. Create quotation and create order: fetch auto details — PARTIAL, 5. Order processing: no reference quotation — PARTIAL (+10 more)
 
 ### Community 169 - "company-login-form.tsx"
 Cohesion: 0.08
-Nodes (34): src/app/(auth)/c/[slug]/login/page.tsx, Why it exists, Change (2026-10-22, frontend and API follow-up), Gotchas and constraints, How it works, Related, src/app/(auth)/superadmin/login/page.tsx, What it does (+26 more)
+Nodes (32): src/app/(auth)/c/[slug]/login/page.tsx, Why it exists, Change (2026-10-22, frontend and API follow-up), Gotchas and constraints, How it works, src/app/(auth)/superadmin/login/page.tsx, What it does, Why this exists (+24 more)
 
 ### Community 170 - "src/lib/fitting-flange-sizes.ts"
 Cohesion: 0.18
@@ -1327,40 +1349,40 @@ Cohesion: 0.18
 Nodes (10): Domain notes, Gotchas and constraints, How it works, `pickSmaller`, Related, `shouldDownscale`, src/lib/storage/policy.ts, The real saving (+2 more)
 
 ### Community 175 - "src/lib/validators/business-rules.ts"
-Cohesion: 0.17
-Nodes (11): Accumulating, Attachment checks are database reads, Domain notes, Errors versus warnings, Gotchas and constraints, How it works, Related, src/lib/validators/business-rules.ts (+3 more)
+Cohesion: 0.15
+Nodes (12): Gotchas and constraints, Accumulating, Attachment checks are database reads, Domain notes, Errors versus warnings, Gotchas and constraints, How it works, Related (+4 more)
 
 ### Community 176 - "login-link.ts"
 Cohesion: 0.09
-Nodes (29): Rules, src/app/api/superadmin/companies/[id]/access/route.ts, Tests, Why it exists, Needs a live check, src/app/(auth)/domain-login/page.tsx, Why it exists, Decisions (+21 more)
+Nodes (30): Rules, src/app/api/superadmin/companies/[id]/access/route.ts, Tests, Why it exists, Needs a live check, src/app/(auth)/domain-login/page.tsx, Why it exists, What it exports (+22 more)
 
 ### Community 177 - "Phases"
-Cohesion: 0.15
-Nodes (12): Acceptance (Phase 1), Deploy checklist (Phase 2 onward), Non-goals, Objective, Phase 1: Console (DONE 2026-12-05, no schema change), Phase 2: Lifecycle and module access (BUILT 2026-12-05, migration not yet applied), Phase 3: Branding (UI part BUILT 2026-12-05; PDFs: NOT changed), Phase 3b: Company login links (BUILT 2026-12-05, migration not yet applied) (+4 more)
+Cohesion: 0.14
+Nodes (13): Acceptance (Phase 1), Deploy checklist (Phase 2 onward), Non-goals, Objective, Phase 1: Console (DONE 2026-12-05, no schema change), Phase 2: Lifecycle and module access (BUILT 2026-12-05, migration not yet applied), Phase 3: Branding (UI part BUILT 2026-12-05; PDFs: NOT changed), Phase 3b: Company login links (BUILT 2026-12-05, migration not yet applied) (+5 more)
 
 ### Community 178 - "SalesOrderItem"
-Cohesion: 0.09
-Nodes (23): Company scoping, Conventions that hold across the schema, Denormalised snapshots, Document numbering, Money, Soft delete, The order-processing chain (what the client asked for, and who hears it), Task 1: Schema — OrderProcessingItem Model + SalesOrder Changes (+15 more)
+Cohesion: 0.11
+Nodes (19): Company scoping, Conventions that hold across the schema, Denormalised snapshots, Document numbering, Money, Soft delete, The order-processing chain (what the client asked for, and who hears it), Task 1: Schema — OrderProcessingItem Model + SalesOrder Changes (+11 more)
 
 ### Community 179 - "Modified Pages"
 Cohesion: 0.22
 Nodes (9): Frontend Pages, Modified Pages, New Pages, `/purchase-orders/[id]` — add button, `/quality/inspection-offers/[id]` — extend, `/quality/inspection-prep/create` — Create Page, `/quality/inspection-prep/[id]` — Detail Page, `/quality/inspection-prep` — List Page (+1 more)
 
-### Community 180 - "src/lib/document/content/modules/inventory.ts"
-Cohesion: 0.25
-Nodes (8): Domain notes, Gotchas and constraints, How it works, Related, src/lib/document/content/modules/inventory.ts, What it does, Why this exists, validateFIFOReservation()
+### Community 180 - "revise/route.ts"
+Cohesion: 0.21
+Nodes (11): ACTIVE_DRAFT_STATUSES, computeChangeSnapshot(), decimalToNumber(), isDecimalLike(), POST(), REVISABLE_STATUSES, VALID_TRIGGERS, GET() (+3 more)
 
 ### Community 181 - "Sales PRD — Plan 01: Foundation Implementation Plan"
 Cohesion: 0.22
 Nodes (8): File structure, Sales PRD — Plan 01: Foundation Implementation Plan, Task 1: Add vitest to the project, Task 2: Write the FX rate tests — test first, Task 3: Implement getRate to make tests pass, Task 4: Manual smoke test against the live API, Task 5: Patch the design spec to reflect schema reality, Task 6: Push and verify
 
 ### Community 182 - "Global Constraints"
-Cohesion: 0.07
-Nodes (27): Gotchas, How lines are compared, Related, src/components/order-wizard/ReviewStep.tsx, Units, What it does, Gotchas and constraints, How it works (+19 more)
+Cohesion: 0.10
+Nodes (20): Gotchas, How lines are compared, Related, src/components/order-wizard/ReviewStep.tsx, Units, What it does, Gotchas and constraints, How it works (+12 more)
 
-### Community 183 - "src/lib/pdf/packing-list-pdf.tsx"
-Cohesion: 0.22
-Nodes (9): Domain notes, Gotchas and constraints, How it works, Numbers arrive as strings, and are parsed as such, src/lib/pdf/packing-list-pdf.tsx, The one-off borders, The table, and why the widths are hand-arithmetic, What disappears on its own (+1 more)
+### Community 183 - "auto-pr-generation.ts"
+Cohesion: 0.33
+Nodes (10): Company isolation, GET(), POST(), addDays(), analyzeSalesOrderShortfall(), autoGeneratePRFromShortfall(), handleAutoGeneratePR(), notifyPurchaseTeam() (+2 more)
 
 ### Community 184 - "src/app/api/dispatch/invoices/[id]/email/route.tsx"
 Cohesion: 0.25
@@ -1379,40 +1401,40 @@ Cohesion: 0.20
 Nodes (9): Defaults, Domain notes, Gotchas and constraints, How it works, src/lib/alerts.ts, Swallowing errors, The lazy Prisma import, What it does (+1 more)
 
 ### Community 188 - "src/lib/auth.ts"
-Cohesion: 0.20
-Nodes (10): Company login links, Company plan at sign-in (since 2026-12-05), Domain notes, Gotchas and constraints, How it works, src/lib/auth.ts, The `jwt` callback, The `session` callback (+2 more)
+Cohesion: 0.10
+Nodes (20): Company login links, Company plan, Gotchas, How it works, Related, src/app/api/auth/otp/request/route.ts, What it does, `authorize` (+12 more)
 
 ### Community 189 - "src/lib/pdf/dossier-data.ts"
 Cohesion: 0.18
 Nodes (11): Company isolation, Domain notes, Flattening, and why every row carries its stock's identity, Gotchas and constraints, How it works, One query, then two lookups, Related, src/lib/pdf/dossier-data.ts (+3 more)
 
-### Community 190 - "src/app/api/sales-orders/[id]/allotment/route.ts"
-Cohesion: 0.25
-Nodes (7): Company isolation, Gotchas, How it works, Related, src/app/api/sales-orders/[id]/allotment/route.ts, Technical requirements reach both destinations, What it does
+### Community 190 - "src/lib/fx/get-rate.ts"
+Cohesion: 0.17
+Nodes (11): Cache keyed by day, Domain notes, Gotchas and constraints, How it works, Related, Security change (2026-10-22), src/lib/fx/get-rate.ts, Test seams (+3 more)
 
 ### Community 191 - "src/lib/po-acceptance/advance-cpo.ts"
 Cohesion: 0.20
 Nodes (9): Domain notes, Gotchas and constraints, How it works, Only advancing from the start, Only on a fresh transition, Related, src/lib/po-acceptance/advance-cpo.ts, What it does (+1 more)
 
 ### Community 192 - "src/lib/prisma.ts"
-Cohesion: 0.11
-Nodes (19): Domain notes, Gotchas and constraints, How it works, Pool settings, Related, Routing to the sandbox client, src/lib/prisma.ts, The `globalThis` cache, and why `prisma` is a Proxy (+11 more)
+Cohesion: 0.20
+Nodes (10): Domain notes, Gotchas and constraints, How it works, Pool settings, Related, src/lib/prisma.ts, The `globalThis` cache, and why `prisma` is a Proxy, What it does (+2 more)
 
 ### Community 193 - "src/lib/purchase/po-milestones.ts"
 Cohesion: 0.20
 Nodes (9): Delivered is not here, Domain notes, Gotchas and constraints, How it works, Related, Skippable by design, src/lib/purchase/po-milestones.ts, What it does (+1 more)
 
-### Community 194 - "src/middleware.ts"
-Cohesion: 0.18
-Nodes (10): `authorized: ({ token }) => !!token?.id`, Custom domains, Gotchas and constraints, How it works, src/middleware.ts, The matcher, The super-admin redirect, Two handlers: `/api/*` first, then `withAuth` for pages (+2 more)
+### Community 194 - "app/layout.tsx"
+Cohesion: 0.23
+Nodes (8): next-themes@^0.4.6, next-themes, metadata, plexMono, plexSans, RootLayout(), QueryProvider(), Toaster()
 
 ### Community 195 - "src/app/(auth)/login/page.tsx"
-Cohesion: 0.25
-Nodes (7): Change (2026-10-22, frontend and API follow-up), Company blocked messages, Gotchas and constraints, Related, src/app/(auth)/login/page.tsx, What it does, Why this exists
+Cohesion: 0.17
+Nodes (11): Change (2026-10-22, frontend and API follow-up), Company blocked messages, Dormant by default, Gotchas and constraints, How it works, Related, src/app/(auth)/login/page.tsx, The code input (+3 more)
 
-### Community 196 - "src/app/api/quotations/[id]/email/route.tsx"
-Cohesion: 0.22
-Nodes (8): Company isolation, Gotchas, How it works, Related, Security change (2026-10-22), Security change (2026-10-22, follow-up), src/app/api/quotations/[id]/email/route.tsx, What it does
+### Community 196 - "src/app/api/client-purchase-orders/route.ts"
+Cohesion: 0.20
+Nodes (9): Change (2026-11-18, row cap), Company isolation, Fields worth knowing about, Gotchas, How it works, Related, src/app/api/client-purchase-orders/route.ts, What it does (+1 more)
 
 ### Community 197 - "scripts/gen-size-constants.ts"
 Cohesion: 0.22
@@ -1432,27 +1454,27 @@ Nodes (8): Gotchas and constraints, How it works, Keyboard, No render cap — de
 
 ### Community 201 - "order-quotation.ts"
 Cohesion: 0.11
-Nodes (32): How it works, Related, src/app/api/tenders/for-client/route.ts, What it does, Gotchas, How it works, Related, src/lib/quotations/past-quote-match.ts (+24 more)
+Nodes (31): How it works, Related, src/app/api/tenders/for-client/route.ts, What it does, Gotchas, How it works, Related, src/lib/quotations/past-quote-match.ts (+23 more)
 
 ### Community 202 - "auto-pr-generation.ts"
 Cohesion: 0.20
 Nodes (9): Company isolation, Domain notes, Gotchas and constraints, How it works, Related, src/lib/business-logic/auto-pr-generation.ts, What it does, Why this exists (+1 more)
 
-### Community 203 - "handleSubmit"
-Cohesion: 0.25
-Nodes (8): Dormant by default, How it works, The code input, The two-step flow, Task 5: Client PO Create — Replace deliverySchedule with Date Picker + Item Delivery Dates, Task 6: Client PO Create — Inline Rate Negotiation Per Item, Task 10: Pre-fill Sales Order create page from tender, handleSubmit()
+### Community 203 - "Sales PRD — Plan 02: Step 1 (Register Client P.O.) Implementation Plan"
+Cohesion: 0.18
+Nodes (10): File structure, Sales PRD — Plan 02: Step 1 (Register Client P.O.) Implementation Plan, Schema findings (confirmed against current code 2026-05-23), Task 10: Manual verification + push, Task 1: Schema migration, Task 2: Extract po-totals.ts pure calculation + tests, Task 4: Wire FX + new fields into Client P.O. APIs, Task 5: Rename list page title to "Dashboard" (+2 more)
 
-### Community 204 - "useEmployeesQuery"
-Cohesion: 0.25
-Nodes (7): Gotchas, How it works, Related, src/app/(dashboard)/masters/employees/[id]/edit/page.tsx, What it does, useEmployees(), useEmployeesQuery()
+### Community 204 - "§7 QAP → Order Wire-up — Implementation Plan"
+Cohesion: 0.18
+Nodes (10): §7 QAP → Order Wire-up — Implementation Plan, Pre-flight, Self-review notes (spec coverage), Task 1: Schema + migration — QAP columns on SalesOrder, Task 2: Pure helpers + tests — `src/lib/quality/qap.ts`, Task 3: QAP read/write endpoint — `GET`/`PUT /api/sales-orders/[id]/qap`, Task 4: ProcessStep — order-level QAP panel, Task 5: Allotment — derive Warehouse Intimation inspection/testing statuses (+2 more)
 
 ### Community 205 - "src/lib/weight-calculation.ts"
 Cohesion: 0.22
 Nodes (8): Domain notes, Gotchas and constraints, How it works, Related, src/lib/weight-calculation.ts, What it does, Why `null` rather than a number, Why this exists
 
-### Community 206 - "Page 1 — Quotation module"
-Cohesion: 0.40
-Nodes (5): 1. Tender Quotation edit module — MISSING, 2. Soft delete — MISSING (hard delete today), 4. Create quotation and create order: fetch auto details — PARTIAL, 5. Order processing: no reference quotation — PARTIAL, Page 1 — Quotation module
+### Community 206 - "src/lib/pdf/client-status-report-pdf.tsx"
+Cohesion: 0.24
+Nodes (10): PDF — [shared notes](./src/lib/pdf/README.md), Domain notes, Gotchas and constraints, Related, src/lib/pdf/client-status-report-pdf.tsx, What it does, Why this exists, statusColor() (+2 more)
 
 ### Community 207 - "src/app/api/quotations/[id]/pdf/route.tsx"
 Cohesion: 0.25
@@ -1474,29 +1496,29 @@ Nodes (7): Gotchas and constraints, How it works, prisma/seed.ts, Related, Secur
 Cohesion: 0.29
 Nodes (6): Gotchas and constraints, How it works, Related, scripts/document/build-schema.ts, What it does, Why this exists
 
-### Community 212 - "src/app/api/quotations/[id]/route.ts"
-Cohesion: 0.22
-Nodes (8): Company isolation, Gotchas, How it works, PUT guards against silent data loss, Related, Remarks, src/app/api/quotations/[id]/route.ts, What it does
+### Community 212 - "prisma/migrations/"
+Cohesion: 0.20
+Nodes (9): 20261205130000_company_login_link, 20261205140000_document_numbers_per_company, 20261205150000_per_company_catalog, Conventions in this repo, Gotchas, prisma/migrations/, Related, The procedure (+1 more)
 
 ### Community 213 - "parseStringArray"
 Cohesion: 0.08
 Nodes (21): Gotchas, How it works, Related, src/app/api/quality/lab-letters/[id]/pdf/route.tsx, testNames is a JSON string, not an array, What it does, Change (2026-11-18, row cap), Gotchas (+13 more)
 
-### Community 214 - "src/app/(dashboard)/po-acceptance/create/page.tsx"
-Cohesion: 0.29
-Nodes (6): Gotchas, How it works, Related, src/app/(dashboard)/po-acceptance/create/page.tsx, What it does, cpoTotals()
+### Community 214 - "lab-letter-pdf.tsx"
+Cohesion: 0.31
+Nodes (8): What it does, LabLetterCompany, LabLetterData, LabLetterDocument(), Row(), s, full, render()
 
 ### Community 215 - "How it works"
-Cohesion: 0.10
-Nodes (20): Gotchas, How it works, Line items, Past Quote / Past PO, Pipe sizes: size pool vs. Product Master row, Regret, Related, src/app/(dashboard)/quotations/create/standard/page.tsx (+12 more)
+Cohesion: 0.11
+Nodes (19): Edit mode must not change what it did not touch, Gotchas, How it works, Line items, Past Quote / Past PO, Pipe sizes: size pool vs. Product Master row, Regret, Related (+11 more)
 
 ### Community 216 - "src/app/(dashboard)/page.tsx"
 Cohesion: 0.25
 Nodes (7): Change (2026-10-22, frontend and API follow-up), Gotchas and constraints, How it works, Related, src/app/(dashboard)/page.tsx, What it does, Why this exists
 
-### Community 217 - "src/lib/document/content/modules/ncr.ts"
-Cohesion: 0.25
-Nodes (7): Domain notes, Gotchas and constraints, How it works, Related, src/lib/document/content/modules/ncr.ts, What it does, Why this exists
+### Community 217 - "admin/page.tsx"
+Cohesion: 0.24
+Nodes (9): actionColors, describeLog(), emptyFormData, humanize(), roleColors, ROLES, truncate(), User (+1 more)
 
 ### Community 218 - "src/app/layout.tsx"
 Cohesion: 0.25
@@ -1507,20 +1529,20 @@ Cohesion: 0.25
 Nodes (7): Change (2026-10-22, follow-up 2), Gotchas, How it works, Related, src/components/inventory/import-stock-dialog.tsx, What it does, Why this exists
 
 ### Community 220 - "src/components/inventory/warehouse-intimation-panel.tsx"
-Cohesion: 0.25
-Nodes (7): Change (2026-10-22, frontend and API follow-up), Gotchas and constraints, How it works, Related, src/components/inventory/warehouse-intimation-panel.tsx, What it does, Why this exists
+Cohesion: 0.15
+Nodes (12): Related, src/app/api/warehouse/ — warehouse intimation (MPR), Change (2026-10-22, frontend and API follow-up), Domain notes, Gotchas and constraints, How it works, Related, src/components/inventory/warehouse-intimation-panel.tsx (+4 more)
 
 ### Community 221 - "src/components/shared/dispatch-address-select.tsx"
 Cohesion: 0.25
 Nodes (7): Domain notes, Gotchas and constraints, How it works, Related, src/components/shared/dispatch-address-select.tsx, What it does, Why this exists
 
 ### Community 222 - "src/lib/auth/otp-client.ts"
-Cohesion: 0.12
-Nodes (15): Company login links, Company plan, Gotchas, How it works, Related, src/app/api/auth/otp/request/route.ts, What it does, Company login links (+7 more)
+Cohesion: 0.22
+Nodes (8): Company login links, Domain notes, Gotchas and constraints, How it works, Related, src/lib/auth/otp-client.ts, What it does, Why this exists
 
 ### Community 223 - "src/lib/auth/otp.ts"
-Cohesion: 0.17
-Nodes (11): Domain notes, Gotchas and constraints, How it works, Issuing, Related, src/lib/auth/otp.ts, The rollback on send failure, Verifying (+3 more)
+Cohesion: 0.20
+Nodes (9): Domain notes, Gotchas and constraints, How it works, Issuing, Related, src/lib/auth/otp.ts, The rollback on send failure, What it does (+1 more)
 
 ### Community 224 - "src/app/api/admin/users/route.ts"
 Cohesion: 0.29
@@ -1530,13 +1552,13 @@ Nodes (7): Every user has a company, Gotchas, How it works, Related, src/app/api
 Cohesion: 0.25
 Nodes (7): Domain notes, Gotchas and constraints, How it works, Related, src/lib/calc/cpo-balance.ts, What it does, Why this exists
 
-### Community 226 - "src/lib/document/content/modules/quality.ts"
-Cohesion: 0.25
-Nodes (7): Domain notes, Gotchas and constraints, How it works, Related, src/lib/document/content/modules/quality.ts, What it does, Why this exists
+### Community 226 - "src/lib — complete"
+Cohesion: 0.22
+Nodes (9): Auth and access, Infrastructure, Inventory entry, Masters and calculation, Platform (SaaS operator console), Purchase and orders, Quality and warehouse, src/lib — complete (+1 more)
 
-### Community 227 - "src/app/api/document/commits/[sha]/route.ts"
-Cohesion: 0.29
-Nodes (6): Gotchas and constraints, How it works, Related, src/app/api/document/commits/[sha]/route.ts, What it does, Why this exists
+### Community 227 - "document/README.md"
+Cohesion: 0.04
+Nodes (47): Gotchas and constraints, How it works, Related, src/app/api/document/commits/[sha]/route.ts, What it does, Why this exists, Gotchas and constraints, How it works (+39 more)
 
 ### Community 228 - "src/lib/constants/supplier-quotations.ts"
 Cohesion: 0.25
@@ -1552,7 +1574,7 @@ Nodes (7): Domain notes, Gotchas and constraints, How it works, Related, src/lib
 
 ### Community 231 - "stockKey"
 Cohesion: 0.29
-Nodes (6): Gotchas and constraints, How it works, primaryRack, Related, src/lib/inventory/stock-rows.ts, Why this exists
+Nodes (7): Gotchas and constraints, How it works, primaryRack, Related, src/lib/inventory/stock-rows.ts, Why this exists, stockKey()
 
 ### Community 232 - "src/lib/masters/product-names.ts"
 Cohesion: 0.25
@@ -1566,9 +1588,9 @@ Nodes (8): Domain notes, Gotchas and constraints, How it works, ⚠ Not wired up
 Cohesion: 0.25
 Nodes (7): Domain notes, Gotchas and constraints, How it works, Related, src/lib/pdf/print-wrapper.ts, What it does, Why this exists
 
-### Community 235 - "src/app/api/purchase/supplier-quotations/[id]/documents/[docId]/route.ts"
-Cohesion: 0.29
-Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/purchase/supplier-quotations/[id]/documents/[docId]/route.ts, What it does
+### Community 235 - "Page 3 — Client Purchase Order create"
+Cohesion: 0.22
+Nodes (9): 10. Copy item — MISSING, 11. CS Seamless appearing twice — BUG, but not on this screen, 12. Terms and conditions appearing twice — UNCLEAR, 13. Custom address for billing and dispatch — MISSING, 14. "Other" charge: say what it is — MISSING, 15. Additional charges: tax applicable not working, default yes — BUG (money), 8. PO document upload — DONE, 9. Line item: add SNO, item code — PARTIAL (+1 more)
 
 ### Community 236 - "src/lib/quality/witness-percent.ts"
 Cohesion: 0.25
@@ -1586,9 +1608,9 @@ Nodes (7): Domain notes, Gotchas and constraints, How it works, Related, src/lib
 Cohesion: 0.25
 Nodes (7): Domain notes, Gotchas and constraints, How it works, Related, src/lib/utils.ts, What it does, Why this exists
 
-### Community 240 - "src/app/api/purchase/supplier-quotations/route.ts"
-Cohesion: 0.29
-Nodes (6): Change (2026-11-18, row cap), Gotchas, How it works, Related, src/app/api/purchase/supplier-quotations/route.ts, What it does
+### Community 240 - "Order Processing — Single-Entry Wizard Reconstruction"
+Cohesion: 0.22
+Nodes (8): Current sprawl (what gets consolidated), Decisions locked in brainstorming, Next steps, Non-goals, Open questions (resolve before/within the plan), Order Processing — Single-Entry Wizard Reconstruction, Proposed architecture, Step → existing-logic mapping (reuse, don't rewrite)
 
 ### Community 241 - "03/10/26 meeting fixes — design"
 Cohesion: 0.25
@@ -1602,17 +1624,17 @@ Nodes (8): scripts, build, dev, lint, seed:prod, start, test, test:watch
 Cohesion: 0.29
 Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/quality/inspection-prep/[id]/generate-offer/route.ts, What it does
 
-### Community 244 - "next"
-Cohesion: 0.08
-Nodes (14): nextConfig, next, GET(), PATCH(), POST(), endOfLastMonth(), endOfWeek(), GET() (+6 more)
+### Community 244 - "sales/dashboard/route.ts"
+Cohesion: 0.50
+Nodes (7): endOfLastMonth(), endOfWeek(), GET(), startOfLastMonth(), startOfMonth(), startOfQuarter(), startOfWeek()
 
-### Community 245 - "src/app/api/masters/departments/[id]/route.ts"
-Cohesion: 0.29
-Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/masters/departments/[id]/route.ts, What it does
+### Community 245 - "quotation-rate-column.test.ts"
+Cohesion: 0.25
+Nodes (7): Company, company, items, Quotation, rowOf(), textOf(), WritableItem
 
-### Community 246 - "src/app/api/quality/inspection-prep/[id]/items/[itemId]/heats/[heatId]/mtc/[mtcId]/route.ts"
-Cohesion: 0.29
-Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/quality/inspection-prep/[id]/items/[itemId]/heats/[heatId]/mtc/[mtcId]/route.ts, What it does
+### Community 246 - "src/app/api/dispatch/invoices/route.ts"
+Cohesion: 0.25
+Nodes (6): Change (2026-10-22, frontend and API follow-up), Gotchas, How it works, Related, src/app/api/dispatch/invoices/route.ts, What it does
 
 ### Community 247 - "router.ts"
 Cohesion: 0.36
@@ -1638,9 +1660,9 @@ Nodes (6): Domain notes, Gotchas and constraints, prisma/seed-test-company.ts, R
 Cohesion: 0.29
 Nodes (6): Gotchas and constraints, How it works, prisma/seed-test-user.ts, Related, What it does, Why this exists
 
-### Community 253 - "src/app/api/quality/inspection-prep/[id]/items/[itemId]/heats/[heatId]/mtc/route.ts"
-Cohesion: 0.29
-Nodes (6): Domain notes, Gotchas, How it works, Related, src/app/api/quality/inspection-prep/[id]/items/[itemId]/heats/[heatId]/mtc/route.ts, What it does
+### Community 253 - "src/app/api/purchase/orders/[id]/pdf/route.tsx"
+Cohesion: 0.25
+Nodes (7): Gotchas, How it works, Related, Security change (2026-10-22), Security change (2026-10-22, follow-up), src/app/api/purchase/orders/[id]/pdf/route.tsx, What it does
 
 ### Community 254 - "src/app/api/masters/employees/route.ts"
 Cohesion: 0.29
@@ -1650,13 +1672,13 @@ Nodes (6): Gotchas, How it works, Related, src/app/api/masters/employees/route.t
 Cohesion: 0.29
 Nodes (7): Inventory and warehouse, Gotchas, Heat-level detail, Related, src/app/api/inventory/ — stock, GRN and issues, Stock lifecycle, GRNItem
 
-### Community 256 - "src/app/api/quality/inspection-prep/[id]/route.ts"
-Cohesion: 0.29
-Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/quality/inspection-prep/[id]/route.ts, What it does
+### Community 256 - "src/lib/dates.ts"
+Cohesion: 0.25
+Nodes (7): deliveryScheduleToDate, Domain notes, Gotchas and constraints, Related, src/lib/dates.ts, What it does, Why this exists
 
-### Community 257 - "src/app/api/quality/mtc/route.ts"
-Cohesion: 0.29
-Nodes (6): Change (2026-11-18, row cap), Gotchas, How it works, Related, src/app/api/quality/mtc/route.ts, What it does
+### Community 257 - "src/lib/purchase/pr-item-fields.ts"
+Cohesion: 0.25
+Nodes (7): Domain notes, Gotchas and constraints, How it works, Related, src/lib/purchase/pr-item-fields.ts, What it does, Why this exists
 
 ### Community 258 - "src/app/api/fx/rate/route.ts"
 Cohesion: 0.29
@@ -1670,65 +1692,65 @@ Nodes (10): CommitDetail, CommitDetailPanel(), CommitRow(), fmtDate(), fmtNum(),
 Cohesion: 0.29
 Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/gst/search/route.ts, What it does
 
-### Community 261 - "import/route.ts"
-Cohesion: 0.22
-Nodes (12): Change (2026-10-22, follow-up 2), Gotchas, How it works, Related, src/app/api/inventory/stock/import/route.ts, What it does, Why this exists, Change (2026-10-22, follow-up 2) (+4 more)
+### Community 261 - "src/app/api/inventory/stock/import/route.ts"
+Cohesion: 0.29
+Nodes (6): Change (2026-10-22, follow-up 2), Gotchas, Related, src/app/api/inventory/stock/import/route.ts, What it does, Why this exists
 
 ### Community 262 - "src/app/api/cron/rfq-reminders/route.ts"
 Cohesion: 0.29
 Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/cron/rfq-reminders/route.ts, What it does
 
-### Community 263 - "src/app/api/sales-orders/from-cpo/route.ts"
-Cohesion: 0.29
-Nodes (6): Gotchas, How it works, Related, src/app/api/sales-orders/from-cpo/route.ts, What is carried across, What it does
-
-### Community 264 - "src/app/api/inventory/stock/[id]/route.ts"
+### Community 263 - "4. UI surfaces (page-by-page)"
 Cohesion: 0.25
-Nodes (7): Change (Nov 2026), Company isolation, Gotchas, How it works, Related, src/app/api/inventory/stock/[id]/route.ts, What it does
+Nodes (8): 4.1 Masters, 4.2 Step 1 — Register Client P.O. (`/client-purchase-orders`), 4.3 Step 2 — P.O. Acceptance (`/po-acceptance`), 4.4 Step 3 — Order Processing (`/sales/[id]/process`), 4.5 Step 3 (cont.) — Allotment wizard (`/sales/[id]/allotment`), 4.6 Warehouse — Stock Allotment (`/warehouse/intimation`), 4.7 Sidebar, 4. UI surfaces (page-by-page)
 
-### Community 265 - "src/app/api/quality/ncr/route.ts"
-Cohesion: 0.29
-Nodes (6): Change (2026-11-18, row cap), Gotchas, How it works, Related, src/app/api/quality/ncr/route.ts, What it does
+### Community 264 - "api/inventory/README.md"
+Cohesion: 0.04
+Nodes (44): Gotchas, How it works, Related, src/app/api/inventory/grn/[id]/route.ts, What it does, Change (2026-10-22, frontend and API follow-up), Gotchas, How it works (+36 more)
+
+### Community 265 - "supplier-quotations/[id]/documents/[docId]/route.ts"
+Cohesion: 0.36
+Nodes (4): generateValidationReport(), DELETE(), DELETE(), saveEInvoiceJSON()
 
 ### Community 266 - "sandbox/README.md"
-Cohesion: 0.04
-Nodes (43): Gotchas and constraints, How it works, prisma/seed-sandbox-user.ts, Related, What it does, Why this exists, Gotchas and constraints, How it works (+35 more)
+Cohesion: 0.05
+Nodes (36): Gotchas and constraints, How it works, prisma/seed-sandbox-user.ts, Related, What it does, Why this exists, Gotchas and constraints, How it works (+28 more)
 
-### Community 267 - "src/app/api/sales-orders/[id]/allotment/analyze/route.ts"
-Cohesion: 0.29
-Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/sales-orders/[id]/allotment/analyze/route.ts, What it does
+### Community 267 - "client-status-report-template.ts"
+Cohesion: 0.46
+Nodes (7): CompanyInfo, escapeHtml(), formatDate(), formatNumber(), generateClientStatusReportHtml(), getStatusBadge(), getStatusColor()
 
-### Community 268 - "src/app/api/sales-orders/[id]/processing/[itemId]/lab-letter/route.ts"
+### Community 268 - "Code documentation index"
 Cohesion: 0.29
-Nodes (7): Company isolation, Gotchas, How it works, Related, src/app/api/sales-orders/[id]/processing/[itemId]/lab-letter/route.ts, testIds / testNames are JSON strings, not arrays, What it does
+Nodes (7): Code documentation index, Coverage: 636 / 636 ✅, Documentation site (/document) — [design README](./src/lib/document/README.md), Module overviews, Start here, Things these docs flag as worth fixing, Two levels of depth, deliberately
 
-### Community 269 - "src/app/api/inventory/stock-issue/[id]/pdf/route.tsx"
+### Community 269 - "src/app/api/client-purchase-orders/[id]/route.ts"
 Cohesion: 0.29
-Nodes (7): Gotchas, How it works, Related, Security change (2026-10-22), Security change (2026-10-22, follow-up), src/app/api/inventory/stock-issue/[id]/pdf/route.tsx, What it does
+Nodes (7): Company isolation, Gotchas, How it works, Notes, Related, src/app/api/client-purchase-orders/[id]/route.ts, What it does
 
-### Community 270 - "src/app/api/masters/customers/[id]/dispatch-addresses/[addressId]/route.ts"
+### Community 270 - "src/app/api/document/logout/route.ts"
 Cohesion: 0.29
-Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/masters/customers/[id]/dispatch-addresses/[addressId]/route.ts, What it does
+Nodes (6): Gotchas and constraints, How it works, Related, src/app/api/document/logout/route.ts, What it does, Why this exists
 
 ### Community 271 - "How it works"
 Cohesion: 0.29
 Nodes (7): Customer Item ID, not Material Code, Gotchas, How it works, Related, Remarks card, src/app/(dashboard)/quotations/create/nonstandard/page.tsx, What it does
 
-### Community 272 - "src/components/document/chain-diagram.tsx"
+### Community 272 - "src/app/api/geo/cities/route.ts"
 Cohesion: 0.29
-Nodes (6): Gotchas and constraints, How it works, Related, src/components/document/chain-diagram.tsx, What it does, Why this exists
+Nodes (6): Gotchas and constraints, How it works, Related, src/app/api/geo/cities/route.ts, What it does, Why this exists
 
 ### Community 273 - "src/app/(dashboard)/dispatch/bank-reconciliation/page.tsx"
 Cohesion: 0.29
 Nodes (6): Gotchas, How it works, Related, src/app/(dashboard)/dispatch/bank-reconciliation/page.tsx, What it does, PaymentReceipt
 
-### Community 274 - "src/app/api/sales-orders/[id]/processing/[itemId]/route.ts"
+### Community 274 - "src/app/api/masters/customer-contacts/[id]/route.ts"
 Cohesion: 0.29
-Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/sales-orders/[id]/processing/[itemId]/route.ts, What it does
+Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/masters/customer-contacts/[id]/route.ts, What it does
 
 ### Community 275 - "useVendorsQuery"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/vendors/[id]/edit/page.tsx, What it does
+Cohesion: 0.29
+Nodes (6): Gotchas, How it works, Related, src/app/(dashboard)/masters/vendors/[id]/edit/page.tsx, What it does, useVendorsQuery()
 
 ### Community 276 - "src/app/(dashboard)/purchase/orders/create/page.tsx"
 Cohesion: 0.29
@@ -1774,21 +1796,21 @@ Nodes (6): Gotchas and constraints, How it works, Related, src/components/shared
 Cohesion: 0.29
 Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/sales-orders/[id]/qap/route.ts, What it does
 
-### Community 287 - "src/app/api/purchase/supplier-quotations/[id]/route.ts"
+### Community 287 - "src/app/api/masters/customers/[id]/route.ts"
 Cohesion: 0.29
-Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/purchase/supplier-quotations/[id]/route.ts, What it does
+Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/masters/customers/[id]/route.ts, What it does
 
 ### Community 288 - "src/hooks/use-current-user.ts"
 Cohesion: 0.25
 Nodes (7): companyModules, Gotchas and constraints, How it works, Related, src/hooks/use-current-user.ts, What it does, Why this exists
 
-### Community 289 - "src/app/api/sales-orders/[id]/route.ts"
+### Community 289 - "src/app/api/masters/products/route.ts"
 Cohesion: 0.29
-Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/sales-orders/[id]/route.ts, What it does
+Nodes (6): Gotchas, How it works, Per-company catalog (2026-12-05), Related, src/app/api/masters/products/route.ts, What it does
 
-### Community 290 - "src/app/api/sales-orders/route.ts"
+### Community 290 - "src/app/api/masters/tax/[id]/route.ts"
 Cohesion: 0.29
-Nodes (6): Change (2026-11-18, row cap), Gotchas, How it works, Related, src/app/api/sales-orders/route.ts, What it does
+Nodes (6): Gotchas, How it works, Per-company catalog (2026-12-05), Related, src/app/api/masters/tax/[id]/route.ts, What it does
 
 ### Community 291 - "src/lib/pagination.ts"
 Cohesion: 0.29
@@ -1826,9 +1848,9 @@ Nodes (6): Gotchas and constraints, How it works, Related, src/lib/tenders/items
 Cohesion: 0.29
 Nodes (7): uuid, nodemailer, overrides, exceljs, next-auth, @prisma/adapter-mariadb, mariadb
 
-### Community 300 - "@prisma/adapter-mariadb"
-Cohesion: 0.06
-Nodes (23): @prisma/adapter-mariadb@^7.4.2, adapter, domesticTerms, exportTerms, prisma, url, adapter, prisma (+15 more)
+### Community 300 - "seed-offer-terms.ts"
+Cohesion: 0.29
+Nodes (5): adapter, domesticTerms, exportTerms, prisma, url
 
 ### Community 301 - "src/app/api/tenders/[id]/documents/[docId]/route.ts"
 Cohesion: 0.29
@@ -1842,29 +1864,29 @@ Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/master
 Cohesion: 0.33
 Nodes (5): Gotchas and constraints, Related, scripts/migration/migrate-customers.ts, What it does, Why this exists
 
-### Community 304 - "src/app/api/auth/otp/request/route.ts"
-Cohesion: 0.13
-Nodes (11): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/auth/change-password/route.ts, What it does, Gotchas, How it works (+3 more)
-
-### Community 305 - "src/app/api/client-purchase-orders/[id]/route.ts"
-Cohesion: 0.11
-Nodes (14): Gotchas, How it works, Related, src/app/api/client-purchase-orders/[id]/rate-revisions/route.ts, What it does, Company isolation, Gotchas, How it works (+6 more)
-
-### Community 306 - "dropdown-menu.tsx"
-Cohesion: 0.22
-Nodes (4): DropdownMenuRadioItem(), DropdownMenuShortcut(), DropdownMenuSubContent(), DropdownMenuSubTrigger()
-
-### Community 307 - "src/app/api/masters/customers/route.ts"
+### Community 304 - "src/app/api/auth/change-password/route.ts"
 Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/customers/route.ts, What it does
+Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/auth/change-password/route.ts, What it does
+
+### Community 305 - "api/README.md"
+Cohesion: 0.04
+Nodes (35): Related, src/app/api/admin/ — administration, Gotchas, How it works, Related, src/app/api/admin/users/[id]/route.ts, User limit on re-activation, What it does (+27 more)
+
+### Community 306 - "src/app/api/po-acceptance/[id]/email/route.tsx"
+Cohesion: 0.29
+Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/po-acceptance/[id]/email/route.tsx, What it does
+
+### Community 307 - "src/app/api/quality/inspection-offers/route.ts"
+Cohesion: 0.29
+Nodes (6): Change (2026-11-18, row cap), Gotchas, How it works, Related, src/app/api/quality/inspection-offers/route.ts, What it does
 
 ### Community 308 - "src/app/document/history/page.tsx"
 Cohesion: 0.29
 Nodes (6): Gotchas and constraints, How it works, Related, src/app/document/history/page.tsx, What it does, Why this exists
 
-### Community 309 - "src/components/document/rich-text.tsx"
+### Community 309 - "src/app/api/quality/inspection-prep/[id]/items/[itemId]/heats/route.ts"
 Cohesion: 0.29
-Nodes (6): Gotchas and constraints, How it works, Related, src/components/document/rich-text.tsx, What it does, Why this exists
+Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/quality/inspection-prep/[id]/items/[itemId]/heats/route.ts, What it does
 
 ### Community 310 - "src/components/shared/size-select.tsx"
 Cohesion: 0.25
@@ -1878,9 +1900,9 @@ Nodes (6): Gotchas and constraints, How it works, Related, src/components/docume
 Cohesion: 0.29
 Nodes (6): Gotchas and constraints, How it works, Related, src/components/document/history-explorer.tsx, What it does, Why this exists
 
-### Community 313 - "src/components/document/nav-links.tsx"
+### Community 313 - "src/app/api/quality/lab-letters/[id]/route.ts"
 Cohesion: 0.29
-Nodes (6): Gotchas and constraints, How it works, Related, src/components/document/nav-links.tsx, What it does, Why this exists
+Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/quality/lab-letters/[id]/route.ts, What it does
 
 ### Community 314 - "src/hooks/use-units.ts"
 Cohesion: 0.29
@@ -1894,13 +1916,13 @@ Nodes (7): Domain notes, Gotchas and constraints, How it works, Related, src/app
 Cohesion: 0.29
 Nodes (6): Change (2026-10-22, frontend and API follow-up), Gotchas, How it works, Related, src/app/(dashboard)/sales/page.tsx, What it does
 
-### Community 317 - "src/app/document/glossary/page.tsx"
+### Community 317 - "src/app/api/quality/qc-release/route.ts"
 Cohesion: 0.29
-Nodes (6): Gotchas and constraints, How it works, Related, src/app/document/glossary/page.tsx, What it does, Why this exists
+Nodes (6): Change (2026-11-18, row cap), Gotchas, How it works, Related, src/app/api/quality/qc-release/route.ts, What it does
 
 ### Community 318 - "document/layout.tsx"
-Cohesion: 0.24
-Nodes (11): DocumentLayout(), dynamic, metadata, DocsShell(), navGroups(), GateForm(), MESSAGES, GateScreen() (+3 more)
+Cohesion: 0.18
+Nodes (15): GET(), DocumentLayout(), dynamic, metadata, DocsShell(), navGroups(), GateForm(), MESSAGES (+7 more)
 
 ### Community 319 - "src/app/api/quality/mtc/[id]/route.ts"
 Cohesion: 0.29
@@ -1909,6 +1931,10 @@ Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/qualit
 ### Community 320 - "src/lib/auth/secret-equal.ts"
 Cohesion: 0.29
 Nodes (6): Gotchas and constraints, How it works, Related, src/lib/auth/secret-equal.ts, What it does, Why this exists
+
+### Community 321 - "src/app/document/modules/[slug]/page.tsx"
+Cohesion: 0.29
+Nodes (6): Gotchas and constraints, How it works, Related, src/app/document/modules/[slug]/page.tsx, What it does, Why this exists
 
 ### Community 322 - "scripts/seed-new-masters.ts"
 Cohesion: 0.20
@@ -1922,17 +1948,17 @@ Nodes (6): Gotchas and constraints, How it works, Related, src/app/document/layo
 Cohesion: 0.29
 Nodes (6): Gotchas and constraints, How it works, Related, src/lib/access/owned.ts, What it does, Why this exists
 
-### Community 325 - "src/lib/document/gate.ts"
+### Community 325 - "src/app/document/system/deep/page.tsx"
 Cohesion: 0.29
-Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/gate.ts, What it does, Why this exists
+Nodes (6): Gotchas and constraints, How it works, Related, src/app/document/system/deep/page.tsx, What it does, Why this exists
 
-### Community 326 - "src/lib/document/session.ts"
+### Community 326 - "src/app/document/system/page.tsx"
 Cohesion: 0.29
-Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/session.ts, What it does, Why this exists
+Nodes (6): Gotchas and constraints, How it works, Related, src/app/document/system/page.tsx, What it does, Why this exists
 
 ### Community 327 - "src/app/api/masters/additional-specs/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/additional-specs/route.ts, What it does
+Cohesion: 0.29
+Nodes (6): Gotchas, How it works, Per-company catalog (2026-12-05), Related, src/app/api/masters/additional-specs/route.ts, What it does
 
 ### Community 328 - "src/lib/pdf/primitives.tsx"
 Cohesion: 0.29
@@ -1950,9 +1976,9 @@ Nodes (6): Gotchas and constraints, How it works, Related, src/components/docume
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/api/masters/buyers/route.ts, What it does
 
-### Community 332 - "src/app/api/admin/users/[id]/route.ts"
-Cohesion: 0.33
-Nodes (6): Gotchas, How it works, Related, src/app/api/admin/users/[id]/route.ts, User limit on re-activation, What it does
+### Community 332 - "src/app/(platform)/superadmin/companies/[id]/page.tsx"
+Cohesion: 0.29
+Nodes (7): Gotchas and constraints, How it works, Login access, Plan section, Related, src/app/(platform)/superadmin/companies/[id]/page.tsx, What it does
 
 ### Community 333 - "src/app/api/masters/client-items/route.ts"
 Cohesion: 0.33
@@ -1966,37 +1992,37 @@ Nodes (6): Gotchas and constraints, How it works, Related, src/components/docume
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/api/masters/customers/[id]/quotation-history/route.ts, What it does
 
-### Community 336 - "src/app/api/masters/delivery-terms/[id]/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/delivery-terms/[id]/route.ts, What it does
+### Community 336 - "src/components/document/data-model-explorer.tsx"
+Cohesion: 0.29
+Nodes (6): Gotchas and constraints, How it works, Related, src/components/document/data-model-explorer.tsx, What it does, Why this exists
 
 ### Community 337 - "src/app/api/masters/dimensional-standards/[id]/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/dimensional-standards/[id]/route.ts, What it does
+Cohesion: 0.29
+Nodes (6): Gotchas, How it works, Per-company catalog (2026-12-05), Related, src/app/api/masters/dimensional-standards/[id]/route.ts, What it does
 
 ### Community 338 - "src/lib/location-tag.ts"
 Cohesion: 0.29
 Nodes (6): Domain notes, Gotchas and constraints, How it works, src/lib/location-tag.ts, What it does, Why this exists
 
-### Community 339 - "src/app/api/masters/inspection-agencies/[id]/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/inspection-agencies/[id]/route.ts, What it does
+### Community 339 - "src/components/document/term.tsx"
+Cohesion: 0.29
+Nodes (6): Gotchas and constraints, How it works, Related, src/components/document/term.tsx, What it does, Why this exists
 
 ### Community 340 - "src/app/(dashboard)/masters/company/[id]/edit/page.tsx"
-Cohesion: 0.22
-Nodes (8): Brand colour, Gotchas, How it works, Related, src/app/(dashboard)/masters/company/[id]/edit/page.tsx, What it does, useCompanies(), useCompaniesQuery()
+Cohesion: 0.33
+Nodes (5): Brand colour, Gotchas, Related, src/app/(dashboard)/masters/company/[id]/edit/page.tsx, What it does
 
 ### Community 341 - "src/app/(dashboard)/masters/warehouses/page.tsx"
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/warehouses/page.tsx, What it does
 
-### Community 342 - "src/app/api/masters/dimensional-standards/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/dimensional-standards/route.ts, What it does
+### Community 342 - "src/components/ui/ — shadcn/ui primitives"
+Cohesion: 0.29
+Nodes (7): Conventions, Gotchas, Related, src/components/ui/ — shadcn/ui primitives, The files, What they are, Why they are in the repo rather than `node_modules`
 
 ### Community 343 - "src/app/api/masters/lengths/[id]/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/lengths/[id]/route.ts, What it does
+Cohesion: 0.29
+Nodes (6): Gotchas, How it works, Per-company catalog (2026-12-05), Related, src/app/api/masters/lengths/[id]/route.ts, What it does
 
 ### Community 344 - "src/app/api/masters/material-codes/[id]/customer-history/route.ts"
 Cohesion: 0.33
@@ -2007,32 +2033,32 @@ Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/quality/requirements/page.tsx, What it does
 
 ### Community 346 - "src/app/api/masters/units/[id]/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/units/[id]/route.ts, What it does
-
-### Community 347 - "src/app/api/masters/sizes/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/sizes/route.ts, What it does
-
-### Community 348 - "src/app/api/masters/vendors/[id]/route.ts"
 Cohesion: 0.29
-Nodes (6): Company isolation, Gotchas, How it works, Related, src/app/api/masters/vendors/[id]/route.ts, What it does
+Nodes (6): Gotchas, How it works, Per-company catalog (2026-12-05), Related, src/app/api/masters/units/[id]/route.ts, What it does
 
-### Community 349 - "src/app/api/masters/units/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/units/route.ts, What it does
+### Community 347 - "src/hooks/use-logout.ts"
+Cohesion: 0.29
+Nodes (7): Domain notes, Gotchas, How it works, Related, src/hooks/use-logout.ts, What it does, Why this exists
+
+### Community 348 - "src/lib/masters/catalog-scope.ts"
+Cohesion: 0.29
+Nodes (6): Duplicates, Exports, src/lib/masters/catalog-scope.ts, Tests, The two kinds of company, Why it exists
+
+### Community 349 - "src/lib/sandbox/context.ts"
+Cohesion: 0.29
+Nodes (7): Gotchas and constraints, How it works, Related, src/lib/sandbox/context.ts, What it does, Why this exists, headers()
 
 ### Community 350 - "src/app/api/masters/additional-specs/seed/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/additional-specs/seed/route.ts, What it does
+Cohesion: 0.29
+Nodes (6): Gotchas, How it works, Per-company catalog (2026-12-05), Related, src/app/api/masters/additional-specs/seed/route.ts, What it does
 
 ### Community 351 - "src/app/api/masters/buyers/[id]/route.ts"
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/api/masters/buyers/[id]/route.ts, What it does
 
-### Community 352 - "src/app/api/masters/customer-contacts/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/customer-contacts/route.ts, What it does
+### Community 352 - "getVal"
+Cohesion: 0.43
+Nodes (7): excelDateToJS(), getNum(), getVal(), readExcel(), seedInventory(), seedPipeSizes(), seedTestingMaster()
 
 ### Community 353 - "src/app/api/masters/company/[id]/route.ts"
 Cohesion: 0.29
@@ -2070,13 +2096,13 @@ Nodes (5): Gotchas, How it works, Related, src/app/api/masters/payment-terms/rou
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/api/offer-term-templates/route.ts, What it does
 
-### Community 362 - "src/app/api/mtc/certificates/[id]/pdf/route.tsx"
+### Community 362 - "scripts/check-recent-logins.ts"
 Cohesion: 0.33
-Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22, follow-up), src/app/api/mtc/certificates/[id]/pdf/route.tsx, What it does
+Nodes (5): Gotchas and constraints, Related, scripts/check-recent-logins.ts, What it does, Why this exists
 
 ### Community 363 - "src/app/api/files/[id]/route.ts"
-Cohesion: 0.15
-Nodes (10): How it works, Related, src/app/api/company/active/route.ts, What it does, Gotchas, How it works, Related, Security change (2026-10-22) (+2 more)
+Cohesion: 0.29
+Nodes (6): Gotchas, How it works, Related, Security change (2026-10-22), src/app/api/files/[id]/route.ts, What it does
 
 ### Community 364 - "src/app/api/masters/tags/route.ts"
 Cohesion: 0.33
@@ -2134,25 +2160,25 @@ Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/dispatch/payments
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/dispatch/payments/[id]/page.tsx, What it does
 
-### Community 378 - "src/components/layout/company-brand.tsx"
-Cohesion: 0.33
-Nodes (5): Gotchas and constraints, Related, src/components/layout/company-brand.tsx, What it does, Why this exists
+### Community 378 - "modules.ts"
+Cohesion: 0.15
+Nodes (15): Gotchas and constraints, Related, src/components/layout/company-brand.tsx, What it does, Why this exists, CompanyBrand(), brandCssVars(), relativeLuminance() (+7 more)
 
-### Community 379 - "src/app/(dashboard)/inventory/grn/create/page.tsx"
+### Community 379 - "src/app/api/company/active/route.ts"
 Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/inventory/grn/create/page.tsx, What it does
+Nodes (5): How it works, ownCatalog, Related, src/app/api/company/active/route.ts, What it does
 
 ### Community 380 - "src/app/api/masters/tax/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/tax/route.ts, What it does
+Cohesion: 0.29
+Nodes (6): Gotchas, How it works, Per-company catalog (2026-12-05), Related, src/app/api/masters/tax/route.ts, What it does
 
 ### Community 381 - "src/app/(dashboard)/masters/buyers/create/page.tsx"
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/buyers/create/page.tsx, What it does
 
 ### Community 382 - "src/app/(dashboard)/masters/buyers/[id]/edit/page.tsx"
-Cohesion: 0.25
-Nodes (7): Gotchas, How it works, Related, src/app/(dashboard)/masters/buyers/[id]/edit/page.tsx, What it does, useBuyers(), useBuyersQuery()
+Cohesion: 0.33
+Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/buyers/[id]/edit/page.tsx, What it does
 
 ### Community 383 - "src/app/(dashboard)/masters/buyers/page.tsx"
 Cohesion: 0.33
@@ -2215,8 +2241,8 @@ Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/lengths/[id]/edit/page.tsx, What it does
 
 ### Community 398 - "src/app/(dashboard)/masters/lengths/page.tsx"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/lengths/page.tsx, What it does
+Cohesion: 0.29
+Nodes (6): Excel import, Gotchas, How it works, Related, src/app/(dashboard)/masters/lengths/page.tsx, What it does
 
 ### Community 399 - "src/app/(dashboard)/masters/material-codes/create/page.tsx"
 Cohesion: 0.33
@@ -2239,8 +2265,8 @@ Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/payment-terms/page.tsx, What it does
 
 ### Community 404 - "src/app/(dashboard)/masters/products/page.tsx"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/products/page.tsx, What it does
+Cohesion: 0.29
+Nodes (6): Excel import, Gotchas, How it works, Related, src/app/(dashboard)/masters/products/page.tsx, What it does
 
 ### Community 405 - "src/app/(dashboard)/masters/sizes/create/page.tsx"
 Cohesion: 0.33
@@ -2251,28 +2277,28 @@ Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/sizes/[id]/edit/page.tsx, What it does
 
 ### Community 407 - "src/app/(dashboard)/masters/sizes/page.tsx"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/sizes/page.tsx, What it does
+Cohesion: 0.29
+Nodes (6): Excel import, Gotchas, How it works, Related, src/app/(dashboard)/masters/sizes/page.tsx, What it does
 
 ### Community 408 - "src/app/(dashboard)/masters/terms-conditions/page.tsx"
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/terms-conditions/page.tsx, What it does
 
-### Community 409 - "src/app/(dashboard)/masters/testing/page.tsx"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/testing/page.tsx, What it does
+### Community 409 - "(dashboard)/masters/README.md"
+Cohesion: 0.09
+Nodes (18): Gotchas, Related, src/app/(dashboard)/masters/employees/[id]/edit/page.tsx, What it does, Gotchas, Related, src/app/(dashboard)/masters/ — reference data screens, The screens (+10 more)
 
-### Community 410 - "src/app/(dashboard)/masters/units/create/page.tsx"
+### Community 410 - "src/app/api/inventory/stock/route.ts"
 Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/units/create/page.tsx, What it does
+Nodes (5): Gotchas, Related, src/app/api/inventory/stock/route.ts, What it does, Why this exists
 
 ### Community 411 - "src/app/(dashboard)/masters/units/[id]/edit/page.tsx"
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/units/[id]/edit/page.tsx, What it does
 
 ### Community 412 - "src/app/(dashboard)/masters/units/page.tsx"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/units/page.tsx, What it does
+Cohesion: 0.29
+Nodes (6): Excel import, Gotchas, How it works, Related, src/app/(dashboard)/masters/units/page.tsx, What it does
 
 ### Community 413 - "src/app/(dashboard)/masters/vendors/create/page.tsx"
 Cohesion: 0.33
@@ -2302,9 +2328,9 @@ Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/purchase/comparat
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/purchase/comparative-statement/page.tsx, What it does
 
-### Community 420 - "src/app/(dashboard)/purchase/dashboard/page.tsx"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/purchase/dashboard/page.tsx, What it does
+### Community 420 - "(dashboard)/purchase/README.md"
+Cohesion: 0.12
+Nodes (13): Gotchas, How it works, Related, src/app/(dashboard)/purchase/dashboard/page.tsx, What it does, Gotchas, How it works, Related (+5 more)
 
 ### Community 421 - "src/app/(dashboard)/purchase/follow-up/page.tsx"
 Cohesion: 0.33
@@ -2318,9 +2344,9 @@ Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/purchase/orders/[
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/purchase/orders/[id]/page.tsx, What it does
 
-### Community 424 - "src/app/(dashboard)/purchase/page.tsx"
+### Community 424 - "src/app/api/masters/currencies/route.ts"
 Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/purchase/page.tsx, What it does
+Nodes (5): Gotchas, How it works, Related, src/app/api/masters/currencies/route.ts, What it does
 
 ### Community 425 - "src/app/(dashboard)/purchase/requisitions/create/page.tsx"
 Cohesion: 0.33
@@ -2511,8 +2537,8 @@ Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/masters/departments/page.tsx, What it does
 
 ### Community 472 - "src/lib/document/history-data.ts"
-Cohesion: 0.29
-Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/history-data.ts, What it does, Why this exists
+Cohesion: 0.33
+Nodes (5): Gotchas and constraints, How it works, Related, src/lib/document/history-data.ts, Why this exists
 
 ### Community 473 - "src/app/(dashboard)/quality/mtc/material-specs/page.tsx"
 Cohesion: 0.33
@@ -2550,21 +2576,21 @@ Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/sales/[id]/review
 Cohesion: 0.33
 Nodes (6): Gotchas and constraints, How it works, Related, src/components/platform/platform-shell.tsx, What it does, Why this exists
 
-### Community 482 - "generateDocumentNumber"
-Cohesion: 0.05
-Nodes (54): Ground truth, GET(), POST(), GET(), POST(), GET(), PATCH(), GET() (+46 more)
+### Community 482 - "inspections/route.ts"
+Cohesion: 0.15
+Nodes (12): POST(), GET(), PATCH(), PUT(), GET(), POST(), { db }, AlertInput (+4 more)
 
 ### Community 483 - "(dashboard)/quotations/README.md"
-Cohesion: 0.14
-Nodes (10): Gotchas, How it works, Related, src/app/(dashboard)/quotations/create/page.tsx, What it does, Gotchas, How it works, Related (+2 more)
+Cohesion: 0.15
+Nodes (10): Gotchas, How it works, Related, src/app/(dashboard)/quotations/[id]/page.tsx, What it does, Create and edit are the same page, Related, src/app/(dashboard)/quotations/ — quotation screens (+2 more)
 
 ### Community 484 - "src/app/api/po-tracking/[id]/route.ts"
 Cohesion: 0.40
 Nodes (5): Gotchas, How it works, Related, src/app/api/po-tracking/[id]/route.ts, What it does
 
 ### Community 485 - "src/app/(dashboard)/quotations/page.tsx"
-Cohesion: 0.40
-Nodes (4): Gotchas, Related, src/app/(dashboard)/quotations/page.tsx, What it does
+Cohesion: 0.33
+Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/quotations/page.tsx, What it does
 
 ### Community 486 - "src/middleware/audit-middleware.ts"
 Cohesion: 0.33
@@ -2594,9 +2620,9 @@ Nodes (5): ReportCard(), reportCategories, ReportCategory, ReportItem, ReportsPa
 Cohesion: 0.33
 Nodes (6): addRow(), createEmptyRow(), loadEditRows(), navigateTo(), saveDetails(), validateRows()
 
-### Community 493 - "src/app/(dashboard)/quotations/ — quotation screens"
+### Community 493 - "src/app/api/masters/customers/[id]/terms/route.ts"
 Cohesion: 0.33
-Nodes (6): Create and edit are the same page, Gotchas, Related, src/app/(dashboard)/quotations/ — quotation screens, Standard and non-standard are parallel implementations, The screens
+Nodes (5): Gotchas, How it works, Related, src/app/api/masters/customers/[id]/terms/route.ts, What it does
 
 ### Community 494 - "src/app/(dashboard)/sales/[id]/allotment/page.tsx"
 Cohesion: 0.33
@@ -2607,8 +2633,8 @@ Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/sales/[id]/page.tsx, What it does
 
 ### Community 496 - "sales-orders/README.md"
-Cohesion: 0.12
-Nodes (13): Gotchas, How it works, Related, src/app/api/sales-orders/[id]/generate-pr/route.ts, What it does, Company isolation, Gotchas, How it works (+5 more)
+Cohesion: 0.03
+Nodes (50): Gotchas, How it works, Related, src/app/api/sales-orders/from-cpo/route.ts, What is carried across, What it does, Company isolation, Gotchas (+42 more)
 
 ### Community 497 - "src/app/(dashboard)/sales/[id]/process/page.tsx"
 Cohesion: 0.33
@@ -2618,21 +2644,21 @@ Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/sales/[id]/proces
 Cohesion: 0.33
 Nodes (5): Domain notes, How it works, src/lib/business-logic/technical-requirements.ts, What it does, Why this exists
 
-### Community 499 - "src/lib/document/content/modules/admin-audit.ts"
+### Community 499 - "src/app/api/masters/departments/route.ts"
 Cohesion: 0.33
-Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/content/modules/admin-audit.ts, What it does, Why this exists
+Nodes (5): Gotchas, How it works, Related, src/app/api/masters/departments/route.ts, What it does
 
-### Community 500 - "src/lib/pdf/po-acceptance-template.ts"
+### Community 500 - "src/app/api/masters/industry-segments/route.ts"
 Cohesion: 0.33
-Nodes (6): Domain notes, Gotchas and constraints, How it works, Related, src/lib/pdf/po-acceptance-template.ts, Why this exists
+Nodes (5): Gotchas, How it works, Related, src/app/api/masters/industry-segments/route.ts, What it does
 
 ### Community 501 - "src/app/not-found.tsx"
 Cohesion: 0.40
 Nodes (4): Gotchas and constraints, Related, src/app/not-found.tsx, What it does
 
-### Community 502 - "src/lib/document/content/modules/alerts.ts"
+### Community 502 - "src/app/api/masters/inspection-agencies/route.ts"
 Cohesion: 0.33
-Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/content/modules/alerts.ts, What it does, Why this exists
+Nodes (5): Gotchas, How it works, Related, src/app/api/masters/inspection-agencies/route.ts, What it does
 
 ### Community 503 - "src/app/(dashboard)/inventory/stock/[id]/page.tsx"
 Cohesion: 0.29
@@ -2647,8 +2673,8 @@ Cohesion: 0.40
 Nodes (4): Gotchas and constraints, Related, src/app/api/superadmin/companies/[id]/plan/route.ts, What it does
 
 ### Community 506 - "[slug]/route.ts"
-Cohesion: 0.26
-Nodes (8): dynamic, GET(), dynamic, GET(), notFound(), { db, readStoredFile, guard }, fileIdFromPath(), readStoredFile()
+Cohesion: 0.17
+Nodes (13): Failure behaviour, How it works, Reading, Writing, dynamic, GET(), dynamic, GET() (+5 more)
 
 ### Community 507 - "dotenv"
 Cohesion: 0.22
@@ -2658,25 +2684,25 @@ Nodes (6): dotenv@^17.4.2, prisma@^7.10.1, prisma, url, dotenv, prisma
 Cohesion: 0.50
 Nodes (3): Related, Shared conventions, src/app/(dashboard)/dispatch/ — dispatch and finance screens
 
-### Community 509 - "(dashboard)/purchase/README.md"
-Cohesion: 0.50
-Nodes (3): Related, Shared conventions, src/app/(dashboard)/purchase/ — procurement screens
+### Community 509 - "src/app/api/masters/material-codes/check-duplicate/route.ts"
+Cohesion: 0.33
+Nodes (5): Gotchas, How it works, Related, src/app/api/masters/material-codes/check-duplicate/route.ts, What it does
 
 ### Community 510 - "(dashboard)/reports/README.md"
 Cohesion: 0.50
 Nodes (3): Related, Shared conventions, src/app/(dashboard)/reports/ — reporting screens
 
-### Community 511 - "src/lib/document/content/modules/auth.ts"
+### Community 511 - "src/app/api/masters/material-codes/route.ts"
 Cohesion: 0.33
-Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/content/modules/auth.ts, What it does, Why this exists
+Nodes (5): Gotchas, How it works, Related, src/app/api/masters/material-codes/route.ts, What it does
 
 ### Community 512 - "PROGRESS"
 Cohesion: 0.50
 Nodes (3): Log, Now, PROGRESS
 
-### Community 513 - "src/lib/document/content/modules/numbering.ts"
+### Community 513 - "src/app/api/masters/testing/route.ts"
 Cohesion: 0.33
-Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/content/modules/numbering.ts, What it does, Why this exists
+Nodes (5): Gotchas, How it works, Related, src/app/api/masters/testing/route.ts, What it does
 
 ### Community 514 - "breadcrumbs.tsx"
 Cohesion: 0.67
@@ -2754,17 +2780,17 @@ Nodes (3): src/app/api/reports/client-status/[salesOrderId]/email/route.tsx, max
 Cohesion: 0.67
 Nodes (3): src/app/api/reports/client-status/[salesOrderId]/pdf/route.tsx, maxDuration, memory
 
-### Community 538 - "src/lib/document/content/modules/pdfs.ts"
+### Community 538 - "src/app/api/quality/requirements/route.ts"
 Cohesion: 0.33
-Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/content/modules/pdfs.ts, What it does, Why this exists
+Nodes (5): Gotchas, How it works, Related, src/app/api/quality/requirements/route.ts, What it does
 
-### Community 539 - "src/lib/document/content/modules/reports.ts"
+### Community 539 - "src/app/api/quotations/[id]/emails/route.ts"
 Cohesion: 0.33
-Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/content/modules/reports.ts, What it does, Why this exists
+Nodes (5): Gotchas, How it works, Related, src/app/api/quotations/[id]/emails/route.ts, What it does
 
-### Community 540 - "src/lib/document/content/modules/sandbox.ts"
+### Community 540 - "src/app/api/quotations/past-prices/route.ts"
 Cohesion: 0.33
-Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/content/modules/sandbox.ts, What it does, Why this exists
+Nodes (5): Gotchas, How it works, Related, src/app/api/quotations/past-prices/route.ts, What it does
 
 ### Community 541 - "src/components/platform/plan-controls.tsx"
 Cohesion: 0.50
@@ -2778,9 +2804,9 @@ Nodes (6): Gotchas and constraints, How it works, Related, src/app/document/load
 Cohesion: 0.29
 Nodes (6): Gotchas and constraints, How it works, Related, src/app/document/modules/page.tsx, What it does, Why this exists
 
-### Community 544 - "How it works"
+### Community 544 - "src/app/api/sales/dashboard/route.ts"
 Cohesion: 0.33
-Nodes (6): Company scoping, Financial-year rollover is compare-and-set, How it works, Indian financial year, Passing the caller's transaction (no gaps in GST series), The race condition, and the fix
+Nodes (5): Gotchas, How it works, Related, src/app/api/sales/dashboard/route.ts, What it does
 
 ### Community 545 - "src/app/document/page.tsx"
 Cohesion: 0.29
@@ -2810,21 +2836,21 @@ Nodes (5): Gotchas, How it works, Related, src/app/api/po-tracking/route.ts, Wha
 Cohesion: 0.40
 Nodes (5): Gotchas, How it works, Related, src/app/api/search/route.ts, What it does
 
-### Community 552 - "src/components/document/mobile-nav.tsx"
-Cohesion: 0.29
-Nodes (6): Gotchas and constraints, How it works, Related, src/components/document/mobile-nav.tsx, What it does, Why this exists
+### Community 552 - "src/app/(dashboard)/inventory/grn/[id]/page.tsx"
+Cohesion: 0.33
+Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/inventory/grn/[id]/page.tsx, What it does
 
-### Community 553 - "productKey"
-Cohesion: 0.80
-Nodes (3): Filtering and autofill, productKey(), uniqueProductNames()
+### Community 553 - "product-material-select.tsx"
+Cohesion: 0.32
+Nodes (9): Filtering and autofill, What it does, fetchAdditionalSpecs(), fetchProducts(), ProductMaterialSelect(), ProductMaterialSelectProps, ProductSpec, productKey() (+1 more)
 
 ### Community 554 - "src/app/api/tenders/route.ts"
 Cohesion: 0.40
 Nodes (4): Gotchas, Related, src/app/api/tenders/route.ts, What it does
 
-### Community 555 - "src/lib/document/content/glossary.ts"
-Cohesion: 0.29
-Nodes (7): Domain notes, Gotchas and constraints, How it works, Related, src/lib/document/content/glossary.ts, What it does, Why this exists
+### Community 555 - "glossary.ts.md"
+Cohesion: 0.03
+Nodes (55): Domain notes, Gotchas and constraints, How it works, Related, src/lib/document/content/glossary.ts, What it does, Why this exists, Gotchas and constraints (+47 more)
 
 ### Community 556 - "src/lib/document/content/index.ts"
 Cohesion: 0.29
@@ -2850,9 +2876,9 @@ Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/cont
 Cohesion: 0.29
 Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/content/modules/po-acceptance.ts, What it does, Why this exists
 
-### Community 562 - "src/lib/pdf/inspection-offer-pdf.tsx"
-Cohesion: 0.40
-Nodes (4): Domain notes, Related, src/lib/pdf/inspection-offer-pdf.tsx, Why this exists
+### Community 562 - "src/app/(dashboard)/inventory/stock-issue/create/page.tsx"
+Cohesion: 0.33
+Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/inventory/stock-issue/create/page.tsx, What it does
 
 ### Community 563 - "src/lib/document/content/modules/quotations.ts"
 Cohesion: 0.29
@@ -2866,9 +2892,9 @@ Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/cont
 Cohesion: 0.29
 Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/content/system.ts, What it does, Why this exists
 
-### Community 566 - "(dashboard)/masters/README.md"
-Cohesion: 0.40
-Nodes (4): Gotchas, Related, src/app/(dashboard)/masters/ — reference data screens, The screens
+### Community 566 - "src/app/(dashboard)/quotations/create/page.tsx"
+Cohesion: 0.33
+Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/quotations/create/page.tsx, What it does
 
 ### Community 567 - "sales/README.md"
 Cohesion: 0.40
@@ -2886,9 +2912,9 @@ Nodes (6): Gotchas and constraints, How it works, Related, src/lib/document/sche
 Cohesion: 0.40
 Nodes (4): How it works, src/components/auth/company-login-form.tsx, Why it exists, Why not reuse the shared /login page
 
-### Community 571 - "Existing Model Migrations"
-Cohesion: 0.40
-Nodes (5): Existing Model Migrations, `InspectionOffer` — add fields, `InspectionOfferItem` — add fields, New join model: `InspectionOfferItemHeat`, `WarehouseItemDetail` → migration
+### Community 571 - "src/app/(platform)/superadmin/companies/new/page.tsx"
+Cohesion: 0.33
+Nodes (5): Plan section, Related, src/app/(platform)/superadmin/companies/new/page.tsx, What it does, Why this exists
 
 ### Community 572 - "seed-test-user.ts"
 Cohesion: 0.40
@@ -2898,29 +2924,117 @@ Nodes (3): adapter, prisma, url
 Cohesion: 0.70
 Nodes (4): drawnLines(), h, sheet(), valueLines()
 
-### Community 574 - "src/components/platform/login-access.tsx"
-Cohesion: 0.50
-Nodes (3): Notes, src/components/platform/login-access.tsx, Why it exists
+### Community 574 - "src/app/(platform)/superadmin/companies/page.tsx"
+Cohesion: 0.33
+Nodes (6): Gotchas and constraints, How it works, Plan column, Related, src/app/(platform)/superadmin/companies/page.tsx, What it does
+
+### Community 575 - "src/app/(platform)/superadmin/page.tsx"
+Cohesion: 0.33
+Nodes (5): How it works, Plans, Related, src/app/(platform)/superadmin/page.tsx, What it does
+
+### Community 576 - "src/components/platform/open-dashboard-button.tsx"
+Cohesion: 0.33
+Nodes (6): Gotchas and constraints, How it works, Related, src/components/platform/open-dashboard-button.tsx, What it does, Why this exists
+
+### Community 577 - "How it works"
+Cohesion: 0.33
+Nodes (6): How it works, Section detection, `sectionDim` throws on purpose, Why `ends` became a pool, PoolSection, sectionDim()
+
+### Community 578 - "How it works"
+Cohesion: 0.33
+Nodes (6): How it works, `qty()` rather than `fmtIN()`, Status colours are keyed off vocabulary, not an enum, The sheet is not A4, on purpose, The table, without a table, qty()
+
+### Community 579 - "src/lib/pdf/quotation-pdf.tsx"
+Cohesion: 0.33
+Nodes (6): Domain notes, Gotchas and constraints, Related, src/lib/pdf/quotation-pdf.tsx, What it does, Why this exists
+
+### Community 580 - "src/lib/sandbox/headers.ts"
+Cohesion: 0.33
+Nodes (6): Gotchas and constraints, How it works, Related, src/lib/sandbox/headers.ts, What it does, Why this exists
 
 ### Community 581 - "src/app/api/masters/delivery-terms/route.ts"
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/api/masters/delivery-terms/route.ts, What it does
 
+### Community 582 - "eslint.config.mjs"
+Cohesion: 0.33
+Nodes (5): eslintConfig, eslint@^9, eslint-config-next@16.1.6, eslint, eslint-config-next
+
 ### Community 583 - "src/app/api/masters/payment-terms/[id]/route.ts"
 Cohesion: 0.33
 Nodes (5): Gotchas, How it works, Related, src/app/api/masters/payment-terms/[id]/route.ts, What it does
 
-### Community 584 - "src/app/api/masters/products/[id]/route.ts"
+### Community 584 - "check-recent-logins.ts"
 Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/products/[id]/route.ts, What it does
+Nodes (4): adapter, prisma, since, url
 
 ### Community 585 - "src/app/api/masters/sizes/[id]/route.ts"
-Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/api/masters/sizes/[id]/route.ts, What it does
+Cohesion: 0.29
+Nodes (6): Gotchas, How it works, Per-company catalog (2026-12-05), Related, src/app/api/masters/sizes/[id]/route.ts, What it does
 
-### Community 592 - "src/app/(dashboard)/inventory/stock-issue/[id]/page.tsx"
+### Community 586 - "quotations/[id]/pdf/route.tsx"
+Cohesion: 0.40
+Nodes (5): DEFAULT_COMPANY, dynamic, GET(), maxDuration, QuotationPDF()
+
+### Community 587 - "audit-middleware.ts"
+Cohesion: 0.53
+Nodes (5): getAuditContext(), getIpAddress(), getUserAgent(), AuditContext, withAudit()
+
+### Community 588 - "business-rules.ts"
 Cohesion: 0.33
-Nodes (5): Gotchas, How it works, Related, src/app/(dashboard)/inventory/stock-issue/[id]/page.tsx, What it does
+Nodes (3): ApprovalConfig, DEFAULT_APPROVAL_CONFIG, ValidationResult
+
+### Community 589 - "src/app/api/masters/catalog-import/[kind]/route.ts"
+Cohesion: 0.40
+Nodes (4): src/app/api/masters/catalog-import/[kind]/route.ts, Tests, Who may upload, Why it exists
+
+### Community 590 - "src/components/platform/stat-tile.tsx"
+Cohesion: 0.40
+Nodes (4): Related, src/components/platform/stat-tile.tsx, What it does, Why this exists
+
+### Community 591 - "src/components/platform/types.ts"
+Cohesion: 0.40
+Nodes (4): Gotchas and constraints, Login link, Related, src/components/platform/types.ts
+
+### Community 592 - "src/lib/masters/catalog-import.ts"
+Cohesion: 0.40
+Nodes (4): Rules, src/lib/masters/catalog-import.ts, Tests, Why it exists
+
+### Community 593 - "src/lib/pdf/ — shared notes for the document templates"
+Cohesion: 0.40
+Nodes (5): Gotchas that apply to all of them, src/lib/pdf/ — shared notes for the document templates, The files, The pattern, Why HTML rather than a PDF library
+
+### Community 594 - "src/lib/platform/login-link.ts"
+Cohesion: 0.40
+Nodes (4): Decisions, src/lib/platform/login-link.ts, Tests, Why it exists
+
+### Community 595 - "5. Integrations"
+Cohesion: 0.40
+Nodes (5): 5.1 FX API — `src/lib/fx/get-rate.ts`, 5.2 PDF + Email flow, 5.3 Alert dispatch — `src/lib/notifications/dispatch.ts`, 5.4 Material-code history lookup, 5. Integrations
+
+### Community 596 - "6. Testing"
+Cohesion: 0.40
+Nodes (5): 6.1 Minimal new harness, 6.2 Unit tests (must-have), 6.3 Manual test checklist, 6.4 Out of scope, 6. Testing
+
+### Community 597 - "seed-production.ts"
+Cohesion: 0.40
+Nodes (3): adapter, prisma, url
+
+### Community 598 - "reset-password.js"
+Cohesion: 0.40
+Nodes (3): bcrypt, { execSync }, main()
+
+### Community 599 - "migrate-warehouse-details-to-heats.ts"
+Cohesion: 0.40
+Nodes (3): adapter, prisma, url
+
+### Community 600 - "locations/route.ts"
+Cohesion: 0.60
+Nodes (3): GET(), POST(), generateLocationTag()
+
+### Community 601 - "File Map"
+Cohesion: 0.67
+Nodes (3): File Map, Modified Files, New Files
 
 ### Community 604 - "src/lib/pdf/quotation-nonstandard-template.ts"
 Cohesion: 0.33
@@ -2928,23 +3042,23 @@ Nodes (6): Domain notes, Gotchas and constraints, Related, src/lib/pdf/quotation
 
 ## Knowledge Gaps
 - **29 isolated node(s):** `CREATE`, `UPDATE`, `DELETE`, `APPROVE`, `REJECT` (+24 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4314 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4369 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `checkAuth`, `Badge`, `react`, `companyFilter`, `import/route.ts`, `createAuditLog`, `breadcrumbs.tsx`, `invalidateMasters`, `PageHeader`, `Button`, `next-auth`, `quotations/[id]/route.ts`, `inspection-offer-pdf.tsx`, `rfq-reminders/route.ts`, `deep/page.tsx`, `package.json`, `gate.ts`, `mailer`, `@react-pdf/renderer`, `dependencies`, `stock/route.ts`, `letter.ts`, `PageHeader`, `use-api-query.ts`, `refresh.ts`, `dossier/email/route.tsx`, `company-login-form.tsx`, `quotation-pdf.tsx`, `login-link.ts`, `Separator`, `userWriteError`, `document/layout.tsx`, `supplier-quotations/create/page.tsx`, `orders/route.ts`, `lib/auth.ts`, `sidebar.tsx`, `order-quotation.ts`, `src/lib — complete`, `audit-logger.ts`, `document/page.tsx`, `files.ts`, `generateDocumentNumber`, `Sales PRD — Plan 02: Step 1 (Register Client P.O.) Implementation Plan`, `secretEquals`, `reports/page.tsx`, `[slug]/route.ts`, `lib/auth.ts`, `companies/[id]/page.tsx`?**
-  _High betweenness centrality (0.185) - this node is a cross-community bridge._
+- **Why does `next` connect `companyFilter` to `checkAuth`, `Badge`, `react`, `breadcrumbs.tsx`, `createAuditLog`, `invalidateMasters`, `supplier-quotations/[id]/documents/[docId]/route.ts`, `Card`, `Button`, `platform-shell.tsx`, `quotations/[id]/route.ts`, `inspection-offer-pdf.tsx`, `quotations/[id]/page.tsx`, `rfq-reminders/route.ts`, `package.json`, `gate.ts`, `quotations/[id]/email/route.tsx`, `@react-pdf/renderer`, `dependencies`, `stock/route.ts`, `refresh.ts`, `dossier/email/route.tsx`, `company-login-form.tsx`, `login-link.ts`, `Separator`, `userWriteError`, `revise/route.ts`, `auto-pr-generation.ts`, `[kind]/route.ts`, `document/layout.tsx`, `orders/route.ts`, `lib/auth.ts`, `supplier-quotations/create/page.tsx`, `app/layout.tsx`, `sidebar.tsx`, `normalizeQapInput`, `quotations/[id]/pdf/route.tsx`, `order-quotation.ts`, `audit-middleware.ts`, `locations/route.ts`, `document/page.tsx`, `get-rate.ts`, `inspections/route.ts`, `secretEquals`, `reports/page.tsx`, `sales/dashboard/route.ts`, `[slug]/route.ts`, `lib/auth.ts`, `companies/[id]/page.tsx`?**
+  _High betweenness centrality (0.180) - this node is a cross-community bridge._
 - **Are the 18 inferred relationships involving `checkAccess()` (e.g. with `Company isolation` and ``checkAccess` is authentication, not authorisation`) actually correct?**
   _`checkAccess()` has 18 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `CREATE`, `UPDATE`, `DELETE` to the rest of the system?**
   _29 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Badge` be split into smaller, more focused modules?**
-  _Cohesion score 0.03359173126614987 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `Badge`, `history-explorer.tsx`, `PageHeader`, `Button`, `form.tsx`, `next-auth`, `inspection-offer-pdf.tsx`, `src/app/error.tsx`, `cn`, `deep/page.tsx`, `purchase-order-pdf.test.ts`, `sheet.tsx`, `package.json`, `OrderWizard.tsx`, `mtc-certificate-pdf.tsx`, `@react-pdf/renderer`, `dependencies`, `PageHeader`, `use-api-query.ts`, `packing-list-pdf.test.ts`, `dossier/email/route.tsx`, `company-login-form.tsx`, `dossier-pdf.tsx`, `po-acceptance-pdf.tsx`, `quotation-pdf.tsx`, `Separator`, `dropdown-menu.tsx`, `quotation-nsfield.test.ts`, `document/layout.tsx`, `supplier-quotations/create/page.tsx`, `sidebar.tsx`, `src/lib — complete`, `document/page.tsx`, `invoice-pdf.test.ts`, `next`, `client-status-report-pdf.tsx`, `companies/[id]/page.tsx`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+  _Cohesion score 0.03450267509727627 - nodes in this community are weakly interconnected._
+- **Why does `checkAccess()` connect `companyFilter` to `Sandbox user (Akash) — design`, `createAuditLog`, `How it works`, `invalidateMasters`, `supplier-quotations/[id]/documents/[docId]/route.ts`, `quotations/[id]/route.ts`, `Rules that apply to every route`, `inspection-offer-pdf.tsx`, `rfq-reminders/route.ts`, `quotations/[id]/email/route.tsx`, `Sales PRD — Plan 05: PO-Workflow Gap Closure`, `@react-pdf/renderer`, `stock/route.ts`, `dossier/email/route.tsx`, `login-link.ts`, `Phases`, `userWriteError`, `revise/route.ts`, `auto-pr-generation.ts`, `[kind]/route.ts`, `orders/route.ts`, `lib/platform/README.md`, `src/lib/sandbox/headers.ts`, `sidebar.tsx`, `normalizeQapInput`, `quotations/[id]/pdf/route.tsx`, `order-quotation.ts`, `locations/route.ts`, `getActiveCompanyId`, `src/lib/sandbox/context.ts`, `inspections/route.ts`, `Sales Dashboard & Client PO Enhancements — Implementation Plan`, `superadmin/README.md`, `sales/dashboard/route.ts`?**
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Are the 22 inferred relationships involving `companyFilter()` (e.g. with `Things these docs flag as worth fixing` and `Related`) actually correct?**
   _`companyFilter()` has 22 INFERRED edges - model-reasoned connections that need verification._
 - **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.029919719355056332 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05041087231352718 - nodes in this community are weakly interconnected._
