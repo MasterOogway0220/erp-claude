@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
-    const { authorized, session, response } = await checkAuth();
+    const { authorized, session, response, companyId } = await checkAuth();
     if (!authorized) return response!;
 
     const formData = await request.formData();
@@ -27,7 +27,9 @@ export async function POST(request: NextRequest) {
 
     const stored = await storeFile(file, {
       uploadedById: session?.user?.id ?? null,
-      companyId: session?.user?.companyId ?? null,
+      // Active company, not the session's: a super admin acting inside a
+      // company has no session companyId. /api/files/[id] compares the same id.
+      companyId: companyId ?? null,
     });
 
     return NextResponse.json(

@@ -84,6 +84,14 @@ not found).
   so if you change one of them you must change the other, or whichever fetch
   lands first will fill the cache with the shape the other cannot read.
 
+## Company isolation
+
+POST checks the body `customerId` is the caller's company's (404) and loads
+the quotation with `ownedWhere` (404). Quotation lines are then read only
+through that scoped quotation. A saved `dispatchAddressId` / `billingAddressId`
+(ignored when a typed address is sent) must belong to the chosen customer,
+else 404.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

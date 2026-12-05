@@ -5,6 +5,7 @@ import { createAuditLog } from "@/lib/audit";
 import { generateDocumentNumber } from "@/lib/document-numbering";
 import { PRStatus } from "@prisma/client";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { ownedWhere, ownedRelation, notFound, firstForeignRef } from "@/lib/access/owned";
 
 export async function GET(request: NextRequest) {
   try {
@@ -90,13 +91,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const badRef = await firstForeignRef(companyId, [
+      ["Sales order", salesOrderId, (w) => prisma.salesOrder.count({ where: w })],
+      ["Vendor", suggestedVendorId, (w) => prisma.vendorMaster.count({ where: w })],
+      ["Department", departmentId, (w) => prisma.departmentMaster.count({ where: w })],
+    ]);
+    if (badRef) return notFound(badRef);
+    // Dispatch addresses have no companyId of their own: check via the customer.
+    if (dispatchAddressId) {
+      const ownAddress = await prisma.customerDispatchAddress.count({
+        where: { id: dispatchAddressId, customer: ownedRelation(companyId) },
+      });
+      if (!ownAddress) return notFound("Dispatch address");
+    }
+
     // A PR raised against a sales order ships to wherever that order ships.
     // Asking again would be a second chance to get it wrong, and stock or
     // emergency PRs have no customer to pick an address from at all.
     let resolvedDispatchAddressId = dispatchAddressId || null;
     if (!resolvedDispatchAddressId && salesOrderId) {
-      const so = await prisma.salesOrder.findUnique({
-        where: { id: salesOrderId },
+      const so = await prisma.salesOrder.findFirst({
+        where: ownedWhere(salesOrderId, companyId),
         select: { dispatchAddressId: true },
       });
       resolvedDispatchAddressId = so?.dispatchAddressId ?? null;

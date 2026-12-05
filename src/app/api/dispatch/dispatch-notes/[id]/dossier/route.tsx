@@ -33,7 +33,7 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const { authorized, response } = await checkAccess("dispatch", "read");
+    const { authorized, response, companyId } = await checkAccess("dispatch", "read");
     if (!authorized) return response!;
 
     const { searchParams } = new URL(request.url);
@@ -50,7 +50,7 @@ export async function GET(
         : [...DOSSIER_SECTIONS]
     ) as DossierSection[];
 
-    const d = await buildDossierData(id);
+    const d = await buildDossierData(id, companyId);
     if (!d) {
       return NextResponse.json(
         { error: "Dispatch note not found" },

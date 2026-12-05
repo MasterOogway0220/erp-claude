@@ -34,6 +34,15 @@ Operates on `salesOrder`, `customerMaster`, `invoice`.
 
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+POST verifies with `firstForeignRef` that the body `customerId`, `quotationId`
+and `sourceTenderId` are the caller's company's (404 naming the field
+otherwise). This runs before `validateTraceability` (which would echo a foreign
+quotation's number and status), before the credit check, and before the
+quotation is marked WON. Every `items[].quotationItemId` must be a line of one
+of the company's quotations (404 otherwise).
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

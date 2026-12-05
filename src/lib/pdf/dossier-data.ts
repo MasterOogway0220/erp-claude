@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { ownedRelation, ownedWhere } from "@/lib/access/owned";
 
 /**
  * Assembles everything a dispatch dossier needs, in one pass.
@@ -49,14 +50,18 @@ export function computeDossierReadiness(d: {
 /* eslint-disable @typescript-eslint/no-explicit-any -- rows are Prisma results
    with per-branch joins; the document layer reads them defensively. */
 
-/** Returns null when the dispatch note does not exist. */
-export async function buildDossierData(id: string) {
+/**
+ * Returns null when the dispatch note does not exist or belongs to another
+ * company than `companyId` (callers answer 404 either way, and must not render,
+ * email or otherwise act on it).
+ */
+export async function buildDossierData(id: string, companyId: string | null | undefined) {
   // ============================================================
   // DATA FETCH — deep traversal through the full document chain
   // ============================================================
 
-  const dispatchNote = await prisma.dispatchNote.findUnique({
-    where: { id },
+  const dispatchNote = await prisma.dispatchNote.findFirst({
+    where: ownedWhere(id, companyId),
     include: {
       packingList: {
         include: {
@@ -117,7 +122,7 @@ export async function buildDossierData(id: string) {
 
   if (quotation) {
     clientPO = await prisma.clientPurchaseOrder.findFirst({
-      where: { quotationId: quotation.id },
+      where: { quotationId: quotation.id, ...ownedRelation(companyId) },
       include: {
         items: { orderBy: { sNo: "asc" } },
         customer: true,
@@ -136,7 +141,8 @@ export async function buildDossierData(id: string) {
   // Also try matching by customerPoNo on the Sales Order
   if (!clientPO && so?.customerPoNo) {
     clientPO = await prisma.clientPurchaseOrder.findFirst({
-      where: { clientPoNumber: so.customerPoNo },
+      // Client PO numbers are the customer's, not unique across companies.
+      where: { clientPoNumber: so.customerPoNo, ...ownedRelation(companyId) },
       include: {
         items: { orderBy: { sNo: "asc" } },
         customer: true,

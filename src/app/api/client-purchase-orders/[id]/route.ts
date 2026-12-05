@@ -1,19 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("clientPO", "read");
+    const { authorized, response, companyId } = await checkAccess("clientPO", "read");
     if (!authorized) return response!;
 
     const { id } = await params;
 
-    const clientPO = await prisma.clientPurchaseOrder.findUnique({
-      where: { id },
+    const clientPO = await prisma.clientPurchaseOrder.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         customer: true,
         quotation: {
@@ -59,9 +60,7 @@ export async function GET(
       },
     });
 
-    if (!clientPO) {
-      return NextResponse.json({ error: "Client Purchase Order not found" }, { status: 404 });
-    }
+    if (!clientPO) return notFound("Client Purchase Order");
 
     // Enrich items with balance information
     const enrichedItems = clientPO.items.map((item) => {
@@ -148,14 +147,13 @@ export async function PATCH(
     const body = await request.json();
     const { items, bulkOverallRemark, committedDeliveryDate, isDomesticDelivery, shipmentAddress } = body;
 
-    const existingCPO = await prisma.clientPurchaseOrder.findUnique({
-      where: { id },
+    // Scoped first; body item ids are then only matched against this CPO's own items.
+    const existingCPO = await prisma.clientPurchaseOrder.findFirst({
+      where: ownedWhere(id, companyId),
       include: { items: true },
     });
 
-    if (!existingCPO) {
-      return NextResponse.json({ error: "Client Purchase Order not found" }, { status: 404 });
-    }
+    if (!existingCPO) return notFound("Client Purchase Order");
 
     if (existingCPO.status === "CANCELLED" || existingCPO.status === "FULLY_FULFILLED") {
       return NextResponse.json({ error: "Cannot modify a cancelled or fulfilled order" }, { status: 400 });

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 import { prisma } from "@/lib/prisma";
 import { createAlert } from "@/lib/alerts";
 import { cpoStatusAfterIssue } from "@/lib/po-acceptance/advance-cpo";
@@ -10,8 +11,14 @@ export async function POST(
 ) {
   const { id } = await params;
   try {
-    const { authorized, response } = await checkAccess("poAcceptance", "write");
+    const { authorized, response, companyId } = await checkAccess("poAcceptance", "write");
     if (!authorized) return response!;
+
+    // Must be the caller's company's before it is issued, its CPO advanced
+    // and alerts raised.
+    if (!(await prisma.pOAcceptance.count({ where: ownedWhere(id, companyId) }))) {
+      return notFound("PO Acceptance");
+    }
 
     const acceptance = await prisma.pOAcceptance.update({
       where: { id },

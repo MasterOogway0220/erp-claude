@@ -25,6 +25,10 @@ Operates on `qualityRequirement`, `inspectionAgencyMaster`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+GET, PATCH and DELETE load the requirement with `ownedWhere(id, companyId)` and answer 404 for another company's. PATCH checks a body `tpiAgencyId` is the caller's company's agency via `firstForeignRef`; an unknown or foreign agency is now 404 `TPI agency not found` (was 400 `Selected TPI agency not found`).
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

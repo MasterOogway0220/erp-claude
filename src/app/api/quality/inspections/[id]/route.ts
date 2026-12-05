@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { firstForeignRef, notFound, ownedWhere } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
@@ -84,16 +85,16 @@ export async function PATCH(
     const body = await request.json();
     const { remarks, parameters, reportPath, tpiAgencyId, imagePaths, reportPaths, tpiSignOffPaths } = body;
 
-    const existing = await prisma.inspection.findUnique({
-      where: { id },
+    const existing = await prisma.inspection.findFirst({
+      where: ownedWhere(id, companyId),
     });
 
-    if (!existing) {
-      return NextResponse.json(
-        { error: "Inspection not found" },
-        { status: 404 }
-      );
-    }
+    if (!existing) return notFound("Inspection");
+
+    const bad = await firstForeignRef(companyId, [
+      ["TPI agency", tpiAgencyId, (w) => prisma.inspectionAgencyMaster.count({ where: w })],
+    ]);
+    if (bad) return notFound(bad);
 
     const updateData: any = {};
     if (remarks !== undefined) updateData.remarks = remarks;

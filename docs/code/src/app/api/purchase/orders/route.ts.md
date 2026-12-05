@@ -25,6 +25,10 @@ Operates on `purchaseOrder`, `vendorMaster`, `purchaseRequisition`.
 
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+POST checks the body's foreign ids before allocating a PO number or writing: `vendorId` is loaded with `ownedWhere` (404 "Vendor not found"), and `prId` / `salesOrderId` go through `firstForeignRef` (404). This matters because the linked PR is flipped to `PO_CREATED`. Foreign ids get 404, never 403, so another company's ids are not confirmed. Helpers: `src/lib/access/owned.ts`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

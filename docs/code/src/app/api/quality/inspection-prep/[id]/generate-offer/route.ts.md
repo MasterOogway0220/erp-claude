@@ -25,6 +25,10 @@ Operates on `inspectionPrep`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+The prep is loaded with `ownedWhere(id, companyId)` (404 otherwise). Body `customerId` and `tpiAgencyId` must be the caller's company's (`firstForeignRef`, 404 `Customer` / `TPI agency not found`). Every `heats[].heatId` must be a heat entry of this prep's items, else 404 `Heat entry not found`. All checks run before the offer is created or the prep's status flips.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

@@ -20,6 +20,13 @@ No direct Prisma access — delegates or computes.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+Relies on the data route's company check: it fetches
+`/api/reports/client-status/<id>` with the user's cookie and returns that
+route's 404 unchanged. The id is `encodeURIComponent`-ed so an id containing
+`/` or `..` cannot point the cookie-bearing fetch at another route.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

@@ -29,6 +29,10 @@ Operates on `inspectionOffer`, `companyMaster`, `qualityRequirement`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+The offer is loaded with `ownedWhere(id, companyId)`; another company's offer is 404 and no PDF is rendered.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

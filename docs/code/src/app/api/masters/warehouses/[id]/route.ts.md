@@ -23,6 +23,10 @@ Operates on `warehouseMaster`, `warehouseAddress`.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+PATCH loads the warehouse with `ownedWhere(id, companyId)` and answers 404 before wiping/recreating its `WarehouseAddress` rows or updating it. GET was already scoped. Foreign ids get 404, never 403, so another company's ids are not confirmed. Helpers: `src/lib/access/owned.ts`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

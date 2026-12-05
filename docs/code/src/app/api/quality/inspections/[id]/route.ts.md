@@ -24,6 +24,10 @@ Operates on `inspection`.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+PATCH loads the inspection with `ownedWhere(id, companyId)` and answers 404 for another company's, before parameters are replaced or the linked stock's status changes (the stock id comes from the scoped inspection row). A body `tpiAgencyId` must be the caller's company's agency (404 otherwise).
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

@@ -24,6 +24,10 @@ Operates on `mTCCertificate`.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+PATCH loads the certificate with `companyFilter(companyId)`, then checks every child id in the body against that certificate before the transaction: item ids by `certificateId`, chemical / mechanical / impact result ids by `certificateItem.certificateId`. One id outside the certificate answers 404 (`Certificate item` / `Chemical result` / `Mechanical result` / `Impact result` not found) and nothing is written. Without this, a caller could rewrite another company's test results through their own certificate (a falsified MTC, the mill test certificate a buyer relies on). Covered by `src/lib/access/route-isolation-ops.test.ts`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

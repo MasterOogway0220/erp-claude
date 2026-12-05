@@ -2,19 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
 import { storeFile } from "@/lib/storage/files";
+import { ownedWhere, ownedRelation } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("supplierQuotation", "read");
+    const { authorized, response, companyId } = await checkAccess("supplierQuotation", "read");
     if (!authorized) return response!;
 
     const { id } = await params;
 
     const documents = await prisma.supplierQuotationDocument.findMany({
-      where: { supplierQuotationId: id },
+      where: { supplierQuotationId: id, supplierQuotation: ownedRelation(companyId) },
       include: { uploadedBy: { select: { name: true } } },
       orderBy: { uploadedAt: "desc" },
     });
@@ -31,12 +32,12 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, session, response } = await checkAccess("supplierQuotation", "write");
+    const { authorized, session, response, companyId } = await checkAccess("supplierQuotation", "write");
     if (!authorized) return response!;
 
     const { id } = await params;
 
-    const sq = await prisma.supplierQuotation.findUnique({ where: { id } });
+    const sq = await prisma.supplierQuotation.findFirst({ where: { ...ownedWhere(id, companyId) } });
     if (!sq) {
       return NextResponse.json({ error: "Supplier Quotation not found" }, { status: 404 });
     }
@@ -63,7 +64,9 @@ export async function POST(
     // public/uploads, which is read-only on Vercel, so every upload threw.
     const stored = await storeFile(file, {
       uploadedById: session.user.id,
-      companyId: session.user.companyId ?? null,
+      // Active company (a super admin acting inside a company has none on
+      // the session), so /api/files/[id] serves it back to that company.
+      companyId: companyId ?? null,
     });
 
     const doc = await prisma.supplierQuotationDocument.create({

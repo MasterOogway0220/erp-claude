@@ -330,7 +330,10 @@ export async function checkAccess(
  * The super admin has no company of their own, so the company they opened is
  * looked up, which makes them see exactly what that customer sees.
  */
-async function companyModules(session: any, companyId: string | null): Promise<string[] | null> {
+async function companyModules(
+  session: { user: { role: string; companyModules?: string[] | null } },
+  companyId: string | null
+): Promise<string[] | null> {
   if (session.user.role !== "SUPER_ADMIN") return session.user.companyModules ?? null;
   if (!companyId) return null;
   const company = await realPrisma.companyMaster.findUnique({

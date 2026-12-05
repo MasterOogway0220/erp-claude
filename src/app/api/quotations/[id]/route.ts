@@ -8,6 +8,7 @@ import { dealOwnerPatch } from "@/lib/quotations/deal-owner";
 import { resolveUpdateCurrency } from "@/lib/quotations/currency";
 import { rememberClientItems } from "@/lib/quotations/client-items";
 import { softDeleteData } from "@/lib/soft-delete";
+import { firstForeignRef, notFound, ownedRelation } from "@/lib/access/owned";
 
 // Valid quotation status transitions
 const VALID_QUOTATION_TRANSITIONS: Record<string, string[]> = {
@@ -74,7 +75,9 @@ export async function GET(
 
     // Fetch full revision chain (all revisions with same quotationNo)
     const revisionChain = await prisma.quotation.findMany({
-      where: { quotationNo: quotation.quotationNo, deletedAt: null },
+      // Quotation numbers are per-company series, so another company can hold
+      // the same number: the chain must stay inside the caller's company.
+      where: { quotationNo: quotation.quotationNo, ...companyFilter(companyId), deletedAt: null },
       select: {
         id: true,
         quotationNo: true,
@@ -210,6 +213,7 @@ export async function PATCH(
       await prisma.quotation.updateMany({
         where: {
           quotationNo: existing.quotationNo,
+          ...companyFilter(companyId),
           id: { not: id },
           status: { in: ["SENT", "APPROVED", "EXPIRED", "REVISED"] },
         },
@@ -410,11 +414,27 @@ export async function PUT(
       }
     }
 
+    // Linked masters must be the caller's company's. An absent key is "not
+    // edited" and is skipped, like an empty id.
+    const isContact = !!buyerId && String(buyerId).startsWith("cc_");
+    const badRef = await firstForeignRef(companyId, [
+      ["Buyer", isContact ? null : buyerId, (w) => prisma.buyerMaster.count({ where: w })],
+      ["Payment terms", paymentTermsId, (w) => prisma.paymentTermsMaster.count({ where: w })],
+      ["Delivery terms", deliveryTermsId, (w) => prisma.deliveryTermsMaster.count({ where: w })],
+      ["Deal owner", dealOwnerId, (w) => prisma.user.count({ where: w })],
+      ["Tender", sourceTenderIdPatch, (w) => prisma.tender.count({ where: w })],
+    ]);
+    if (badRef) return notFound(badRef);
+
     // Resolve cc_ buyerId (from CustomerContact) to a real BuyerMaster entry
     let resolvedBuyerId = buyerId || null;
-    if (buyerId && String(buyerId).startsWith("cc_")) {
+    if (isContact) {
       const contactId = String(buyerId).slice(3);
-      const contact = await prisma.customerContact.findUnique({ where: { id: contactId } });
+      // Only a contact of one of the caller's customers: otherwise a buyer
+      // would be minted under another company's customer.
+      const contact = await prisma.customerContact.findFirst({
+        where: { id: contactId, customer: ownedRelation(companyId) },
+      });
       if (contact) {
         let existing = await prisma.buyerMaster.findFirst({
           where: { customerId: contact.customerId, buyerName: contact.contactName },

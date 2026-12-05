@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkAccess, companyFilter } from "@/lib/rbac";
+import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { ownedWhere, ownedRelation, notFound } from "@/lib/access/owned";
 import { prisma } from "@/lib/prisma";
 import { invalidateMasters } from "@/lib/cache/master-cache";
 
@@ -15,7 +16,7 @@ export async function GET(
     const { id } = await params;
 
     const materialCode = await prisma.materialCodeMaster.findFirst({
-      where: { id },
+      where: ownedWhere(id, companyId),
     });
 
     if (!materialCode) {
@@ -45,6 +46,9 @@ export async function PATCH(
 
     const { id } = await params;
     const body = await request.json();
+
+    const owned = await prisma.materialCodeMaster.findFirst({ where: ownedWhere(id, companyId), select: { id: true } });
+    if (!owned) return notFound("Material code");
 
     const materialCode = await prisma.materialCodeMaster.update({
       where: { id },
@@ -100,8 +104,8 @@ export async function DELETE(
 
     const { id } = await params;
 
-    const materialCode = await prisma.materialCodeMaster.findUnique({
-      where: { id },
+    const materialCode = await prisma.materialCodeMaster.findFirst({
+      where: ownedWhere(id, companyId),
       select: {
         code: true,
         _count: { select: { quotationItems: true } },
@@ -114,7 +118,7 @@ export async function DELETE(
 
     if (materialCode._count.quotationItems > 0) {
       await prisma.quotationItem.updateMany({
-        where: { materialCodeId: id },
+        where: { materialCodeId: id, quotation: ownedRelation(companyId) },
         data: { materialCodeId: null },
       });
     }

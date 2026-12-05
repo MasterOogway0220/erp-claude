@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { invalidateMasters } from "@/lib/cache/master-cache";
 import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { ownedRelation } from "@/lib/access/owned";
 
 export async function PATCH(
   request: NextRequest,
@@ -17,7 +18,7 @@ export async function PATCH(
 
     // Verify ownership
     const existing = await prisma.customerDispatchAddress.findFirst({
-      where: { id: addressId, customerId: id },
+      where: { id: addressId, customerId: id, customer: ownedRelation(companyId) },
     });
     if (!existing) {
       return NextResponse.json({ error: "Address not found" }, { status: 404 });
@@ -82,7 +83,7 @@ export async function DELETE(
 
     // Verify ownership
     const existing = await prisma.customerDispatchAddress.findFirst({
-      where: { id: addressId, customerId: id },
+      where: { id: addressId, customerId: id, customer: ownedRelation(companyId) },
     });
     if (!existing) {
       return NextResponse.json({ error: "Address not found" }, { status: 404 });

@@ -10,6 +10,7 @@ import { shouldIncludeTenders, collapseRevisions, quotationSearchWhere, tenderSe
 import { normalizeItemPricing } from "@/lib/quotations/pricing";
 import { rememberClientItems } from "@/lib/quotations/client-items";
 import { quotationItemRows } from "@/lib/quotations/item-rows";
+import { firstForeignRef, notFound, ownedRelation } from "@/lib/access/owned";
 
 export async function GET(request: NextRequest) {
   try {
@@ -233,11 +234,26 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Linked masters must be the caller's company's (empty ids are skipped).
+    const isContact = !!buyerId && String(buyerId).startsWith("cc_");
+    const badRef = await firstForeignRef(companyId, [
+      ["Buyer", isContact ? null : buyerId, (w) => prisma.buyerMaster.count({ where: w })],
+      ["Payment terms", paymentTermsId, (w) => prisma.paymentTermsMaster.count({ where: w })],
+      ["Delivery terms", deliveryTermsId, (w) => prisma.deliveryTermsMaster.count({ where: w })],
+      ["Deal owner", dealOwnerId, (w) => prisma.user.count({ where: w })],
+      ["Tender", sourceTenderId, (w) => prisma.tender.count({ where: w })],
+    ]);
+    if (badRef) return notFound(badRef);
+
     // Resolve cc_ buyerId (from CustomerContact) to a real BuyerMaster entry
     let resolvedBuyerId = buyerId || null;
-    if (buyerId && String(buyerId).startsWith("cc_")) {
+    if (isContact) {
       const contactId = String(buyerId).slice(3);
-      const contact = await prisma.customerContact.findUnique({ where: { id: contactId } });
+      // Only a contact of one of the caller's customers: otherwise a buyer
+      // would be minted under another company's customer.
+      const contact = await prisma.customerContact.findFirst({
+        where: { id: contactId, customer: ownedRelation(companyId) },
+      });
       if (contact) {
         let existing = await prisma.buyerMaster.findFirst({
           where: { customerId: contact.customerId, buyerName: contact.contactName },

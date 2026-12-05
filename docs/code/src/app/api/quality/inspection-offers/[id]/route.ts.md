@@ -24,6 +24,10 @@ Operates on `inspectionOffer`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+GET and PATCH load the offer with `ownedWhere(id, companyId)` and answer 404 for another company's offer. PATCH also checks a body `tpiAgencyId` (TPI = third-party inspection agency) is one of the caller's company's agencies (`InspectionAgencyMaster.companyId`) via `firstForeignRef`; otherwise 404 `TPI agency not found`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

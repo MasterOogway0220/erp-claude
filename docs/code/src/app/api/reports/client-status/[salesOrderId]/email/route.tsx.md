@@ -31,6 +31,13 @@ Operates on `companyMaster`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+Because this handler sends mail, it checks the SO is the caller's company's
+itself (`count` with `ownedWhere`, 404) before fetching the report, rather than
+relying only on the data route. The fetched id is `encodeURIComponent`-ed.
+Nothing is emailed or audited for a foreign id.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

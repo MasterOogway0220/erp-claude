@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 import { cpoStatusAfterIssue, isPoaIssueTransition } from "@/lib/po-acceptance/advance-cpo";
 
 // GET /api/po-acceptance/[id]
@@ -8,14 +9,14 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { authorized, response } = await checkAccess("poAcceptance", "read");
+  const { authorized, response, companyId } = await checkAccess("poAcceptance", "read");
   if (!authorized) return response!;
 
   const { id } = await params;
 
   try {
-    const acceptance = await prisma.pOAcceptance.findUnique({
-      where: { id },
+    const acceptance = await prisma.pOAcceptance.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         clientPurchaseOrder: {
           include: {
@@ -36,9 +37,7 @@ export async function GET(
       },
     });
 
-    if (!acceptance) {
-      return NextResponse.json({ error: "PO Acceptance not found" }, { status: 404 });
-    }
+    if (!acceptance) return notFound("PO Acceptance");
 
     // Convert Decimal fields
     const result = {
@@ -81,11 +80,10 @@ export async function PUT(
 
   try {
     const body = await request.json();
-    const existing = await prisma.pOAcceptance.findUnique({ where: { id } });
+    // Scoped before the update and before the linked Client P.O. is advanced.
+    const existing = await prisma.pOAcceptance.findFirst({ where: ownedWhere(id, companyId) });
 
-    if (!existing) {
-      return NextResponse.json({ error: "PO Acceptance not found" }, { status: 404 });
-    }
+    if (!existing) return notFound("PO Acceptance");
 
     const {
       acceptanceDate, committedDeliveryDate, remarks,
@@ -189,11 +187,10 @@ export async function PATCH(
 
   try {
     const body = await request.json();
-    const existing = await prisma.pOAcceptance.findUnique({ where: { id } });
+    // Scoped before the update and before the linked Client P.O. is advanced.
+    const existing = await prisma.pOAcceptance.findFirst({ where: ownedWhere(id, companyId) });
 
-    if (!existing) {
-      return NextResponse.json({ error: "PO Acceptance not found" }, { status: 404 });
-    }
+    if (!existing) return notFound("PO Acceptance");
 
     const {
       acceptanceDate, committedDeliveryDate, remarks,

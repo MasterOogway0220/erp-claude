@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { firstForeignRef, notFound, ownedRelation } from "@/lib/access/owned";
 import { MPRItemStatus, MPRStatus } from "@prisma/client";
 
 export async function PATCH(
@@ -8,14 +9,17 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string; detailId: string }> }
 ) {
   try {
-    const { authorized, session, response } = await checkAccess("warehouseIntimation", "write");
+    const { authorized, session, response, companyId } = await checkAccess("warehouseIntimation", "write");
     if (!authorized) return response!;
 
     const { id, detailId } = await params;
     const body = await request.json();
 
-    const detail = await prisma.warehouseItemDetail.findUnique({
-      where: { id: detailId },
+    const detail = await prisma.warehouseItemDetail.findFirst({
+      where: {
+        id: detailId,
+        warehouseIntimationItem: { warehouseIntimationId: id, warehouseIntimation: ownedRelation(companyId) },
+      },
       include: {
         warehouseIntimationItem: { select: { warehouseIntimationId: true, id: true } },
       },
@@ -24,6 +28,11 @@ export async function PATCH(
     if (!detail || detail.warehouseIntimationItem.warehouseIntimationId !== id) {
       return NextResponse.json({ error: "Detail not found in this intimation" }, { status: 404 });
     }
+
+    const bad = await firstForeignRef(companyId, [
+      ["Inventory stock", body.inventoryStockId, (w) => prisma.inventoryStock.count({ where: w })],
+    ]);
+    if (bad) return notFound(bad);
 
     const userRole = session.user?.role;
     const isQA = ["QC", "ADMIN", "SUPER_ADMIN"].includes(userRole);
@@ -155,13 +164,16 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string; detailId: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("warehouseIntimation", "write");
+    const { authorized, response, companyId } = await checkAccess("warehouseIntimation", "write");
     if (!authorized) return response!;
 
     const { id, detailId } = await params;
 
-    const detail = await prisma.warehouseItemDetail.findUnique({
-      where: { id: detailId },
+    const detail = await prisma.warehouseItemDetail.findFirst({
+      where: {
+        id: detailId,
+        warehouseIntimationItem: { warehouseIntimationId: id, warehouseIntimation: ownedRelation(companyId) },
+      },
       include: {
         warehouseIntimationItem: { select: { warehouseIntimationId: true, id: true } },
       },

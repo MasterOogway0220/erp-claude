@@ -26,7 +26,7 @@ Operates on `companyMaster`.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
 ## Ownership and brand colour (since 2026-12-05)
-GET, PATCH and DELETE now check `ownsCompany`: only the company's own users
+DELETE is SUPER_ADMIN only (403 for everyone else). GET, PATCH and DELETE also check `ownsCompany`: only the company's own users
 (or the super admin) may act on it; anyone else gets 404. Before, any signed-in
 user could read, edit or delete another customer's company by id.
 PATCH accepts `brandColor` ("#rrggbb", or empty to clear). Plan fields

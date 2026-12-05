@@ -5,6 +5,7 @@ import { createAuditLog } from "@/lib/audit";
 import { generateDocumentNumber } from "@/lib/document-numbering";
 import { POStatus } from "@prisma/client";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { ownedWhere, notFound, firstForeignRef } from "@/lib/access/owned";
 
 export async function GET(request: NextRequest) {
   try {
@@ -105,8 +106,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate vendor is approved
-    const vendor = await prisma.vendorMaster.findUnique({
-      where: { id: vendorId },
+    const vendor = await prisma.vendorMaster.findFirst({
+      where: ownedWhere(vendorId, companyId),
       select: { approvedStatus: true, name: true },
     });
     if (!vendor) {
@@ -125,6 +126,13 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    // The PR is flipped to PO_CREATED below, so both links must be ours.
+    const badRef = await firstForeignRef(companyId, [
+      ["Purchase requisition", prId, (w) => prisma.purchaseRequisition.count({ where: w })],
+      ["Sales order", salesOrderId, (w) => prisma.salesOrder.count({ where: w })],
+    ]);
+    if (badRef) return notFound(badRef);
 
     // Generate PO number
     const poNo = await generateDocumentNumber("PURCHASE_ORDER", companyId);

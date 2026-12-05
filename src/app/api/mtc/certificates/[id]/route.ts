@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { notFound } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
@@ -110,6 +111,31 @@ export async function PATCH(
     // Handle revision increment on finalization
     if (status === "REVISED") {
       updateData.revision = (existing.revision || 0) + 1;
+    }
+
+    // Body-supplied child ids must belong to this (already company-scoped)
+    // certificate, else a caller could rewrite another company's test results.
+    if (items && Array.isArray(items)) {
+      const ids = (key?: string) => [...new Set(
+        items.filter((it: any) => it?.id).flatMap((it: any) => (key ? (Array.isArray(it?.[key]) ? it[key] : []) : [it]))
+          .map((x: any) => x?.id)
+          .filter((x: unknown): x is string => typeof x === "string" && x !== "")
+      )];
+      const itemIds = ids();
+      const chemIds = ids("chemicalResults");
+      const mechIds = ids("mechanicalResults");
+      const impactIds = ids("impactResults");
+      const inCert = { certificateItem: { certificateId: id } };
+      const [nItems, nChem, nMech, nImpact] = await Promise.all([
+        itemIds.length ? prisma.mTCCertificateItem.count({ where: { id: { in: itemIds }, certificateId: id } }) : 0,
+        chemIds.length ? prisma.mTCChemicalResult.count({ where: { id: { in: chemIds }, ...inCert } }) : 0,
+        mechIds.length ? prisma.mTCMechanicalResult.count({ where: { id: { in: mechIds }, ...inCert } }) : 0,
+        impactIds.length ? prisma.mTCImpactResult.count({ where: { id: { in: impactIds }, ...inCert } }) : 0,
+      ]);
+      if (nItems !== itemIds.length) return notFound("Certificate item");
+      if (nChem !== chemIds.length) return notFound("Chemical result");
+      if (nMech !== mechIds.length) return notFound("Mechanical result");
+      if (nImpact !== impactIds.length) return notFound("Impact result");
     }
 
     await prisma.$transaction(async (tx) => {

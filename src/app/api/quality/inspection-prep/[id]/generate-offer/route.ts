@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { generateDocumentNumber } from "@/lib/document-numbering";
 import { checkAccess, QA_ROLES } from "@/lib/rbac";
+import { firstForeignRef, notFound, ownedWhere } from "@/lib/access/owned";
 
 export async function POST(
   request: NextRequest,
@@ -34,8 +35,8 @@ export async function POST(
       return NextResponse.json({ error: "Customer is required" }, { status: 400 });
     }
 
-    const prep = await prisma.inspectionPrep.findUnique({
-      where: { id },
+    const prep = await prisma.inspectionPrep.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         items: {
           include: {
@@ -45,8 +46,19 @@ export async function POST(
       },
     });
 
-    if (!prep) {
-      return NextResponse.json({ error: "Inspection Prep not found" }, { status: 404 });
+    if (!prep) return notFound("Inspection Prep");
+
+    const bad = await firstForeignRef(companyId, [
+      ["Customer", customerId, (w) => prisma.customerMaster.count({ where: w })],
+      ["TPI agency", tpiAgencyId, (w) => prisma.inspectionAgencyMaster.count({ where: w })],
+    ]);
+    if (bad) return notFound(bad);
+
+    // Heat ids from the body must be heats of this prep, not another company's.
+    const prepHeatIds = new Set(prep.items.flatMap((i) => i.heatEntries.map((h) => h.id)));
+    const heatIds = selectedItems.flatMap((sel: any) => (sel.heats || []).map((h: any) => h.heatId));
+    if (heatIds.some((hid: unknown) => typeof hid !== "string" || !prepHeatIds.has(hid))) {
+      return notFound("Heat entry");
     }
 
     if (prep.status === "OFFER_GENERATED") {

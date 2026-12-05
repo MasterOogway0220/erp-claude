@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { ownedRelation, notFound } from "@/lib/access/owned";
 import { generateDocumentNumber } from "@/lib/document-numbering";
 import { LAB_TESTS } from "@/lib/constants/order-processing";
 
@@ -50,7 +51,7 @@ export async function POST(
   try {
     // Fetch SO item with its processing record and parent SO/customer
     const soItem = await prisma.salesOrderItem.findFirst({
-      where: { id: itemId, salesOrderId },
+      where: { id: itemId, salesOrderId, salesOrder: ownedRelation(companyId) },
       include: {
         orderProcessing: true,
         salesOrder: {
@@ -59,12 +60,7 @@ export async function POST(
       },
     });
 
-    if (!soItem) {
-      return NextResponse.json(
-        { error: "Sales order item not found" },
-        { status: 404 },
-      );
-    }
+    if (!soItem) return notFound("Sales order item");
 
     if (!soItem.orderProcessing) {
       return NextResponse.json(

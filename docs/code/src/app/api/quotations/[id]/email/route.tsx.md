@@ -36,6 +36,12 @@ Operates on `quotation`, `companyMaster`, `quotationEmailLog`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+The auto-supersede on sending a revision (`updateMany` by `quotationNo`) is
+limited to the caller's company, so another company's quotation with the same
+number is never marked SUPERSEDED.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

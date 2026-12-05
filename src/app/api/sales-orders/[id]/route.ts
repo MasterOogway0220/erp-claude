@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 
 /**
  * Valid Sales Order status transitions
@@ -91,14 +92,12 @@ export async function PATCH(
     const body = await request.json();
     const { status, poAcceptanceStatus, poReviewRemarks } = body;
 
-    const existing = await prisma.salesOrder.findUnique({
-      where: { id },
+    const existing = await prisma.salesOrder.findFirst({
+      where: ownedWhere(id, companyId),
       select: { status: true, poAcceptanceStatus: true, soNo: true },
     });
 
-    if (!existing) {
-      return NextResponse.json({ error: "Sales order not found" }, { status: 404 });
-    }
+    if (!existing) return notFound("Sales order");
 
     // Enforce SO status transition rules
     if (status) {
@@ -203,14 +202,12 @@ export async function PUT(
     const { authorized, session, response, companyId } = await checkAccess("salesOrder", "write");
     if (!authorized) return response!;
 
-    const existing = await prisma.salesOrder.findUnique({
-      where: { id },
+    const existing = await prisma.salesOrder.findFirst({
+      where: ownedWhere(id, companyId),
       select: { status: true, soNo: true },
     });
 
-    if (!existing) {
-      return NextResponse.json({ error: "Sales order not found" }, { status: 404 });
-    }
+    if (!existing) return notFound("Sales order");
 
     if (existing.status !== "OPEN") {
       return NextResponse.json(

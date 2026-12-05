@@ -82,6 +82,18 @@ while editing a non-standard quotation is remembered too.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+- GET's revision chain (`findMany` by `quotationNo`) and PATCH's WON
+  auto-supersede (`updateMany` by `quotationNo`) are limited to the caller's
+  company: numbers come from per-company series, so another company can hold
+  the same number.
+- PUT verifies with `firstForeignRef` that `buyerId` (when not a `cc_` contact),
+  `paymentTermsId`, `deliveryTermsId`, `dealOwnerId` and `sourceTenderId` are
+  the company's (404 otherwise; absent keys are skipped). A `cc_<contactId>`
+  buyer must be a contact of one of the company's customers, so a BuyerMaster
+  is never minted under another company's customer.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

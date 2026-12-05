@@ -24,6 +24,10 @@ Operates on `inspectionPrep`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+GET and PATCH load the prep with `ownedWhere(id, companyId)`; another company's prep is 404 and its status is not changed.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

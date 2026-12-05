@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 import { prisma } from "@/lib/prisma";
 
 export async function PATCH(
@@ -13,6 +14,9 @@ export async function PATCH(
 
     const { id } = await params;
     const body = await request.json();
+
+    const owned = await prisma.clientItemMaster.findFirst({ where: ownedWhere(id, companyId), select: { id: true } });
+    if (!owned) return notFound("Client item");
 
     const clientItem = await prisma.clientItemMaster.update({
       where: { id },
@@ -55,6 +59,9 @@ export async function DELETE(
     const { id } = await params;
     // Quotation lines hold the ID as text, so deleting a master row never
     // touches a document — it only stops the ID being suggested.
+    const owned = await prisma.clientItemMaster.findFirst({ where: ownedWhere(id, companyId), select: { id: true } });
+    if (!owned) return notFound("Client item");
+
     await prisma.clientItemMaster.delete({ where: { id } });
 
     await createAuditLog({

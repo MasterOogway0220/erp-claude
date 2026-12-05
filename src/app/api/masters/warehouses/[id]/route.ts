@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess, companyFilter } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 import { prisma } from "@/lib/prisma";
 import { invalidateMasters } from "@/lib/cache/master-cache";
 
@@ -45,6 +46,12 @@ export async function PATCH(
     const { id } = await params;
     const { authorized, session, response, companyId } = await checkAccess("masters", "write");
     if (!authorized) return response!;
+
+    const owned = await prisma.warehouseMaster.findFirst({
+      where: ownedWhere(id, companyId),
+      select: { id: true },
+    });
+    if (!owned) return notFound("Warehouse");
 
     const body = await request.json();
     const { name, gstNo, addressLine1, addressLine2, pincode, state, country, stockVisible, isSelfStock, isActive, addresses } = body;

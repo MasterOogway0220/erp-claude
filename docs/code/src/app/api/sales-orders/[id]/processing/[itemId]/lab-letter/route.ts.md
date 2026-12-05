@@ -46,6 +46,12 @@ by name only and contribute no `testIds`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+The SO item is loaded with `{ id: itemId, salesOrderId, salesOrder:
+ownedRelation(companyId) }`; an item of another company's order answers 404
+before any lab letter is numbered or created.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

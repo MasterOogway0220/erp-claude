@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 import { createAuditLog } from "@/lib/audit";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { ClientStatusReportDocument } from "@/lib/pdf/client-status-report-pdf";
@@ -41,10 +42,16 @@ export async function POST(
       );
     }
 
+    // Checked here as well as in the data route: this handler sends mail, so
+    // it must not rely on another route's check alone.
+    if (!(await prisma.salesOrder.count({ where: ownedWhere(salesOrderId, companyId) }))) {
+      return notFound("Sales Order");
+    }
+
     // Fetch report data
     const baseUrl = request.nextUrl.origin;
     const dataRes = await fetch(
-      `${baseUrl}/api/reports/client-status/${salesOrderId}`,
+      `${baseUrl}/api/reports/client-status/${encodeURIComponent(salesOrderId)}`,
       {
         headers: {
           cookie: request.headers.get("cookie") || "",

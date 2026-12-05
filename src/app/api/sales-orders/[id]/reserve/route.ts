@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { ownedWhere, ownedRelation, notFound } from "@/lib/access/owned";
 import { validateFIFOReservation } from "@/lib/validators/business-rules";
 
 export async function POST(
@@ -13,14 +14,12 @@ export async function POST(
     if (!authorized) return response!;
 
     // Enforce PO acceptance before stock reservation (ISO 9001:2018 §8.2.3)
-    const salesOrder = await prisma.salesOrder.findUnique({
-      where: { id, ...companyFilter(companyId) },
+    const salesOrder = await prisma.salesOrder.findFirst({
+      where: ownedWhere(id, companyId),
       select: { poAcceptanceStatus: true },
     });
 
-    if (!salesOrder) {
-      return NextResponse.json({ error: "Sales Order not found" }, { status: 404 });
-    }
+    if (!salesOrder) return notFound("Sales Order");
 
     if (salesOrder.poAcceptanceStatus !== "ACCEPTED") {
       return NextResponse.json(
@@ -47,11 +46,21 @@ export async function POST(
       );
     }
 
+    // Both body ids must be this SO's line and the caller's company's stock:
+    // otherwise any user could reserve (and drain) another company's stock.
+    const [ownItem, ownStock] = await Promise.all([
+      prisma.salesOrderItem.count({ where: { id: String(soItemId), salesOrderId: id } }),
+      prisma.inventoryStock.count({ where: ownedWhere(String(inventoryStockId), companyId) }),
+    ]);
+    if (!ownItem) return notFound("SO Item");
+    if (!ownStock) return notFound("Stock");
+    const ownCompanyId = ownedRelation(companyId).companyId;
+
     // Use transaction with row-level locking to prevent race conditions
     const result = await prisma.$transaction(async (tx) => {
       // Get SO item with existing reservations
-      const soItem = await tx.salesOrderItem.findUnique({
-        where: { id: soItemId },
+      const soItem = await tx.salesOrderItem.findFirst({
+        where: { id: soItemId, salesOrderId: id },
         include: {
           stockReservations: {
             where: { status: "RESERVED" },
@@ -82,7 +91,7 @@ export async function POST(
       const stocks = await tx.$queryRaw<Array<{ id: string; quantityMtr: any; status: string; heatNo: string | null; product: string | null; sizeLabel: string | null }>>`
         SELECT id, quantityMtr, status, heatNo, product, sizeLabel
         FROM InventoryStock
-        WHERE id = ${inventoryStockId}
+        WHERE id = ${inventoryStockId} AND companyId = ${ownCompanyId}
         FOR UPDATE
       `;
 
@@ -168,7 +177,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id: _id } = await params;
+    const { id } = await params;
     const { authorized, session, response, companyId } = await checkAccess("salesOrder", "read");
     if (!authorized) return response!;
 
@@ -183,13 +192,11 @@ export async function GET(
     }
 
     // Get SO item details
-    const soItem = await prisma.salesOrderItem.findUnique({
-      where: { id: soItemId },
+    const soItem = await prisma.salesOrderItem.findFirst({
+      where: { id: soItemId, salesOrderId: id, salesOrder: ownedRelation(companyId) },
     });
 
-    if (!soItem) {
-      return NextResponse.json({ error: "SO Item not found" }, { status: 404 });
-    }
+    if (!soItem) return notFound("SO Item");
 
     // Find matching available stock (FIFO by MTC date)
     // Match by product, material/specification, AND sizeLabel
@@ -256,6 +263,11 @@ export async function DELETE(
         { status: 400 }
       );
     }
+
+    // The SO in the URL must be the caller's company's; the check below then
+    // ties the reservation to it, so another company's stock is never touched.
+    const owned = await prisma.salesOrder.count({ where: ownedWhere(id, companyId) });
+    if (!owned) return notFound("Sales Order");
 
     await prisma.$transaction(async (tx) => {
       // Get reservation details

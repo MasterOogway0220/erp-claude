@@ -8,6 +8,8 @@
 import { prisma } from '@/lib/prisma';
 import { logCreate, AuditModule, getIpAddress, getUserAgent } from '@/lib/audit/audit-logger';
 import { formatTechnicalRequirements } from '@/lib/business-logic/technical-requirements';
+import { generateDocumentNumber } from '@/lib/document-numbering';
+import { ownedWhere, ownedRelation } from '@/lib/access/owned';
 
 export interface ShortfallItem {
   productSpecId: string;
@@ -40,13 +42,16 @@ export interface ShortfallAnalysis {
 }
 
 /**
- * Analyze SO for inventory shortfall
+ * Analyze SO for inventory shortfall.
+ * `companyId` is the caller's company: the SO must be theirs, and only their
+ * own stock counts as available (another company's stock is not ours to sell).
  */
 export async function analyzeSalesOrderShortfall(
-  salesOrderId: string
+  salesOrderId: string,
+  companyId: string | null | undefined
 ): Promise<ShortfallAnalysis> {
-  const so = await prisma.salesOrder.findUnique({
-    where: { id: salesOrderId },
+  const so = await prisma.salesOrder.findFirst({
+    where: ownedWhere(salesOrderId, companyId),
     include: {
       customer: { select: { name: true } },
       items: { include: { orderProcessing: true } },
@@ -66,6 +71,7 @@ export async function analyzeSalesOrderShortfall(
     const stockWhere: any = {
       status: 'ACCEPTED',
       quantityMtr: { gt: 0 },
+      ...ownedRelation(companyId),
     };
     if (item.product) stockWhere.product = { contains: item.product };
     if (item.material) stockWhere.specification = { contains: item.material };
@@ -132,12 +138,13 @@ export async function analyzeSalesOrderShortfall(
  */
 export async function autoGeneratePRFromShortfall(
   salesOrderId: string,
+  companyId: string | null | undefined,
   requestedById: string,
   ipAddress?: string,
   userAgent?: string
 ): Promise<{ prId: string; prNo: string; itemCount: number } | null> {
   // Analyze shortfall
-  const analysis = await analyzeSalesOrderShortfall(salesOrderId);
+  const analysis = await analyzeSalesOrderShortfall(salesOrderId, companyId);
 
   if (!analysis.hasShortfall) {
     console.log('No shortfall detected. PR not required.');
@@ -146,41 +153,15 @@ export async function autoGeneratePRFromShortfall(
 
   console.log(`Shortfall detected for ${analysis.totalShortfallItems} item(s). Generating PR...`);
 
-  // Use transaction to atomically increment sequence and create PR
+  // Use transaction so a failed create does not use up a PR number. The
+  // number comes from the company's own series, like every other PR.
   const pr = await prisma.$transaction(async (tx) => {
-    // Get current financial year for PR numbering
-    const year = new Date().getFullYear().toString().slice(-2);
-    const month = new Date().getMonth();
-    const currentFY = month >= 3 ? year : (parseInt(year) - 1).toString().padStart(2, '0');
-
-    // Get next PR sequence number with row lock
-    let sequence = await tx.documentSequence.findFirst({
-      where: { documentType: 'PURCHASE_REQUISITION', companyId: null },
-    });
-
-    let nextNumber = 1;
-    if (sequence) {
-      nextNumber = sequence.currentNumber + 1;
-      await tx.documentSequence.update({
-        where: { id: sequence.id },
-        data: { currentNumber: nextNumber },
-      });
-    } else {
-      await tx.documentSequence.create({
-        data: {
-          documentType: 'PURCHASE_REQUISITION',
-          prefix: 'PR',
-          currentNumber: 1,
-          financialYear: currentFY,
-        },
-      });
-    }
-
-    const prNo = `PR/${currentFY}/${nextNumber.toString().padStart(5, '0')}`;
+    const prNo = await generateDocumentNumber('PURCHASE_REQUISITION', companyId, tx);
 
     // Create PR inside same transaction
     return tx.purchaseRequisition.create({
       data: {
+        companyId: companyId || null,
         prNo,
         prDate: new Date(),
         requiredByDate: addDays(new Date(), 45),
@@ -330,6 +311,7 @@ NPS ERP System
  */
 export async function handleAutoGeneratePR(
   salesOrderId: string,
+  companyId: string | null | undefined,
   userId: string,
   options?: {
     autoSubmitForApproval?: boolean;
@@ -338,7 +320,7 @@ export async function handleAutoGeneratePR(
   }
 ) {
   // Analyze shortfall
-  const analysis = await analyzeSalesOrderShortfall(salesOrderId);
+  const analysis = await analyzeSalesOrderShortfall(salesOrderId, companyId);
 
   // Check if should generate
   const decision = shouldAutoGeneratePR(analysis);
@@ -354,6 +336,7 @@ export async function handleAutoGeneratePR(
   // Generate PR
   const result = await autoGeneratePRFromShortfall(
     salesOrderId,
+    companyId,
     userId,
     options?.ipAddress,
     options?.userAgent

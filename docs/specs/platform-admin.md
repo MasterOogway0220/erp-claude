@@ -43,7 +43,14 @@ Console: status badge and Suspend/Reactivate, module checkboxes, user limit, tri
 ### Phase 4: Data separation hardening (IN PROGRESS)
 Done: `companyFilter` fails closed; users can no longer be created without a
 company; company master GET/PATCH/DELETE and list scoped to the caller's own
-company. In progress: audit of every by-id API route.
+company. Audit of all 121 by-id API routes done 2026-12-05: ~45 unscoped
+handlers fixed with `src/lib/access/owned.ts` (owned lookups, 404 for foreign
+ids, foreign-id checks on create routes, shared loaders take companyId).
+Company delete is SUPER_ADMIN only.
+Remaining: `TransporterMaster` has no companyId; `/api/quality/mtc` list/create
+unscoped (MTCDocument has no companyId); NCRs created from stock carry no
+companyId; document numbers globally unique (decided: make them unique per
+company); shared catalog masters (decided: per-company masters with Excel upload).
 
 - `companyFilter(null)` currently returns `{}` (no filter). Make tenant routes fail closed when a
   non-operator has no company.

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
+import { notFound, ownedWhere } from "@/lib/access/owned";
 import { prisma } from "@/lib/prisma";
 import { renderToBuffer } from "@react-pdf/renderer";
 import {
@@ -32,8 +33,8 @@ export async function GET(
     const { searchParams } = new URL(request.url);
     const docType = searchParams.get("type") || "offer"; // offer | tally | colour | criteria
 
-    const offer = await prisma.inspectionOffer.findUnique({
-      where: { id },
+    const offer = await prisma.inspectionOffer.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         customer: true,
         tpiAgency: true,
@@ -41,9 +42,7 @@ export async function GET(
       },
     });
 
-    if (!offer) {
-      return NextResponse.json({ error: "Inspection Offer not found" }, { status: 404 });
-    }
+    if (!offer) return notFound("Inspection Offer");
 
     const company = await prisma.companyMaster.findUnique({ where: { id: companyId ?? "" } });
     const companyInfo = company || DEFAULT_COMPANY;

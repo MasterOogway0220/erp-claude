@@ -30,6 +30,10 @@ Operates on `customerMaster`, `customerTag`, `customerDispatchAddress`, `buyerMa
   which have no GST type. Likewise `openingBalance: ""` maps to `0`, never
   `parseFloat("")` (NaN).
 
+## Company isolation
+
+PATCH loads the customer with `ownedWhere(id, companyId)` before anything else: previously the tag and dispatch-address rewrites (`deleteMany` + `createMany`) ran before the ownership check, so another company's customer could have its tags and ship-to addresses wiped. Body `tagIds` must all be the caller's own tags (`Tag.companyId`), else 404 "Tag not found" before any write. Foreign ids get 404, never 403, so another company's ids are not confirmed. Helpers: `src/lib/access/owned.ts`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

@@ -2,19 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
 import { storeFile } from "@/lib/storage/files";
+import { ownedWhere, ownedRelation } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("tender", "read");
+    const { authorized, response, companyId } = await checkAccess("tender", "read");
     if (!authorized) return response!;
 
     const { id } = await params;
 
     const documents = await prisma.tenderDocument.findMany({
-      where: { tenderId: id },
+      where: { tenderId: id, tender: ownedRelation(companyId) },
       include: { uploadedBy: { select: { name: true } } },
       orderBy: { uploadedAt: "desc" },
     });
@@ -31,12 +32,12 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, session, response } = await checkAccess("tender", "write");
+    const { authorized, session, response, companyId } = await checkAccess("tender", "write");
     if (!authorized) return response!;
 
     const { id } = await params;
 
-    const tender = await prisma.tender.findUnique({ where: { id, deletedAt: null } });
+    const tender = await prisma.tender.findFirst({ where: { ...ownedWhere(id, companyId), deletedAt: null } });
     if (!tender) {
       return NextResponse.json({ error: "Tender not found" }, { status: 404 });
     }
@@ -65,7 +66,9 @@ export async function POST(
     // public/uploads, which is read-only on Vercel, so every upload threw.
     const stored = await storeFile(file, {
       uploadedById: session.user.id,
-      companyId: session.user.companyId ?? null,
+      // Active company (a super admin acting inside a company has none on
+      // the session), so /api/files/[id] serves it back to that company.
+      companyId: companyId ?? null,
     });
 
     const doc = await prisma.tenderDocument.create({

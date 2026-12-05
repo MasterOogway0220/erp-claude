@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkAccess, companyFilter } from "@/lib/rbac";
+import { checkAccess } from "@/lib/rbac";
+import { prisma } from "@/lib/prisma";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 import {
   analyzeSalesOrderShortfall,
   handleAutoGeneratePR,
@@ -15,7 +17,11 @@ export async function GET(
     const { authorized, response, companyId } = await checkAccess("purchase_requisition", "read");
     if (!authorized) return response!;
 
-    const analysis = await analyzeSalesOrderShortfall(id);
+    if (!(await prisma.salesOrder.count({ where: ownedWhere(id, companyId) }))) {
+      return notFound("Sales Order");
+    }
+
+    const analysis = await analyzeSalesOrderShortfall(id, companyId);
     return NextResponse.json(analysis);
   } catch (error: any) {
     console.error("Error analyzing shortfall:", error);
@@ -38,7 +44,11 @@ export async function POST(
 
     const body = await request.json().catch(() => ({}));
 
-    const result = await handleAutoGeneratePR(id, session.user.id, {
+    if (!(await prisma.salesOrder.count({ where: ownedWhere(id, companyId) }))) {
+      return notFound("Sales Order");
+    }
+
+    const result = await handleAutoGeneratePR(id, companyId, session.user.id, {
       autoSubmitForApproval: body.autoSubmitForApproval ?? false,
     });
 

@@ -35,6 +35,12 @@ processing do not rewrite a PR that has already gone out.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+The sales order is loaded with `ownedWhere(id, companyId)` and a foreign id
+answers 404 before any SO item, MPR, PR or alert is written. Body
+`salesOrderItemId`s are matched only against this scoped SO's own items.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

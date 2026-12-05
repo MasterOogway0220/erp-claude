@@ -33,6 +33,14 @@ Operates on `salesOrder`.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+PATCH and PUT load the sales order with `findFirst({ where: ownedWhere(id, companyId) })`
+and answer 404 (`notFound`, never 403, so another company's id is not
+confirmed) before any status change or item delete-and-recreate. GET was
+already scoped with `companyFilter`. PUT's kept-field lookup reads only this
+SO's own lines, so a body line id from elsewhere carries nothing over.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

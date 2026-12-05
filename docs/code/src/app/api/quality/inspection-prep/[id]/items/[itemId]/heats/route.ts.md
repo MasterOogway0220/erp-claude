@@ -22,6 +22,10 @@ Operates on `heatEntry`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+Before a heat entry is created, the item must belong to the prep in the URL and that prep to the caller's company (`inspectionPrepItem.findFirst` with `inspectionPrepId` and `inspectionPrep: ownedRelation(companyId)`); otherwise 404 `Inspection Prep item not found`. Previously the `id` segment was ignored and any item id was accepted.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

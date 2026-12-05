@@ -23,6 +23,10 @@ Operates on `labLetter`.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+PATCH first checks the letter with `ownedWhere(id, companyId)`; another company's letter is 404 and is not updated. GET was already scoped.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

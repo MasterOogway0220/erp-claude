@@ -29,6 +29,10 @@ Operates on `dispatchNote`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+Passes the caller's `companyId` to `buildDossierData`; another company's dispatch note is 404 and no bundle is rendered.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

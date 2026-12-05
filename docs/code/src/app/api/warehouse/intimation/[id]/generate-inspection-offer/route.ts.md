@@ -24,6 +24,10 @@ Operates on `warehouseIntimation`, `inspectionOffer`, `inspectionOfferItem`, `al
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+The intimation is loaded with `ownedWhere(id, companyId)` (404 otherwise). With `addToExisting`, the target inspection offer must also be the caller's company's (`ownedWhere`), else 404 `Existing inspection offer not found` and nothing is appended. Previously items could be appended to any company's offer.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

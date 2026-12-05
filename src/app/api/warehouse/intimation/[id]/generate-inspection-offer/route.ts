@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { notFound, ownedWhere } from "@/lib/access/owned";
 import { generateDocumentNumber } from "@/lib/document-numbering";
 import { createAuditLog } from "@/lib/audit";
 
@@ -16,8 +17,8 @@ export async function POST(
     const body = await request.json();
     const { itemIds, addToExisting } = body;
 
-    const intimation = await prisma.warehouseIntimation.findUnique({
-      where: { id },
+    const intimation = await prisma.warehouseIntimation.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         salesOrder: {
           select: {
@@ -60,9 +61,7 @@ export async function POST(
       },
     });
 
-    if (!intimation) {
-      return NextResponse.json({ error: "Warehouse Intimation not found" }, { status: 404 });
-    }
+    if (!intimation) return notFound("Warehouse Intimation");
 
     // Filter items if itemIds provided
     let selectedItems = intimation.items;
@@ -103,25 +102,23 @@ export async function POST(
 
     // Add to existing IO or create new
     if (addToExisting) {
-      const existingIO = await prisma.inspectionOffer.findUnique({
-        where: { id: addToExisting },
+      const existingIO = await prisma.inspectionOffer.findFirst({
+        where: ownedWhere(String(addToExisting), companyId),
         include: { items: { orderBy: { sNo: "desc" }, take: 1 } },
       });
 
-      if (!existingIO) {
-        return NextResponse.json({ error: "Existing inspection offer not found" }, { status: 404 });
-      }
+      if (!existingIO) return notFound("Existing inspection offer");
 
       const lastSNo = existingIO.items[0]?.sNo || 0;
       await prisma.inspectionOfferItem.createMany({
         data: offerItems.map((item, idx) => ({
-          inspectionOfferId: addToExisting,
+          inspectionOfferId: existingIO.id,
           ...item,
           sNo: lastSNo + idx + 1,
         })),
       });
 
-      return NextResponse.json({ success: true, inspectionOfferId: addToExisting, addedItems: offerItems.length });
+      return NextResponse.json({ success: true, inspectionOfferId: existingIO.id, addedItems: offerItems.length });
     }
 
     // Create new inspection offer

@@ -6,6 +6,7 @@ import { generateDocumentNumber } from "@/lib/document-numbering";
 import { SOStatus } from "@prisma/client";
 import { checkAccess, companyFilter } from "@/lib/rbac";
 import { validateTraceability } from "@/lib/validators/business-rules";
+import { firstForeignRef, notFound, ownedRelation } from "@/lib/access/owned";
 
 export async function GET(request: NextRequest) {
   try {
@@ -129,6 +130,31 @@ export async function POST(request: NextRequest) {
           { status: 400 }
         );
       }
+    }
+
+    // Every id in the body must be the caller's company's, checked before the
+    // traceability lookup (which would echo a foreign quotation's number) and
+    // before the quotation is marked WON.
+    const badRef = await firstForeignRef(companyId, [
+      ["Customer", customerId, (w) => prisma.customerMaster.count({ where: w })],
+      ["Quotation", quotationId, (w) => prisma.quotation.count({ where: w })],
+      ["Tender", sourceTenderId, (w) => prisma.tender.count({ where: w })],
+    ]);
+    if (badRef) return notFound(badRef);
+
+    // Quoted-line links must point at lines of one of the caller's quotations.
+    const quotationItemIds = Array.from(
+      new Set(
+        (items as { quotationItemId?: unknown }[])
+          .map((item) => item.quotationItemId)
+          .filter((v): v is string => typeof v === "string" && v !== "")
+      )
+    );
+    if (quotationItemIds.length > 0) {
+      const ownedLines = await prisma.quotationItem.count({
+        where: { id: { in: quotationItemIds }, quotation: ownedRelation(companyId) },
+      });
+      if (ownedLines !== quotationItemIds.length) return notFound("Quotation item");
     }
 
     // Traceability enforcement: SO must link to approved quotation or customer PO

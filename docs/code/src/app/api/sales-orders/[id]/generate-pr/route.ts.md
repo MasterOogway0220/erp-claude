@@ -7,7 +7,7 @@ See [../../README.md](../../README.md) for this module's shared behaviour, and
 
 ## What it does
 
-No direct Prisma access — delegates or computes.
+Delegates to `src/lib/business-logic/auto-pr-generation.ts`; reads Prisma only for the company ownership check.
 
 - **GET** — Read
 - **POST** — Create
@@ -20,6 +20,13 @@ No direct Prisma access — delegates or computes.
 
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
+
+## Company isolation
+
+Both handlers check the SO is the caller's company's (`prisma.salesOrder.count`
+with `ownedWhere`, 404 otherwise) and then pass `companyId` to
+`analyzeSalesOrderShortfall` / `handleAutoGeneratePR`, which scope the SO
+lookup and the available-stock sum to the company and create the PR under it.
 
 ## Related
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { notFound, ownedWhere } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
@@ -76,14 +77,12 @@ export async function PATCH(
     const { authorized, session, response, companyId } = await checkAccess("stockIssue", permissionLevel);
     if (!authorized) return response!;
 
-    const stockIssue = await prisma.stockIssue.findUnique({
-      where: { id },
+    const stockIssue = await prisma.stockIssue.findFirst({
+      where: ownedWhere(id, companyId),
       include: { items: true },
     });
 
-    if (!stockIssue) {
-      return NextResponse.json({ error: "Stock issue not found" }, { status: 404 });
-    }
+    if (!stockIssue) return notFound("Stock issue");
 
     // Validate transition
     const allowed = VALID_TRANSITIONS[stockIssue.status];
@@ -115,8 +114,9 @@ export async function PATCH(
           if (!locked || locked.status !== "ACCEPTED") {
             throw new Error(`Stock ${item.inventoryStockId} is no longer ACCEPTED; reissue the stock issue`);
           }
-          const stock = await tx.inventoryStock.findUnique({
-            where: { id: item.inventoryStockId },
+          // Only the caller's company's stock is ever dispatched.
+          const stock = await tx.inventoryStock.findFirst({
+            where: ownedWhere(item.inventoryStockId, companyId),
             select: { quantityMtr: true, pieces: true },
           });
           if (!stock) continue;

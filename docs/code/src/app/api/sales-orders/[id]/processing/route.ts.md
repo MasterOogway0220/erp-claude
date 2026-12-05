@@ -66,6 +66,14 @@ Operates on `salesOrder`, `salesOrderItem`, `orderProcessingItem`.
   `20261005091000_processing_text_columns`; the other free-text fields stay
   VARCHAR(191) and the form caps them with `maxLength`.
 
+## Company isolation
+
+GET loads the SO with `ownedWhere(id, companyId)` (404 otherwise). POST first
+checks the SO is the caller's company's (404), then requires every body item id
+to be a line of that SO. A `labTestingAgencyId` (kept only with
+`labTestingBy = TPI_AGENCY`) must be one of the company's inspection agencies,
+else 404.
+
 ## Related
 
 - `src/components/order-wizard/ProcessStep.tsx` — the only caller.

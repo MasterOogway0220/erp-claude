@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { ownedWhere, notFound, firstForeignRef } from "@/lib/access/owned";
 import { parseStringArray } from "@/lib/business-logic/technical-requirements";
 import { wholePercent } from "@/lib/quality/witness-percent";
 
@@ -39,13 +40,13 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("salesOrder", "read");
+    const { authorized, response, companyId } = await checkAccess("salesOrder", "read");
     if (!authorized) return response!;
 
     const { id } = await params;
 
-    const salesOrder = await prisma.salesOrder.findUnique({
-      where: { id },
+    const salesOrder = await prisma.salesOrder.findFirst({
+      where: ownedWhere(id, companyId),
       select: {
         id: true,
         soNo: true,
@@ -68,9 +69,7 @@ export async function GET(
       },
     });
 
-    if (!salesOrder) {
-      return NextResponse.json({ error: "Sales Order not found" }, { status: 404 });
-    }
+    if (!salesOrder) return notFound("Sales Order");
 
     return NextResponse.json({
       salesOrder: {
@@ -142,6 +141,11 @@ export async function POST(
       return NextResponse.json({ error: "salesOrderItemId is required" }, { status: 400 });
     }
 
+    // The SO itself must be the caller's company's; the item check below then
+    // ties every body item id to it.
+    const owned = await prisma.salesOrder.count({ where: ownedWhere(id, companyId) });
+    if (!owned) return notFound("Sales Order");
+
     // Every target item must belong to this SO — one bad id fails the whole
     // save rather than quietly writing the good ones.
     const soItems = await prisma.salesOrderItem.findMany({
@@ -159,6 +163,15 @@ export async function POST(
         { status: 400 }
       );
     }
+
+    const badRef = await firstForeignRef(companyId, [
+      [
+        "Lab testing agency",
+        processingData.labTestingBy === "TPI_AGENCY" ? processingData.labTestingAgencyId : null,
+        (w) => prisma.inspectionAgencyMaster.count({ where: w }),
+      ],
+    ]);
+    if (badRef) return notFound(badRef);
 
     // The requirement set is shared by every target item. The PO references are
     // not: they are the client's own line number and item code, so they are

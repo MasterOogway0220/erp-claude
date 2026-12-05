@@ -33,6 +33,19 @@ Operates on `salesOrder`, `salesOrderItem`, `inventoryStock`.
 - A new user-facing refusal must be thrown as a plain `Error`, not a subclass,
   or it will show as the generic 500.
 
+## Company isolation
+
+- **POST**: the SO is loaded with `ownedWhere`; the body `soItemId` must be a
+  line of this SO and `inventoryStockId` must be the caller's company's stock,
+  both checked before the transaction (404 otherwise). Inside the transaction
+  the `SELECT ... FOR UPDATE` also filters on `companyId`, so another
+  company's stock can never be locked, reserved or deducted.
+- **GET**: `?soItemId=` must be a line of the URL's SO and that SO must be the
+  caller's company's (404 otherwise).
+- **DELETE**: the SO in the URL must be the caller's company's (404) before the
+  reservation is looked up; the existing "reservation belongs to this SO" check
+  then ties the reservation, and the stock it restores, to it.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

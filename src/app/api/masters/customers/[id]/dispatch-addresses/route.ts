@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { invalidateMasters } from "@/lib/cache/master-cache";
-import { checkAccess, companyFilter } from "@/lib/rbac";
+import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
@@ -13,6 +14,12 @@ export async function GET(
     if (!authorized) return response!;
 
     const { id } = await params;
+    const customer = await prisma.customerMaster.findFirst({
+      where: ownedWhere(id, companyId),
+      select: { id: true },
+    });
+    if (!customer) return notFound("Customer");
+
     const addresses = await prisma.customerDispatchAddress.findMany({
       where: { customerId: id },
       orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
@@ -38,6 +45,12 @@ export async function POST(
 
     const { id } = await params;
     const body = await request.json();
+
+    const customer = await prisma.customerMaster.findFirst({
+      where: ownedWhere(id, companyId),
+      select: { id: true },
+    });
+    if (!customer) return notFound("Customer");
 
     // If this is set as default, unset other defaults first
     if (body.isDefault) {

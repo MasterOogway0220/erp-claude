@@ -24,6 +24,10 @@ Operates on `warehouseIntimation`, `warehouseIntimationItem`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+GET and PUT load the intimation (MPR) with `ownedWhere(id, companyId)`; another company's is 404. PUT also refuses with 404, before any write: an `items[].id` that is not an item of this intimation, a `warehouseId`, `assignedToId` (user) or `items[].inventoryStockId` that is not the caller's company's.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

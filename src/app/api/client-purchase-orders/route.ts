@@ -8,6 +8,7 @@ import { getRate } from "@/lib/fx/get-rate";
 import { firstOverBalance } from "@/lib/calc/cpo-balance";
 import { cpoGst } from "@/lib/calc/cpo-charges";
 import { orderTermRows } from "@/lib/quotations/terms";
+import { ownedWhere, notFound, firstForeignRef } from "@/lib/access/owned";
 
 export async function GET(request: NextRequest) {
   try {
@@ -133,15 +134,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "At least one item is required" }, { status: 400 });
     }
 
+    // Customer and quotation must be the caller's company's; the quotation's
+    // lines (below) are then read only through this scoped quotation.
+    const badRef = await firstForeignRef(companyId, [
+      ["Customer", customerId, (w) => prisma.customerMaster.count({ where: w })],
+    ]);
+    if (badRef) return notFound(badRef);
+
     // Validate quotation exists and belongs to this customer
-    const quotation = await prisma.quotation.findUnique({
-      where: { id: quotationId, deletedAt: null },
+    const quotation = await prisma.quotation.findFirst({
+      where: { ...ownedWhere(quotationId, companyId), deletedAt: null },
       select: { id: true, customerId: true, quotationNo: true, status: true },
     });
 
-    if (!quotation) {
-      return NextResponse.json({ error: "Quotation not found" }, { status: 404 });
-    }
+    if (!quotation) return notFound("Quotation");
     if (quotation.customerId !== customerId) {
       return NextResponse.json(
         { error: "Selected quotation does not belong to the chosen customer" },
@@ -239,6 +245,16 @@ export async function POST(request: NextRequest) {
       exchangeRate = fx?.rate ?? null;
     }
 
+    // Saved addresses must be the chosen customer's own (the customer is
+    // already proven to be this company's). Ignored when a typed address wins.
+    const dispatchAddressId = body.dispatchAddressText?.trim() ? null : body.dispatchAddressId || null;
+    const billingAddressId = body.billingAddressText?.trim() ? null : body.billingAddressId || null;
+    for (const [label, addressId] of [["Dispatch address", dispatchAddressId], ["Billing address", billingAddressId]] as const) {
+      if (addressId && !(await prisma.customerDispatchAddress.count({ where: { id: String(addressId), customerId } }))) {
+        return notFound(label);
+      }
+    }
+
     // Generate CPO number
     const cpoNo = await generateDocumentNumber("CLIENT_PO", companyId);
 
@@ -324,9 +340,9 @@ export async function POST(request: NextRequest) {
         shipmentAddress: body.shipmentAddress ?? null,
         // A typed one-off address replaces the saved-site pick: FK stays null.
         dispatchAddressText: body.dispatchAddressText?.trim() || null,
-        dispatchAddressId: body.dispatchAddressText?.trim() ? null : body.dispatchAddressId || null,
+        dispatchAddressId,
         billingAddressText: body.billingAddressText?.trim() || null,
-        billingAddressId: body.billingAddressText?.trim() ? null : body.billingAddressId || null,
+        billingAddressId,
         clientPoDocumentPath: body.clientPoDocumentPath || null,
         clientPoDocumentName: body.clientPoDocumentName || null,
         subtotal,

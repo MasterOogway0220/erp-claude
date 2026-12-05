@@ -18,6 +18,10 @@ See [../../README.md](../../README.md) for this module's shared behaviour.
 - Gated by `checkAccess("masters", "write" | "delete")`. Authentication only.
 - Audit row on each write.
 
+## Company isolation
+
+`ClientItemMaster` has its own `companyId`. PATCH and DELETE load the row with `ownedWhere(id, companyId)` and answer 404 for another company's row before the write. Foreign ids get 404, never 403, so another company's ids are not confirmed. Helpers: `src/lib/access/owned.ts`.
+
 ## Related
 
 - `src/app/api/masters/client-items/route.ts` — GET / POST.

@@ -25,6 +25,10 @@ Operates on `stockIssue`.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+PATCH loads the issue with `ownedWhere(id, companyId)` (404 otherwise). On authorisation, each stock row is re-read with `ownedWhere(item.inventoryStockId, companyId)`, so only the caller's company's stock is ever moved to DISPATCHED; a foreign row is skipped. GET was already scoped.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

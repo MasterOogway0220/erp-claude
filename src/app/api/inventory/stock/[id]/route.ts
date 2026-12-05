@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { generateDocumentNumber } from "@/lib/document-numbering";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { notFound, ownedWhere } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
@@ -105,8 +106,8 @@ export async function PATCH(
     if (action === "PARTIAL_ACCEPT") {
       const { acceptedQty, acceptedPcs, rejectedQty, rejectedPcs, rejectionNotes } = body;
 
-      const existingStock = await prisma.inventoryStock.findUnique({
-        where: { id },
+      const existingStock = await prisma.inventoryStock.findFirst({
+        where: ownedWhere(id, companyId),
         include: {
           grnItem: {
             include: {
@@ -116,9 +117,7 @@ export async function PATCH(
         },
       });
 
-      if (!existingStock) {
-        return NextResponse.json({ error: "Stock not found" }, { status: 404 });
-      }
+      if (!existingStock) return notFound("Stock");
 
       if (existingStock.status !== "UNDER_INSPECTION") {
         return NextResponse.json(
@@ -226,11 +225,12 @@ export async function PATCH(
     if (rackNo !== undefined) updateData.rackNo = rackNo;
     if (notes !== undefined) updateData.notes = notes;
 
-    // Fetch existing status for audit trail
-    const existingForAudit = status ? await prisma.inventoryStock.findUnique({
-      where: { id },
+    // Ownership check, and the existing status for the audit trail
+    const existingForAudit = await prisma.inventoryStock.findFirst({
+      where: ownedWhere(id, companyId),
       select: { status: true },
-    }) : null;
+    });
+    if (!existingForAudit) return notFound("Stock");
 
     const stock = await prisma.inventoryStock.update({
       where: { id },

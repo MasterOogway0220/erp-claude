@@ -65,6 +65,10 @@ dispatch address had to be selectable earlier in the flow.
   conditional field fails the whole invoice, not one line.
 - Rounding and totals must reconcile to the paise or the portal rejects them.
 
+## Company isolation
+
+`generateEInvoiceJSON(invoiceId, companyId)` now takes the caller's company and loads the invoice with `ownedWhere`; another company's invoice throws `Invoice not found` exactly like a missing one. Only caller: `src/app/api/dispatch/invoices/[id]/e-invoice/route.ts`.
+
 ## Related
 
 - `prisma/schema.prisma` → `Invoice`, `InvoiceItem`.

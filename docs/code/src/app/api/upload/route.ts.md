@@ -20,6 +20,10 @@ No direct Prisma access — delegates or computes.
 
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+The stored file is stamped with the active `companyId` returned by `checkAuth()` instead of `session.user.companyId`. For ordinary users these are the same; for a super admin working inside a company the session value is null, which made `/api/files/[id]` refuse the file to that company's users. The read side (`file.companyId !== companyId`, super admin bypass) is unchanged. Foreign ids get 404, never 403, so another company's ids are not confirmed. Helpers: `src/lib/access/owned.ts`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

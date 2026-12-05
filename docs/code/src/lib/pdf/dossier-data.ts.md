@@ -21,7 +21,7 @@ invocations and two deep traversals per email sent, against a Hostinger shared
 MySQL instance with a hard **75-connection cap** and a firewall that bans
 connection churn (see `src/lib/prisma.ts.md` for what that cap costs). Extracting
 the traversal into a plain function removed the self-call. All three routes now
-`await buildDossierData(id)` in-process.
+`await buildDossierData(id, companyId)` in-process.
 
 Delete this file and the dossier, the dispatch bundle and the dossier email all
 lose their data layer, and whoever rebuilds it has to rediscover two things that
@@ -162,6 +162,10 @@ and a blank page.
 - **This is the data half only.** No Chromium is involved anywhere on this path —
   Puppeteer was removed from the app entirely and every PDF now renders
   in-process with `@react-pdf/renderer`.
+
+## Company isolation
+
+`buildDossierData(id, companyId)` loads the dispatch note with `ownedWhere(id, companyId)` and returns null for another company's, exactly as for a missing one; callers answer 404 and must not render or send anything. The client PO lookups (by quotation, and the fallback by customer PO number, which is not unique across companies) are also limited to the caller's company. Callers: the dossier GET, dossier email POST and bundle-pdf GET routes under `src/app/api/dispatch/dispatch-notes/[id]/`.
 
 ## Related
 

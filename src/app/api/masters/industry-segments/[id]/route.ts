@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkAccess, companyFilter } from "@/lib/rbac";
+import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 import { prisma } from "@/lib/prisma";
 
 export async function PATCH(
@@ -12,6 +13,9 @@ export async function PATCH(
     if (!authorized) return response!;
     const { id } = await params;
     const body = await request.json();
+
+    const owned = await prisma.industrySegmentMaster.findFirst({ where: ownedWhere(id, companyId), select: { id: true } });
+    if (!owned) return notFound("Industry segment");
 
     const updated = await prisma.industrySegmentMaster.update({
       where: { id },
@@ -38,6 +42,9 @@ export async function DELETE(
     const { authorized, session, response, companyId } = await checkAccess("masters", "write");
     if (!authorized) return response!;
     const { id } = await params;
+
+    const owned = await prisma.industrySegmentMaster.findFirst({ where: ownedWhere(id, companyId), select: { id: true } });
+    if (!owned) return notFound("Industry segment");
 
     await prisma.industrySegmentMaster.delete({ where: { id } });
     await createAuditLog({ tableName: "IndustrySegmentMaster", recordId: id, action: "DELETE", userId: session.user?.id, companyId });

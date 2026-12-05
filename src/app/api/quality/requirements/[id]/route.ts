@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { firstForeignRef, notFound, ownedWhere } from "@/lib/access/owned";
 
 const VALID_TEST_TYPES = ["HYDRO", "CHEMICAL", "MECHANICAL", "IGC", "IMPACT"];
 const VALID_LOCATIONS = ["WAREHOUSE", "LAB"];
@@ -11,24 +12,19 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("qualityRequirement", "read");
+    const { authorized, response, companyId } = await checkAccess("qualityRequirement", "read");
     if (!authorized) return response!;
 
     const { id } = await params;
 
-    const requirement = await prisma.qualityRequirement.findUnique({
-      where: { id },
+    const requirement = await prisma.qualityRequirement.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         tpiAgency: { select: { id: true, name: true, code: true } },
       },
     });
 
-    if (!requirement) {
-      return NextResponse.json(
-        { error: "Quality requirement not found" },
-        { status: 404 }
-      );
-    }
+    if (!requirement) return notFound("Quality requirement");
 
     return NextResponse.json(requirement);
   } catch (error) {
@@ -65,17 +61,13 @@ export async function PATCH(
       );
     }
 
-    if (body.tpiAgencyId) {
-      const agency = await prisma.inspectionAgencyMaster.findUnique({
-        where: { id: body.tpiAgencyId },
-      });
-      if (!agency) {
-        return NextResponse.json(
-          { error: "Selected TPI agency not found" },
-          { status: 400 }
-        );
-      }
-    }
+    const owned = await prisma.qualityRequirement.findFirst({ where: ownedWhere(id, companyId), select: { id: true } });
+    if (!owned) return notFound("Quality requirement");
+
+    const bad = await firstForeignRef(companyId, [
+      ["TPI agency", body.tpiAgencyId, (w) => prisma.inspectionAgencyMaster.count({ where: w })],
+    ]);
+    if (bad) return notFound(bad);
 
     const requirement = await prisma.qualityRequirement.update({
       where: { id },
@@ -125,17 +117,12 @@ export async function DELETE(
 
     const { id } = await params;
 
-    const requirement = await prisma.qualityRequirement.findUnique({
-      where: { id },
+    const requirement = await prisma.qualityRequirement.findFirst({
+      where: ownedWhere(id, companyId),
       select: { parameter: true },
     });
 
-    if (!requirement) {
-      return NextResponse.json(
-        { error: "Quality requirement not found" },
-        { status: 404 }
-      );
-    }
+    if (!requirement) return notFound("Quality requirement");
 
     await prisma.qualityRequirement.delete({ where: { id } });
 

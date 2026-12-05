@@ -20,6 +20,10 @@ No direct Prisma access — delegates or computes.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+The invoice is checked with `ownedWhere(id, companyId)` (404 otherwise) and `generateEInvoiceJSON(id, companyId)` scopes its own lookup too, so another company's invoice data never reaches the JSON.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

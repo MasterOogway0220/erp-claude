@@ -7,6 +7,7 @@
  */
 
 import { prisma } from '@/lib/prisma';
+import { ownedWhere } from '@/lib/access/owned';
 
 export interface EInvoiceJSON {
   Version: string;
@@ -148,14 +149,16 @@ interface ReferenceDetails {
 }
 
 /**
- * Generate E-Invoice JSON for an invoice
+ * Generate E-Invoice JSON for an invoice of the given company. An invoice of
+ * another company is treated as missing ('Invoice not found').
  */
 export async function generateEInvoiceJSON(
-  invoiceId: string
+  invoiceId: string,
+  companyId: string | null | undefined
 ): Promise<EInvoiceJSON> {
   // Fetch invoice with all related data
-  const invoice = await prisma.invoice.findUnique({
-    where: { id: invoiceId },
+  const invoice = await prisma.invoice.findFirst({
+    where: ownedWhere(invoiceId, companyId),
     include: {
       customer: true,
       salesOrder: {

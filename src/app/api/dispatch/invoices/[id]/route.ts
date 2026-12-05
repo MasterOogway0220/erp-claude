@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess, companyFilter } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { notFound, ownedWhere } from "@/lib/access/owned";
 
 // Valid invoice status transitions
 const VALID_STATUS_TRANSITIONS: Record<string, string[]> = {
@@ -77,20 +78,14 @@ export async function PATCH(
     const body = await request.json();
     const { status } = body;
 
+    const existing = await prisma.invoice.findFirst({
+      where: ownedWhere(id, companyId),
+      select: { status: true },
+    });
+    if (!existing) return notFound("Invoice");
+
     // If status is being set, validate the transition
     if (status) {
-      const existing = await prisma.invoice.findUnique({
-        where: { id },
-        select: { status: true },
-      });
-
-      if (!existing) {
-        return NextResponse.json(
-          { error: "Invoice not found" },
-          { status: 404 }
-        );
-      }
-
       const allowedTransitions = VALID_STATUS_TRANSITIONS[existing.status] || [];
       if (!allowedTransitions.includes(status)) {
         return NextResponse.json(

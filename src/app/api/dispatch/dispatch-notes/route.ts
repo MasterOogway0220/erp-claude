@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { generateDocumentNumber } from "@/lib/document-numbering";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { firstForeignRef, notFound, ownedRelation, ownedWhere } from "@/lib/access/owned";
 
 export async function GET(request: NextRequest) {
   try {
@@ -125,9 +126,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const bad = await firstForeignRef(companyId, [
+      ["Warehouse", warehouseId, (w) => prisma.warehouseMaster.count({ where: w })],
+    ]);
+    if (bad) return notFound(bad);
+    // Dispatch addresses have no companyId; they belong through their customer.
+    if (dispatchAddressId) {
+      const address = await prisma.customerDispatchAddress.count({
+        where: { id: dispatchAddressId, customer: ownedRelation(companyId) },
+      });
+      if (address === 0) return notFound("Dispatch address");
+    }
+
     // Verify packing list exists and load its items with quantity data
-    const packingList = await prisma.packingList.findUnique({
-      where: { id: packingListId },
+    const packingList = await prisma.packingList.findFirst({
+      where: ownedWhere(packingListId, companyId),
       include: {
         items: {
           select: {
@@ -139,16 +152,11 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    if (!packingList) {
-      return NextResponse.json(
-        { error: "Packing List not found" },
-        { status: 404 }
-      );
-    }
+    if (!packingList) return notFound("Packing List");
 
     // Verify sales order exists
-    const salesOrder = await prisma.salesOrder.findUnique({
-      where: { id: salesOrderId },
+    const salesOrder = await prisma.salesOrder.findFirst({
+      where: ownedWhere(salesOrderId, companyId),
       include: {
         items: {
           include: {
@@ -160,12 +168,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    if (!salesOrder) {
-      return NextResponse.json(
-        { error: "Sales Order not found" },
-        { status: 404 }
-      );
-    }
+    if (!salesOrder) return notFound("Sales Order");
 
     const dnNo = await generateDocumentNumber("DISPATCH_NOTE", companyId);
 
@@ -195,8 +198,8 @@ export async function POST(request: NextRequest) {
 
       // 2. Update inventory stock status (quantity was already decremented during reservation)
       for (const plItem of packingList.items) {
-        const stock = await tx.inventoryStock.findUnique({
-          where: { id: plItem.inventoryStockId },
+        const stock = await tx.inventoryStock.findFirst({
+          where: ownedWhere(plItem.inventoryStockId, companyId),
           select: { quantityMtr: true, pieces: true },
         });
         if (!stock) continue;

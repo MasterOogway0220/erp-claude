@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { notFound, ownedRelation } from "@/lib/access/owned";
 
 export async function PATCH(
   request: NextRequest,
@@ -23,13 +24,16 @@ export async function PATCH(
       );
     }
 
-    const existing = await prisma.mTCDocument.findUnique({ where: { id } });
-    if (!existing) {
-      return NextResponse.json(
-        { error: "MTC document not found" },
-        { status: 404 }
-      );
-    }
+    // MTCDocument has no companyId: it belongs to a company through the PO,
+    // GRN or stock row it is linked to. A document linked to none is refused.
+    const owned = ownedRelation(companyId);
+    const existing = await prisma.mTCDocument.findFirst({
+      where: {
+        id,
+        OR: [{ purchaseOrder: owned }, { grn: owned }, { inventoryStock: owned }],
+      },
+    });
+    if (!existing) return notFound("MTC document");
 
     // Mandatory attachment: MTC file required before marking as VERIFIED
     if (verificationStatus === "VERIFIED" && !existing.filePath && !filePath) {

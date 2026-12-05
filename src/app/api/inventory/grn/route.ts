@@ -5,6 +5,7 @@ import { createAuditLog } from "@/lib/audit";
 import { generateDocumentNumber } from "@/lib/document-numbering";
 import { checkAccess, companyFilter } from "@/lib/rbac";
 import { validateTraceability } from "@/lib/validators/business-rules";
+import { firstForeignRef, notFound, ownedRelation, ownedWhere } from "@/lib/access/owned";
 
 export async function GET(request: NextRequest) {
   try {
@@ -76,6 +77,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // The PO, vendor and every warehouse location must be the caller's
+    // company's, checked before anything reads the PO's state.
+    const bad = await firstForeignRef(companyId, [
+      ["Purchase Order", poId, (w) => prisma.purchaseOrder.count({ where: w })],
+      ["Vendor", vendorId, (w) => prisma.vendorMaster.count({ where: w })],
+    ]);
+    if (bad) return notFound(bad);
+    const locationIds = [...new Set(
+      (Array.isArray(items) ? items : [])
+        .map((it: any) => it?.warehouseLocationId)
+        .filter((x: unknown): x is string => typeof x === "string" && x !== "")
+    )];
+    if (locationIds.length > 0) {
+      const ownLocations = await prisma.warehouseLocation.count({
+        where: { id: { in: locationIds }, warehouse: ownedRelation(companyId) },
+      });
+      if (ownLocations !== locationIds.length) return notFound("Warehouse location");
+    }
+
     // Traceability enforcement: GRN must link to valid PO
     const traceability = await validateTraceability("GRN", { poId });
     if (!traceability.isValid) {
@@ -99,17 +119,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const po = await prisma.purchaseOrder.findUnique({
-      where: { id: poId },
+    const po = await prisma.purchaseOrder.findFirst({
+      where: ownedWhere(poId, companyId),
       include: { items: true },
     });
 
-    if (!po) {
-      return NextResponse.json(
-        { error: "Purchase Order not found" },
-        { status: 404 }
-      );
-    }
+    if (!po) return notFound("Purchase Order");
 
     const grnNo = await generateDocumentNumber("GRN", companyId);
 

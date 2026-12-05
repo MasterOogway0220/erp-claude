@@ -6,6 +6,7 @@ import { generateDocumentNumber } from "@/lib/document-numbering";
 import { numberToWords } from "@/lib/amount-in-words";
 import { InvoiceStatus, InvoiceType } from "@prisma/client";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { firstForeignRef, notFound, ownedWhere } from "@/lib/access/owned";
 
 export async function GET(request: NextRequest) {
   try {
@@ -126,6 +127,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const bad = await firstForeignRef(companyId, [
+      ["Sales Order", salesOrderId, (w) => prisma.salesOrder.count({ where: w })],
+      ["Customer", customerId, (w) => prisma.customerMaster.count({ where: w })],
+      ["Dispatch Note", dispatchNoteId, (w) => prisma.dispatchNote.count({ where: w })],
+      ["Warehouse", warehouseId, (w) => prisma.warehouseMaster.count({ where: w })],
+      ["Original invoice", originalInvoiceId, (w) => prisma.invoice.count({ where: w })],
+    ]);
+    if (bad) return notFound(bad);
+
     const isCreditNote = invoiceType === "CREDIT_NOTE";
     const isDebitNote = invoiceType === "DEBIT_NOTE";
     const isCreditOrDebit = isCreditNote || isDebitNote;
@@ -138,15 +148,10 @@ export async function POST(request: NextRequest) {
           { status: 400 }
         );
       }
-      const originalInvoice = await prisma.invoice.findUnique({
-        where: { id: originalInvoiceId },
+      const originalInvoice = await prisma.invoice.findFirst({
+        where: ownedWhere(originalInvoiceId, companyId),
       });
-      if (!originalInvoice) {
-        return NextResponse.json(
-          { error: "Original invoice not found" },
-          { status: 404 }
-        );
-      }
+      if (!originalInvoice) return notFound("Original invoice");
       if (originalInvoice.status === "CANCELLED") {
         return NextResponse.json(
           { error: "Cannot create credit/debit note against a cancelled invoice" },
@@ -156,16 +161,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Fetch customer to determine GST applicability based on state
-    const customer = await prisma.customerMaster.findUnique({
-      where: { id: customerId },
+    const customer = await prisma.customerMaster.findFirst({
+      where: ownedWhere(customerId, companyId),
     });
 
-    if (!customer) {
-      return NextResponse.json(
-        { error: "Customer not found" },
-        { status: 404 }
-      );
-    }
+    if (!customer) return notFound("Customer");
 
     // Generate invoice number based on type
     let docType: "CREDIT_NOTE" | "DEBIT_NOTE" | "INVOICE_EXPORT" | "INVOICE_DOMESTIC";

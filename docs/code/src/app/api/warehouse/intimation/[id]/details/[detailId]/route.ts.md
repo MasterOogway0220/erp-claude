@@ -23,6 +23,10 @@ Operates on `warehouseItemDetail`, `warehouseIntimationItem`, `warehouseIntimati
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+PATCH and DELETE find the detail only through its item's intimation in the URL and that intimation's company (`warehouseIntimationItem: { warehouseIntimationId: id, warehouseIntimation: ownedRelation(companyId) }`); otherwise 404. PATCH also rejects a body `inventoryStockId` that is not the caller's company's stock (404).
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

@@ -23,6 +23,12 @@ Operates on `pOAcceptance`, `clientPurchaseOrder`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+Before anything is written the acceptance must be the caller's company's
+(`count` with `ownedWhere`, 404 otherwise): a foreign id is not issued, its CPO
+is not advanced, and no QC/stores alerts are raised.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

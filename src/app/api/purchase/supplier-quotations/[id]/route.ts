@@ -2,19 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { ownedWhere, notFound, firstForeignRef } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("supplierQuotation", "read");
+    const { authorized, response, companyId } = await checkAccess("supplierQuotation", "read");
     if (!authorized) return response!;
 
     const { id } = await params;
 
-    const sq = await prisma.supplierQuotation.findUnique({
-      where: { id },
+    const sq = await prisma.supplierQuotation.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         vendor: { select: { id: true, name: true, city: true, contactPerson: true, email: true, phone: true } },
         rfq: { select: { id: true, rfqNo: true } },
@@ -65,10 +66,15 @@ export async function PATCH(
     const { id } = await params;
     const body = await request.json();
 
-    const existing = await prisma.supplierQuotation.findUnique({ where: { id } });
+    const existing = await prisma.supplierQuotation.findFirst({ where: ownedWhere(id, companyId) });
     if (!existing) {
       return NextResponse.json({ error: "Supplier Quotation not found" }, { status: 404 });
     }
+
+    const badRef = await firstForeignRef(companyId, [
+      ["RFQ", body.rfqId, (w) => prisma.rFQ.count({ where: w })],
+    ]);
+    if (badRef) return notFound(badRef);
 
     const updateData: any = {};
     if (body.vendorRef !== undefined) updateData.vendorRef = body.vendorRef || null;

@@ -2,19 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { checkAccess } from "@/lib/rbac";
+import { firstForeignRef, notFound, ownedWhere } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("warehouseIntimation", "read");
+    const { authorized, response, companyId } = await checkAccess("warehouseIntimation", "read");
     if (!authorized) return response!;
 
     const { id } = await params;
 
-    const intimation = await prisma.warehouseIntimation.findUnique({
-      where: { id },
+    const intimation = await prisma.warehouseIntimation.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         salesOrder: {
           select: {
@@ -86,9 +87,7 @@ export async function GET(
       },
     });
 
-    if (!intimation) {
-      return NextResponse.json({ error: "Warehouse intimation not found" }, { status: 404 });
-    }
+    if (!intimation) return notFound("Warehouse intimation");
 
     // Transform items to include details with Decimal conversion
     const transformedIntimation = {
@@ -120,14 +119,27 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
 
-    const existing = await prisma.warehouseIntimation.findUnique({
-      where: { id },
+    const existing = await prisma.warehouseIntimation.findFirst({
+      where: ownedWhere(id, companyId),
       include: { items: true },
     });
 
-    if (!existing) {
-      return NextResponse.json({ error: "Warehouse intimation not found" }, { status: 404 });
-    }
+    if (!existing) return notFound("Warehouse intimation");
+
+    // Item ids in the body must be items of this intimation; stock, warehouse
+    // and assignee must be the caller's company's.
+    const bodyItems: any[] = Array.isArray(body.items) ? body.items : [];
+    const ownItemIds = new Set(existing.items.map((i) => i.id));
+    if (bodyItems.some((it) => it?.id && !ownItemIds.has(it.id))) return notFound("Intimation item");
+    const bad = await firstForeignRef(companyId, [
+      ["Warehouse", body.warehouseId, (w) => prisma.warehouseMaster.count({ where: w })],
+      ["User", body.assignedToId, (w) => prisma.user.count({ where: w })],
+      ...bodyItems
+        .filter((it) => it?.id)
+        .map((it): [string, unknown, (w: { id: string; companyId: string }) => Promise<number>] =>
+          ["Inventory stock", it.inventoryStockId, (w) => prisma.inventoryStock.count({ where: w })]),
+    ]);
+    if (bad) return notFound(bad);
 
     if (existing.status === "CANCELLED") {
       return NextResponse.json({ error: "Cannot update a cancelled intimation" }, { status: 400 });

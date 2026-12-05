@@ -71,6 +71,15 @@ It runs after the save, outside the transaction, and cannot fail the request.
 - Sending `unitRate: 0` and omitting `unitRate` are different requests now.
   Anything that rebuilds an item payload must preserve the distinction.
 
+## Company isolation
+
+POST verifies with `firstForeignRef` that `buyerId` (when not a `cc_`
+contact), `paymentTermsId`, `deliveryTermsId`, `dealOwnerId` (a `User` of the
+company) and `sourceTenderId` are the caller's company's (404 naming the field
+otherwise). A `cc_<contactId>` buyer must be a contact of one of the company's
+customers, so a BuyerMaster is never minted under another company's customer.
+The customer itself was already checked with `companyFilter`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

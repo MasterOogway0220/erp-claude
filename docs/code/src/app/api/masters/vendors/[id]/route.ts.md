@@ -27,6 +27,10 @@ Operates on `vendorMaster`.
   Prisma enum (`GSTType`), so PATCH maps `""` → `null` before the update —
   passing `""` through makes Prisma reject the whole save.
 
+## Company isolation
+
+PATCH (standard field update, incl. bank account/IFSC/GST/PAN) now loads the vendor with `ownedWhere(id, companyId)` first and answers 404 for another company's id before any write. The approve/reject branch and DELETE were already scoped the same way. Foreign ids get 404, never 403, so another company's ids are not confirmed. Helpers: `src/lib/access/owned.ts`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

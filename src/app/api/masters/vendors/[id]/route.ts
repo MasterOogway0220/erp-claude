@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { invalidateMasters } from "@/lib/cache/master-cache";
 import { checkAccess, companyFilter } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
@@ -152,6 +153,12 @@ export async function PATCH(
       vendorRating,
       isActive,
     } = body;
+
+    const owned = await prisma.vendorMaster.findFirst({
+      where: ownedWhere(id, companyId),
+      select: { id: true },
+    });
+    if (!owned) return notFound("Vendor");
 
     const updated = await prisma.vendorMaster.update({
       where: { id },

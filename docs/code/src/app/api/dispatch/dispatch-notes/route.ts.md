@@ -24,6 +24,10 @@ Operates on `dispatchNote`, `packingList`, `salesOrder`.
 
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+POST checks, before any write: `warehouseId` is the caller's company's (`firstForeignRef`), `dispatchAddressId` belongs to one of the company's customers (addresses have no `companyId`), and the packing list and sales order are loaded with `ownedWhere`. Each miss is 404. Stock rows are re-read with `ownedWhere` inside the transaction. Not scoped: `transporterId`, because `TransporterMaster` has no `companyId` column (schema change needed).
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

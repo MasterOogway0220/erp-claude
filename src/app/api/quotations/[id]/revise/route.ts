@@ -234,8 +234,8 @@ export async function POST(
     // Determine which revision to copy from
     let sourceQuotation = original;
     if (sourceRevisionId && sourceRevisionId !== id) {
-      const source = await prisma.quotation.findUnique({
-        where: { id: sourceRevisionId, deletedAt: null },
+      const source = await prisma.quotation.findFirst({
+        where: { id: sourceRevisionId, ...companyFilter(companyId), deletedAt: null },
         include: {
           items: { orderBy: { sNo: "asc" } },
           terms: { orderBy: { termNo: "asc" } },

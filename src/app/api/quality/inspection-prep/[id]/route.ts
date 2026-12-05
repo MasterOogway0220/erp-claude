@@ -2,19 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { checkAccess } from "@/lib/rbac";
+import { notFound, ownedWhere } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("inspectionPrep", "read");
+    const { authorized, response, companyId } = await checkAccess("inspectionPrep", "read");
     if (!authorized) return response!;
 
     const { id } = await params;
 
-    const prep = await prisma.inspectionPrep.findUnique({
-      where: { id },
+    const prep = await prisma.inspectionPrep.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         purchaseOrder: { select: { id: true, poNo: true } },
         warehouseIntimation: { select: { id: true, mprNo: true } },
@@ -35,9 +36,7 @@ export async function GET(
       },
     });
 
-    if (!prep) {
-      return NextResponse.json({ error: "Inspection Prep not found" }, { status: 404 });
-    }
+    if (!prep) return notFound("Inspection Prep");
 
     return NextResponse.json(prep);
   } catch (error) {
@@ -61,6 +60,9 @@ export async function PATCH(
     if (!status) {
       return NextResponse.json({ error: "Status is required" }, { status: 400 });
     }
+
+    const owned = await prisma.inspectionPrep.findFirst({ where: ownedWhere(id, companyId), select: { id: true } });
+    if (!owned) return notFound("Inspection Prep");
 
     const prep = await prisma.inspectionPrep.update({
       where: { id },

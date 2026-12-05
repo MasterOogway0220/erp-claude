@@ -1,22 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { notFound, ownedRelation } from "@/lib/access/owned";
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string; itemId: string }> }
 ) {
   try {
-    const { authorized, session, response } = await checkAccess("inspectionPrep", "write");
+    const { authorized, session, response, companyId } = await checkAccess("inspectionPrep", "write");
     if (!authorized) return response!;
 
-    const { itemId } = await params;
+    const { id, itemId } = await params;
     const body = await request.json();
     const { heatNo, lengthMtr, pieces, make } = body;
 
     if (!heatNo) {
       return NextResponse.json({ error: "Heat number is required" }, { status: 400 });
     }
+
+    const item = await prisma.inspectionPrepItem.findFirst({
+      where: { id: itemId, inspectionPrepId: id, inspectionPrep: ownedRelation(companyId) },
+      select: { id: true },
+    });
+    if (!item) return notFound("Inspection Prep item");
 
     const heat = await prisma.heatEntry.create({
       data: {

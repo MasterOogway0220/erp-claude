@@ -41,7 +41,7 @@ export async function POST(
     const body = await request.json();
     const { zone, rack, bay, shelf, locationType, capacity, preservationMethod, storageConditions } = body;
 
-    const warehouse = await prisma.warehouseMaster.findUnique({ where: { id } });
+    const warehouse = await prisma.warehouseMaster.findFirst({ where: { id, ...companyFilter(companyId) } });
     if (!warehouse) {
       return NextResponse.json({ error: "Warehouse not found" }, { status: 404 });
     }

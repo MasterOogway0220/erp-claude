@@ -30,6 +30,10 @@ Operates on `invoice`, `customerMaster`.
 
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+POST checks `salesOrderId`, `customerId`, `dispatchNoteId`, `warehouseId` and `originalInvoiceId` all belong to the caller's company (`firstForeignRef`) before numbering or writing; the first foreign one is 404. The original invoice and customer are then loaded with `ownedWhere`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

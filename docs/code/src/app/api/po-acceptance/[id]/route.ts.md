@@ -25,6 +25,12 @@ Operates on `pOAcceptance`, `auditLog`, `clientPurchaseOrder`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+GET, PUT and PATCH load the acceptance with `ownedWhere(id, companyId)` and
+answer 404 otherwise, before the acceptance is updated and before the linked
+Client P.O.'s status is advanced.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

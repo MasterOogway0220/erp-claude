@@ -30,6 +30,10 @@ Operates on `inventoryStock`, `nCR`.
 GET also returns `warehouseLocation` (rack, bay, shelf, and the warehouse's
 code and name). The stock page shows the warehouse from it.
 
+## Company isolation
+
+PATCH, on both the partial-accept path and the plain status path, loads the stock with `ownedWhere(id, companyId)` and answers 404 for another company's, before any update, split or NCR is created. GET was already scoped. Note: NCRs created here still carry no `companyId` (unchanged). Covered by `src/lib/access/route-isolation-ops.test.ts`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

@@ -24,6 +24,10 @@ Operates on `invoice`.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+PATCH always loads the invoice with `ownedWhere(id, companyId)` first (not only when a status is sent) and answers 404 for another company's, before the update. GET was already scoped.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

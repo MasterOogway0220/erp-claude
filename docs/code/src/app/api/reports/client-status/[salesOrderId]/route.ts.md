@@ -22,6 +22,12 @@ Operates on `salesOrder`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+The SO is loaded with `ownedWhere(salesOrderId, companyId)`; another company's
+id answers 404. The `/pdf`, `/excel` and `/email` siblings fetch this route with
+the user's cookie and pass a non-OK status straight through, so they 404 too.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

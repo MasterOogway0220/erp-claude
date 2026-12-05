@@ -31,7 +31,7 @@ export async function GET(
     // Fetch report data from the data API
     const baseUrl = request.nextUrl.origin;
     const dataRes = await fetch(
-      `${baseUrl}/api/reports/client-status/${salesOrderId}`,
+      `${baseUrl}/api/reports/client-status/${encodeURIComponent(salesOrderId)}`,
       {
         headers: {
           cookie: request.headers.get("cookie") || "",

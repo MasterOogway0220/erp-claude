@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 import { generateDocumentNumber } from "@/lib/document-numbering";
 import { createAuditLog } from "@/lib/audit";
 import { deriveWarehouseStatuses } from "@/lib/quality/qap";
@@ -25,17 +26,17 @@ export async function POST(
       return NextResponse.json({ error: "items array is required" }, { status: 400 });
     }
 
-    const salesOrder = await prisma.salesOrder.findUnique({
-      where: { id },
+    // Scoped to the caller's company before any item, MPR or PR is written;
+    // the item ids in the body are then matched against this SO's own items.
+    const salesOrder = await prisma.salesOrder.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         items: true,
         customer: { select: { name: true } },
       },
     });
 
-    if (!salesOrder) {
-      return NextResponse.json({ error: "Sales Order not found" }, { status: 404 });
-    }
+    if (!salesOrder) return notFound("Sales Order");
 
     // The processing configuration is needed twice here: to derive the
     // warehouse inspection/testing statuses, and — since the purchase in-charge

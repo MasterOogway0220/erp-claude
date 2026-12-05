@@ -17,7 +17,7 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
-    const { authorized, response } = await checkAccess("dispatch", "write");
+    const { authorized, response, companyId } = await checkAccess("dispatch", "write");
     if (!authorized) return response!;
 
     if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
@@ -35,7 +35,7 @@ export async function POST(
     // endpoint over HTTP to build the PDF — two serverless invocations and two
     // full sets of queries per email, against a database with a 75-connection
     // cap and a firewall that bans connection churn.
-    const d = await buildDossierData(id);
+    const d = await buildDossierData(id, companyId);
     if (!d) {
       return NextResponse.json(
         { error: "Dispatch note not found" },

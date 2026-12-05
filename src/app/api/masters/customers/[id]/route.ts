@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { invalidateMasters } from "@/lib/cache/master-cache";
 import { checkAccess, companyFilter } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
@@ -86,6 +87,21 @@ export async function PATCH(
       dispatchAddresses,
     } = body;
 
+    // Ownership first: the tag/address rewrites below must never touch
+    // another company's customer. Also feeds the type-change logic.
+    const existingCustomer = await prisma.customerMaster.findFirst({
+      where: ownedWhere(id, companyId),
+      select: { companyType: true, contactPerson: true, contactPersonEmail: true, contactPersonPhone: true, linkedVendor: { select: { id: true } } },
+    });
+    if (!existingCustomer) return notFound("Customer");
+
+    if (tagIds !== undefined && tagIds.length > 0) {
+      const ownTags = await prisma.tag.count({
+        where: { id: { in: tagIds }, ...companyFilter(companyId) },
+      });
+      if (ownTags !== new Set(tagIds).size) return notFound("Tag");
+    }
+
     // Update tags if provided
     if (tagIds !== undefined) {
       await prisma.customerTag.deleteMany({ where: { customerId: id } });
@@ -121,12 +137,6 @@ export async function PATCH(
         });
       }
     }
-
-    // Fetch existing customer for type-change logic
-    const existingCustomer = await prisma.customerMaster.findUnique({
-      where: { id, ...companyFilter(companyId) },
-      select: { companyType: true, contactPerson: true, contactPersonEmail: true, contactPersonPhone: true, linkedVendor: { select: { id: true } } },
-    });
 
     const updated = await prisma.customerMaster.update({
       where: { id, ...companyFilter(companyId) },

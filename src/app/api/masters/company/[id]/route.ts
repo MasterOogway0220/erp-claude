@@ -10,7 +10,7 @@ import { isHexColor } from "@/lib/platform/modules";
  * user could read, edit or delete another customer's company by id.
  * Answers 404, not 403, so ids of other customers are not confirmed.
  */
-function ownsCompany(session: any, activeCompanyId: string | null | undefined, id: string): boolean {
+function ownsCompany(session: { user?: { role?: string } } | null, activeCompanyId: string | null | undefined, id: string): boolean {
   return session?.user?.role === "SUPER_ADMIN" || (!!activeCompanyId && activeCompanyId === id);
 }
 
@@ -120,6 +120,11 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
     if (!authorized) return response!;
 
     const { id } = await params;
+    // Removing a customer is a platform action: companies cannot delete
+    // themselves, only the super admin can (decided 2026-12-05).
+    if (session.user?.role !== "SUPER_ADMIN") {
+      return NextResponse.json({ error: "Only the platform administrator can delete a company" }, { status: 403 });
+    }
     if (!ownsCompany(session, companyId, id)) {
       return NextResponse.json({ error: "Company not found" }, { status: 404 });
     }

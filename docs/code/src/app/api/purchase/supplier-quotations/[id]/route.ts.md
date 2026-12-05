@@ -15,14 +15,16 @@ Operates on `supplierQuotation`.
 ## How it works
 
 - Gated by `checkAccess("supplierQuotation", "read")`, `checkAccess("supplierQuotation", "write")`. **Authentication only** — role enforcement is disabled app-wide.
-- **Not company-scoped.** Either catalogue data (deliberately global) or scoped via a parent record — verify which before changing.
 - Writes an audit row. Audit failures are swallowed and never block the operation.
 
 ## Gotchas
 
 - `params` is a `Promise` (Next.js 16) and must be awaited.
-- Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
+
+## Company isolation
+
+GET and PATCH load the supplier quotation with `ownedWhere(id, companyId)` (404 otherwise). PATCH also checks a body `rfqId` belongs to the caller's company via `firstForeignRef` (404 "RFQ not found"). Foreign ids get 404, never 403, so another company's ids are not confirmed. Helpers: `src/lib/access/owned.ts`.
 
 ## Related
 

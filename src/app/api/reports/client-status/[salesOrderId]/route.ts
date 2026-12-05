@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 import type { ClientStatusReportData, StatusReportItem } from "@/lib/pdf/client-status-report-template";
 
 export async function GET(
@@ -14,8 +15,10 @@ export async function GET(
     const { salesOrderId } = await params;
 
     // Fetch Sales Order with all related data for comprehensive status
-    const so = await prisma.salesOrder.findUnique({
-      where: { id: salesOrderId },
+    // Scoped to the caller's company. The /pdf, /excel and /email siblings
+    // read this route with the user's cookie, so this check covers them too.
+    const so = await prisma.salesOrder.findFirst({
+      where: ownedWhere(salesOrderId, companyId),
       include: {
         customer: {
           select: {
@@ -116,9 +119,7 @@ export async function GET(
       },
     });
 
-    if (!so) {
-      return NextResponse.json({ error: "Sales Order not found" }, { status: 404 });
-    }
+    if (!so) return notFound("Sales Order");
 
     // Build enriched item status for each SO line item
     const reportItems: StatusReportItem[] = so.items.map((soItem) => {

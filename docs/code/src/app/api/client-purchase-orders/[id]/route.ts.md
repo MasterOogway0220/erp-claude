@@ -30,6 +30,12 @@ reaches the detail screen along with the rate-revision history.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+GET and PATCH load the CPO with `ownedWhere(id, companyId)` and answer 404
+otherwise, before any header, item rate or rate-revision write. Body item ids
+are only matched against this scoped CPO's own items.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

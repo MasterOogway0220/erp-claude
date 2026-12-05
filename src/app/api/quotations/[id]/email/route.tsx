@@ -215,6 +215,8 @@ export async function POST(
       await prisma.quotation.updateMany({
         where: {
           quotationNo: quotation.quotationNo,
+          // Numbers are per-company series: never supersede another company's.
+          companyId,
           id: { not: id },
           status: { in: ["SENT", "APPROVED", "REVISED"] },
         },

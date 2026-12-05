@@ -24,6 +24,10 @@ Operates on `goodsReceiptNote`, `purchaseOrder`.
 
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+POST checks, before the PO's traceability state is read and before anything is written: `poId` and `vendorId` belong to the caller's company (`firstForeignRef`), and every `items[].warehouseLocationId` belongs to one of the company's warehouses (locations have no `companyId`; checked through `warehouse`). Any miss is 404. The PO is then loaded with `ownedWhere`. This stops receiving goods against, and flipping the status of, another company's purchase order.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

@@ -25,6 +25,10 @@ Operates on `purchaseRequisition`, `salesOrder`.
 
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+POST checks the body's foreign ids before allocating a PR number: `salesOrderId`, `suggestedVendorId` and `departmentId` via `firstForeignRef`, and `dispatchAddressId` through its customer (`customer: ownedRelation(companyId)`). Any foreign id answers 404. The sales-order lookup that inherits the ship-to address is also company-scoped. Foreign ids get 404, never 403, so another company's ids are not confirmed. Helpers: `src/lib/access/owned.ts`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

@@ -2,19 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { checkAccess, MANAGER_ROLES } from "@/lib/rbac";
+import { firstForeignRef, notFound, ownedWhere } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { authorized, response } = await checkAccess("inspectionOffer", "read");
+    const { authorized, response, companyId } = await checkAccess("inspectionOffer", "read");
     if (!authorized) return response!;
 
     const { id } = await params;
 
-    const offer = await prisma.inspectionOffer.findUnique({
-      where: { id },
+    const offer = await prisma.inspectionOffer.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         customer: true,
         tpiAgency: true,
@@ -25,9 +26,7 @@ export async function GET(
       },
     });
 
-    if (!offer) {
-      return NextResponse.json({ error: "Inspection Offer not found" }, { status: 404 });
-    }
+    if (!offer) return notFound("Inspection Offer");
 
     return NextResponse.json(offer);
   } catch (error) {
@@ -48,10 +47,13 @@ export async function PATCH(
     const body = await request.json();
     const { action, tpiAgencyId, rejectionRemarks } = body;
 
-    const existing = await prisma.inspectionOffer.findUnique({ where: { id } });
-    if (!existing) {
-      return NextResponse.json({ error: "Inspection Offer not found" }, { status: 404 });
-    }
+    const existing = await prisma.inspectionOffer.findFirst({ where: ownedWhere(id, companyId) });
+    if (!existing) return notFound("Inspection Offer");
+
+    const bad = await firstForeignRef(companyId, [
+      ["TPI agency", tpiAgencyId, (w) => prisma.inspectionAgencyMaster.count({ where: w })],
+    ]);
+    if (bad) return notFound(bad);
 
     let updateData: any = {};
 

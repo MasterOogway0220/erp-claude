@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess, companyFilter } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 import { prisma } from "@/lib/prisma";
 import { invalidateMasters } from "@/lib/cache/master-cache";
 
@@ -44,6 +45,9 @@ export async function DELETE(
     const { authorized, session, response, companyId } = await checkAccess("masters", "write");
     if (!authorized) return response!;
     const { id } = await params;
+
+    const owned = await prisma.departmentMaster.findFirst({ where: ownedWhere(id, companyId), select: { id: true } });
+    if (!owned) return notFound("Department");
 
     await prisma.departmentMaster.delete({ where: { id } });
     await createAuditLog({ tableName: "DepartmentMaster", recordId: id, action: "DELETE", userId: session.user?.id, companyId });

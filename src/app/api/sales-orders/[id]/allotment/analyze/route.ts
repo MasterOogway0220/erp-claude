@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess, companyFilter } from "@/lib/rbac";
+import { ownedWhere, notFound } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
@@ -15,8 +16,8 @@ export async function GET(
     const itemId = searchParams.get("itemId");
     const cFilter = companyFilter(companyId);
 
-    const salesOrder = await prisma.salesOrder.findUnique({
-      where: { id },
+    const salesOrder = await prisma.salesOrder.findFirst({
+      where: ownedWhere(id, companyId),
       include: {
         items: {
           where: itemId ? { id: itemId } : undefined,
@@ -31,9 +32,7 @@ export async function GET(
       },
     });
 
-    if (!salesOrder) {
-      return NextResponse.json({ error: "Sales Order not found" }, { status: 404 });
-    }
+    if (!salesOrder) return notFound("Sales Order");
 
     const analysisItems = await Promise.all(
       salesOrder.items.map(async (item) => {

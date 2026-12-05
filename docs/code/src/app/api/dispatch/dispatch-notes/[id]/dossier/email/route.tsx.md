@@ -30,6 +30,10 @@ Operates on `dispatchNote`, `clientPurchaseOrder`, `pOAcceptance`.
 - Confirm the company-scoping story before reusing this as a template.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+Passes the caller's `companyId` to `buildDossierData`; another company's dispatch note is 404 before any PDF is rendered or email sent, whatever `to` the body names. Covered by `src/lib/access/route-isolation-ops.test.ts`.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

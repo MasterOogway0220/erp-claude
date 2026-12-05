@@ -32,6 +32,12 @@ included.
   `QuotationItem` has to be added to that list too, or the revision silently
   loses it — `isRegret` is in the list for exactly this reason.
 
+## Company isolation
+
+A body `sourceRevisionId` is loaded with `companyFilter(companyId)`; another
+company's revision is refused ("Source revision not found"), so its items and
+terms are never copied into this quotation.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

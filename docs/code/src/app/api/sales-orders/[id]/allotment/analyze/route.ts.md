@@ -21,6 +21,12 @@ Operates on `salesOrder`, `inventoryStock`.
 - `params` is a `Promise` (Next.js 16) and must be awaited.
 - Errors return `error.message`, so thrown text reaches the user's toast.
 
+## Company isolation
+
+The sales order is loaded with `ownedWhere(id, companyId)`; another company's
+id answers 404. Stock counted as available was already limited to the caller's
+company.
+
 ## Related
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`

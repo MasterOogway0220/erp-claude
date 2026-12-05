@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkAccess, companyFilter } from "@/lib/rbac";
 import { createAuditLog } from "@/lib/audit";
+import { notFound, ownedWhere } from "@/lib/access/owned";
 
 export async function GET(
   request: NextRequest,
@@ -57,6 +58,9 @@ export async function PATCH(
     if (!authorized) return response!;
 
     const body = await request.json();
+
+    const owned = await prisma.labLetter.findFirst({ where: ownedWhere(id, companyId), select: { id: true } });
+    if (!owned) return notFound("Lab letter");
 
     const labLetter = await prisma.labLetter.update({
       where: { id },
