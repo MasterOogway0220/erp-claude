@@ -10,7 +10,6 @@ State that outlives the session. Newest entry on top. Keep the top 40 lines curr
 - Blocked on: nothing. Do NOT push until the deploy checklist in docs/specs/platform-admin.md is done (migration first)
 
 ## Log
-- 2026-12-05 · PDF/email branding per company: shared loadPdfCompany, no NPipe fallback, uploaded logos embedded (they 401'd before), dossier/OTP/RFQ senders use the company · success (local) · tsc clean, vitest 495 pass, build ok · login page still says NPS (needs product name)
 - 2026-12-05 · Phase 4 IDOR fixes across ~45 handlers (3 parallel agents) + company delete SUPER_ADMIN only · success (local) · tsc clean, vitest 461 pass, next build ok · not pushed
 - 2026-12-05 · Phase 2 plans + company branding UI + first Phase 4 fixes · success (local) · tsc clean, no new lint errors, vitest 440 pass · migration written, NOT applied; nothing pushed; signed-in flows not clicked through (live DB lacks the new columns)
 - 2026-12-05 · Phase 1 platform console · success · tsc (source clean), eslint clean, vitest 425 pass incl. 10 new, next build ok, curl signed-out 401/307 · signed-in pages not yet clicked through in a browser (needs operator login)

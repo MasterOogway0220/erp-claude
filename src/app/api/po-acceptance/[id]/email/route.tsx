@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
-import { loadPdfCompany, companyNotFound } from "@/lib/pdf/company";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { generatePOAcceptanceLetterHtml } from "@/lib/pdf/po-acceptance-template";
@@ -52,15 +51,13 @@ export async function POST(
 
     const cpo = acceptance.clientPurchaseOrder;
     // The logo is made absolute here: a relative src is a broken image in mail.
-    const issuer = await loadPdfCompany(companyId, request.nextUrl.origin);
-    if (!issuer) return companyNotFound();
-    const { data, company: companyInfo } = letterData(acceptance, request.nextUrl.origin, issuer);
+    const { data, company: companyInfo } = letterData(acceptance, request.nextUrl.origin);
 
     // Generate acceptance letter HTML
     const letterHtml = generatePOAcceptanceLetterHtml(data, companyInfo);
 
     // Compose email
-    const emailSubject = subject || `PO Acceptance: ${acceptance.acceptanceNo} | ${companyInfo.companyName}`;
+    const emailSubject = subject || `PO Acceptance: ${acceptance.acceptanceNo} | ${(companyInfo as any).companyName || "NPS Piping Solutions"}`;
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 700px; margin: 0 auto;">
         <h2 style="color: #1e293b;">PO Acceptance: ${acceptance.acceptanceNo}</h2>
@@ -73,9 +70,9 @@ export async function POST(
 
         <p>Should you have any queries, please feel free to contact us.</p>
         <p>Best regards,<br>
-        <strong>${companyInfo.companyName}</strong><br>
-        ${companyInfo.email || ""}<br>
-        ${companyInfo.telephoneNo || ""}</p>
+        <strong>${(companyInfo as any).companyName || "NPS Piping Solutions"}</strong><br>
+        ${(companyInfo as any).email || ""}<br>
+        ${(companyInfo as any).telephoneNo || ""}</p>
 
         <hr style="margin: 30px 0; border: none; border-top: 1px solid #e2e8f0;">
         <p style="font-size: 11px; color: #94a3b8;">
@@ -88,7 +85,7 @@ export async function POST(
     const transporter = mailer();
 
     const mailOptions: SendMailOptions = {
-      from: mailFrom(companyInfo.companyName),
+      from: mailFrom((companyInfo as any).companyName || "NPS Piping Solutions"),
       to,
       subject: emailSubject,
       html: emailHtml,

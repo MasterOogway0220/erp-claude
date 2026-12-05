@@ -12,7 +12,7 @@ the two letters identical.
 
 ## What it does
 
-- `(removed) DEFAULT_COMPANY` — letterhead used when the acceptance has no company row.
+- `DEFAULT_COMPANY` — letterhead used when the acceptance has no company row.
 - `LETTER_INCLUDE` — the `POAcceptance` include: client PO with customer
   (address, GSTIN, contact), its billing site (`billingAddress`) and items in
   S.No order, the company, and `createdBy { name, email, phone }`, and the
@@ -82,6 +82,3 @@ run together on one line.
 - `src/lib/pdf/po-acceptance-template.ts` (types, HTML), `po-acceptance-pdf.tsx` (PDF).
 - Test: `src/lib/po-acceptance/letter.test.ts`.
 - Logo limit: a logo uploaded through the company master is stored as `/api/files/<id>`, which needs a login; react-pdf fetches without cookies and would render no logo. The live logo (2026-10-05) is a public static path, so it renders. The quotation PDF has the same limit.
-
-## Company letterhead
-The issuing company's name, address, contact details and logo come from `loadPdfCompany` (`src/lib/pdf/company.ts`). There is no hard-coded NPipe fallback: a caller with no company gets 404. Uploaded logos are embedded from storage, so they print even though `/api/files` needs a session.

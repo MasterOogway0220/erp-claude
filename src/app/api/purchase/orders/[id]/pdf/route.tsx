@@ -1,10 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
-import { loadPdfCompany, companyNotFound } from "@/lib/pdf/company";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { PurchaseOrderDocument } from "@/lib/pdf/purchase-order-pdf";
 
+const DEFAULT_COMPANY = {
+  companyName: "NPS Piping Solutions",
+  regAddressLine1:
+    "1210/1211, Prasad Chambers, Tata Road no. 2, Opera House, Charni Road (E)",
+  regCity: "Mumbai",
+  regPincode: "400004",
+  regState: "Maharashtra",
+  regCountry: "India",
+  telephoneNo: "+91 22 23634200/300",
+  email: "info@n-pipe.com",
+  website: "www.n-pipe.com",
+  companyLogoUrl: null,
+};
 
 export async function GET(
   request: NextRequest,
@@ -42,8 +54,8 @@ export async function GET(
       });
     }
 
-    const companyInfo = await loadPdfCompany(companyId, request.nextUrl.origin);
-    if (!companyInfo) return companyNotFound();
+    const company = await prisma.companyMaster.findUnique({ where: { id: companyId ?? "" } });
+    const companyInfo = company || DEFAULT_COMPANY;
 
     const pdfBuffer = await renderToBuffer(
       <PurchaseOrderDocument

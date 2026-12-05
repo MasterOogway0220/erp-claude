@@ -38,6 +38,3 @@ Passes the caller's `companyId` to `buildDossierData`; another company's dispatc
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`
 - `src/lib/pdf/render-pdf.ts`
 - [Module overview](../../../README.md)
-
-## Company letterhead
-The issuing company's name, address, contact details and logo come from `loadPdfCompany` (`src/lib/pdf/company.ts`). There is no hard-coded NPipe fallback: a caller with no company gets 404. Uploaded logos are embedded from storage, so they print even though `/api/files` needs a session.

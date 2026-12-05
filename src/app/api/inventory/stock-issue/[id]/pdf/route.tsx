@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
-import { loadPdfCompany, companyNotFound } from "@/lib/pdf/company";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { wrapHtmlForPrint } from "@/lib/pdf/print-wrapper";
 import { generateIssueSlipHtml } from "@/lib/pdf/issue-slip-template";
 import { IssueSlipDocument } from "@/lib/pdf/issue-slip-pdf";
 
+const DEFAULT_COMPANY = {
+  companyName: "NPS Piping Solutions",
+  regAddressLine1:
+    "1210/1211, Prasad Chambers, Tata Road no. 2, Opera House, Charni Road (E)",
+  regCity: "Mumbai",
+  regPincode: "400004",
+  regState: "Maharashtra",
+  telephoneNo: "+91 22 23634200/300",
+  email: "info@n-pipe.com",
+};
 
 export async function GET(
   request: NextRequest,
@@ -37,8 +46,8 @@ export async function GET(
       return NextResponse.json({ error: "Stock issue not found" }, { status: 404 });
     }
 
-    const companyInfo = await loadPdfCompany(companyId, request.nextUrl.origin);
-    if (!companyInfo) return companyNotFound();
+    const company = await prisma.companyMaster.findUnique({ where: { id: companyId ?? "" } });
+    const companyInfo = company || DEFAULT_COMPANY;
 
     const html = generateIssueSlipHtml(stockIssue as any, companyInfo as any);
 

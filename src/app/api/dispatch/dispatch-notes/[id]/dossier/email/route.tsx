@@ -3,7 +3,7 @@ import { checkAccess } from "@/lib/rbac";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { DossierDocument } from "@/lib/pdf/dossier-pdf";
 import { buildDossierData } from "@/lib/pdf/dossier-data";
-import { loadPdfCompany, companyNotFound, dossierLetterhead, escapeHtml } from "@/lib/pdf/company";
+import { DOSSIER_COMPANY } from "../route";
 import nodemailer from "nodemailer";
 import type { SendMailOptions } from "nodemailer";
 import { mailFrom, mailer } from "@/lib/mailer";
@@ -43,9 +43,6 @@ export async function POST(
       );
     }
 
-    const issuer = await loadPdfCompany(companyId, request.nextUrl.origin);
-    if (!issuer) return companyNotFound();
-
     const { dispatchNote, customer, clientPO, invoice } = d;
 
     // Recipient defaults to the customer on record.
@@ -63,7 +60,7 @@ export async function POST(
 
     const pdfBuffer = await renderToBuffer(
       <DossierDocument
-        company={dossierLetterhead(issuer)}
+        company={DOSSIER_COMPANY}
         data={{
           dispatchNote: {
             dnNo: d.dispatchNote.dnNo,
@@ -93,7 +90,7 @@ export async function POST(
 
     const transporter = mailer();
 
-    const emailSubject = subject || `Dispatch Dossier: ${dispatchNote.dnNo} | ${issuer.companyName}`;
+    const emailSubject = subject || `Dispatch Dossier: ${dispatchNote.dnNo} | NPS Piping Solutions`;
 
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 700px; margin: 0 auto;">
@@ -109,14 +106,14 @@ export async function POST(
           <tr><td style="padding:6px 12px; border:1px solid #ddd; font-weight:600;">Lab Reports</td><td style="padding:6px 12px; border:1px solid #ddd;">${d.allLabReports.length}</td></tr>
         </table>
         <p>Should you have any queries, please feel free to contact us.</p>
-        <p>Best regards,<br><strong>${escapeHtml(issuer.companyName)}</strong>${issuer.email ? `<br>${escapeHtml(issuer.email)}` : ""}${issuer.telephoneNo ? `<br>${escapeHtml(issuer.telephoneNo)}` : ""}</p>
+        <p>Best regards,<br><strong>NPS Piping Solutions</strong><br>info@n-pipe.com<br>+91 22 23634200/300</p>
         <hr style="margin:30px 0; border:none; border-top:1px solid #e2e8f0;">
         <p style="font-size:11px; color:#94a3b8;">This is a computer generated document. For any discrepancies, please contact us directly.</p>
       </div>
     `;
 
     const mailOptions: SendMailOptions = {
-      from: mailFrom(issuer.companyName),
+      from: mailFrom("NPS Piping Solutions"),
       to: recipientTo,
       subject: emailSubject,
       html: emailHtml,

@@ -53,6 +53,3 @@ its own filename, so the disposition does not affect downloading.
 ## Security change (2026-10-22)
 
 Lookups by id now include the caller's company (directly, or through the parent record). A record that belongs to another company returns 404 `Not found`, so existence is not leaked.
-
-## Company letterhead
-The issuing company's name, address, contact details and logo come from `loadPdfCompany` (`src/lib/pdf/company.ts`). There is no hard-coded NPipe fallback: a caller with no company gets 404. Uploaded logos are embedded from storage, so they print even though `/api/files` needs a session.

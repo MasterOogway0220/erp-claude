@@ -9,6 +9,19 @@ import { cleanTermValue } from "@/lib/quotations/terms";
  * the other.
  */
 
+/** Used when an acceptance has no company row. */
+export const DEFAULT_COMPANY: CompanyInfo = {
+  companyName: "NPS Piping Solutions",
+  regAddressLine1: "1210/1211, Prasad Chambers, Tata Road no. 2, Opera House, Charni Road (E)",
+  regCity: "Mumbai",
+  regPincode: "400004",
+  regState: "Maharashtra",
+  regCountry: "India",
+  telephoneNo: "+91 22 23634200/300",
+  email: "info@n-pipe.com",
+  website: "www.n-pipe.com",
+};
+
 export const LETTER_INCLUDE = {
   clientPurchaseOrder: {
     include: {
@@ -117,12 +130,10 @@ export function letterAddressee<C extends { name: string } & AddressLines>(
  */
 export function letterData(
   acceptance: AcceptanceForLetter,
-  origin: string,
-  /** The issuing company from loadPdfCompany (logo already embedded). Routes pass it; tests may not. */
-  resolved?: CompanyInfo | null
+  origin: string
 ): { data: POAcceptanceData; company: CompanyInfo } {
   const cpo = acceptance.clientPurchaseOrder;
-  const company: CompanyInfo = resolved ?? acceptance.company ?? { companyName: "" };
+  const company: CompanyInfo = acceptance.company ?? DEFAULT_COMPANY;
   const logo = company.companyLogoUrl;
   return {
     company: {

@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
       },
       include: {
         vendor: { select: { name: true, email: true } },
-        rfq: { select: { rfqNo: true, submissionDeadline: true, company: { select: { companyName: true } } } },
+        rfq: { select: { rfqNo: true, submissionDeadline: true } },
       },
     });
 
@@ -73,18 +73,16 @@ export async function GET(request: NextRequest) {
 
       const label = `${rv.rfq.rfqNo}/${rv.vendor.name}`;
       const deadline = rv.rfq.submissionDeadline!;
-      // Signed as the company that raised the RFQ, never a fixed name.
-      const sender = rv.rfq.company?.companyName || "Procurement";
       try {
         await mailer().sendMail({
-          from: mailFrom(sender),
+          from: mailFrom("NPS Piping Solutions"),
           to: rv.vendor.email,
           subject: `Reminder: quotation for ${rv.rfq.rfqNo} closes ${deadline.toLocaleDateString("en-IN")}`,
           text:
             `Dear ${rv.vendor.name},\n\n` +
             `This is a reminder that our RFQ ${rv.rfq.rfqNo} closes on ` +
             `${deadline.toLocaleDateString("en-IN")}. We have not yet received your quotation.\n\n` +
-            `Kindly send it before the deadline.\n\nProcurement Department\n${sender}`,
+            `Kindly send it before the deadline.\n\nProcurement Department\nNPS Piping Solutions`,
         });
         reminded.push(label);
       } catch (err: any) {

@@ -48,6 +48,3 @@ Nothing is emailed or audited for a foreign id.
 ## Security change (2026-10-22, follow-up)
 
 Letterhead (company name, address, GSTIN) is read for the caller's company (`findUnique` by `companyId`), not the first company in the table. No company means the default letterhead.
-
-## Company letterhead
-The issuing company's name, address, contact details and logo come from `loadPdfCompany` (`src/lib/pdf/company.ts`). There is no hard-coded NPipe fallback: a caller with no company gets 404. Uploaded logos are embedded from storage, so they print even though `/api/files` needs a session.

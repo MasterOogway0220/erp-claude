@@ -258,7 +258,7 @@ export function LabLetterDocument({
   ]
     .filter(Boolean)
     .join(" | ");
-  const companyName = c?.companyName || "";
+  const companyName = c?.companyName || "NPS Piping Solutions";
 
   const witnessLine = [
     data.tpiAgencyName

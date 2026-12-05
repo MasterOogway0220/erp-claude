@@ -4,7 +4,7 @@ Companion explainers for every code file, mirroring the source tree. See
 [CONVENTIONS.md](./CONVENTIONS.md) for structure and depth, and the repo root
 `CLAUDE.md` for the standing rule that keeps them true.
 
-## Coverage: 624 / 624 ✅
+## Coverage: 623 / 623 ✅
 
 Every `.ts`, `.tsx` and `.prisma` file under `src/`, `prisma/` and `scripts/`
 has a doc at the mirrored path. Test files are covered by the doc for what they
@@ -217,8 +217,6 @@ Puppeteer were removed once the last route was migrated, so there is no browser
 binary in the deployment any more.
 
 **Shared layers**
-- [`pdf/company.ts`](./src/lib/pdf/company.ts.md) — the issuing company's
-  letterhead and logo for every PDF and document email; no NPipe fallback.
 - [`pdf/primitives.tsx`](./src/lib/pdf/primitives.tsx.md) — shared react-pdf
   building blocks: Indian digit grouping, and the cell borders that stop a
   react-pdf table doubling its rules.
