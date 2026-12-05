@@ -30,3 +30,6 @@ Operates on `rFQVendor`.
 ## Security change (2026-10-22)
 
 Reminder slot is claimed (`updateMany` guarded on the old `lastReminderDate`) before the mail is sent. A failed send gives the claim back, so the next run retries. One failing row no longer aborts the run; failures are listed under `details.failed`. Bearer check is constant-time.
+
+## Sender name
+Reminders are signed and sent as the company that raised the RFQ (`rfq.company.companyName`), not a fixed name.

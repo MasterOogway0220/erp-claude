@@ -31,3 +31,6 @@ see the acceptance.
 
 - [Module overview](../README.md)
 - `src/components/shared/` — `DataTable`, `PageHeader`, `SmartCombobox`
+
+## Email subject
+The default subject is `PO Acceptance: <no>`; it no longer hard-codes NPipe's name.

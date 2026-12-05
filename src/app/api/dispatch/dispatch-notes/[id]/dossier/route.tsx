@@ -10,22 +10,8 @@ import {
   buildDossierData,
   computeDossierReadiness,
 } from "@/lib/pdf/dossier-data";
+import { loadPdfCompany, companyNotFound, dossierLetterhead } from "@/lib/pdf/company";
 
-const COMPANY = {
-  name: "NPS Piping Solutions",
-  address:
-    "1210/1211, Prasad Chambers, Tata Road no. 2, Opera House, Charni Road (E)",
-  city: "Mumbai - 400004, Maharashtra, India",
-  tel: "+91 22 23634200/300",
-  email: "info@n-pipe.com",
-  web: "www.n-pipe.com",
-};
-
-export const DOSSIER_COMPANY = {
-  companyName: COMPANY.name,
-  address: `${COMPANY.address}, ${COMPANY.city}`,
-  contact: `Tel: ${COMPANY.tel} | ${COMPANY.email} | ${COMPANY.web}`,
-};
 
 export async function GET(
   request: NextRequest,
@@ -58,6 +44,9 @@ export async function GET(
       );
     }
 
+    const issuer = await loadPdfCompany(companyId, request.nextUrl.origin);
+    if (!issuer) return companyNotFound();
+
     const readiness = computeDossierReadiness({
       clientPO: d.clientPO,
       poAcceptance: d.poAcceptance,
@@ -85,7 +74,7 @@ export async function GET(
 
     const pdfBuffer = await renderToBuffer(
       <DossierDocument
-        company={DOSSIER_COMPANY}
+        company={dossierLetterhead(issuer)}
         sections={sections}
         data={{
           dispatchNote: {

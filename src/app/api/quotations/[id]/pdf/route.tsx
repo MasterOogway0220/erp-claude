@@ -3,6 +3,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import React from "react";
 import { checkAccess } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
+import { loadPdfCompany, companyNotFound } from "@/lib/pdf/company";
 import { QuotationPDF } from "@/lib/pdf/quotation-pdf";
 import { displayInquiryNo } from "@/lib/quotations/display";
 import { cleanTermValue } from "@/lib/quotations/terms";
@@ -12,19 +13,6 @@ import { cleanTermValue } from "@/lib/quotations/terms";
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
-const DEFAULT_COMPANY = {
-  companyName: "NPS Piping Solutions",
-  regAddressLine1: "1210/1211, Prasad Chambers, Tata Road no. 2, Opera House, Charni Road (E)",
-  regCity: "Mumbai",
-  regPincode: "400004",
-  regState: "Maharashtra",
-  regCountry: "India",
-  telephoneNo: "+91 22 23634200/300",
-  email: "info@n-pipe.com",
-  website: "www.n-pipe.com",
-  companyLogoUrl: null,
-  isoLogoUrl: null,
-};
 
 export async function GET(
   request: NextRequest,
@@ -60,20 +48,9 @@ export async function GET(
       return NextResponse.json({ error: "Quotation not found" }, { status: 404 });
     }
 
-    const companyRow = await prisma.companyMaster.findUnique({ where: { id: companyId ?? "" } });
-    const company = companyRow || DEFAULT_COMPANY;
+    const company = await loadPdfCompany(companyId, request.nextUrl.origin);
+    if (!company) return companyNotFound();
 
-    // Convert relative logo URLs to absolute for react-pdf image fetching
-    const origin = request.nextUrl.origin || "";
-    const resolvedCompany = {
-      ...company,
-      companyLogoUrl: company.companyLogoUrl?.startsWith("/")
-        ? `${origin}${company.companyLogoUrl}`
-        : company.companyLogoUrl,
-      isoLogoUrl: (company as any).isoLogoUrl?.startsWith("/")
-        ? `${origin}${(company as any).isoLogoUrl}`
-        : (company as any).isoLogoUrl,
-    };
 
     // Anything not yet approved (or already invalidated) carries a DRAFT
     // watermark so it can't be mistaken for a final quotation.
@@ -87,7 +64,7 @@ export async function GET(
           ...quotation,
           terms: quotation.terms.map((t) => ({ ...t, termValue: cleanTermValue(t.termValue) })),
         },
-        company: resolvedCompany,
+        company,
         variant: pdfVariant,
         watermark: !isFinal,
       }) as any

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { prisma } from "@/lib/prisma";
 import { checkAccess } from "@/lib/rbac";
+import { loadPdfCompany, companyNotFound } from "@/lib/pdf/company";
 import { POAcceptanceDocument } from "@/lib/pdf/po-acceptance-pdf";
 import { LETTER_INCLUDE, letterData } from "@/lib/po-acceptance/letter";
 
@@ -31,7 +32,9 @@ export async function GET(
       return NextResponse.json({ error: "Acceptance letter is only available for issued acceptances" }, { status: 400 });
     }
 
-    const { data, company } = letterData(acceptance, request.nextUrl.origin);
+    const issuer = await loadPdfCompany(companyId, request.nextUrl.origin);
+    if (!issuer) return companyNotFound();
+    const { data, company } = letterData(acceptance, request.nextUrl.origin, issuer);
     const pdfBuffer = await renderToBuffer(<POAcceptanceDocument data={data} company={company} />);
     const filename = `PO-Acceptance-${acceptance.acceptanceNo.replace(/\//g, "-")}.pdf`;
 

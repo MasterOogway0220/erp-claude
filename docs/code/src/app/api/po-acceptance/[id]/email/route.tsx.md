@@ -41,3 +41,6 @@ Operates on `pOAcceptance`, `pOAcceptanceEmailLog`.
 ## Security change (2026-10-22)
 
 Refuses a second successful send to the same address and subject within 60s (409). Failed sends are not counted. Not atomic: two requests in the same instant can both pass.
+
+## Company letterhead
+The issuing company's name, address, contact details and logo come from `loadPdfCompany` (`src/lib/pdf/company.ts`). There is no hard-coded NPipe fallback: a caller with no company gets 404. Uploaded logos are embedded from storage, so they print even though `/api/files` needs a session.

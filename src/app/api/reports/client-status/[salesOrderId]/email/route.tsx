@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { loadPdfCompany, companyNotFound } from "@/lib/pdf/company";
 import { checkAccess } from "@/lib/rbac";
 import { ownedWhere, notFound } from "@/lib/access/owned";
 import { createAuditLog } from "@/lib/audit";
@@ -9,19 +10,6 @@ import nodemailer from "nodemailer";
 import type { SendMailOptions } from "nodemailer";
 import { mailFrom, mailer } from "@/lib/mailer";
 
-const DEFAULT_COMPANY = {
-  companyName: "NPS Piping Solutions",
-  regAddressLine1:
-    "1210/1211, Prasad Chambers, Tata Road no. 2, Opera House, Charni Road (E)",
-  regCity: "Mumbai",
-  regPincode: "400004",
-  regState: "Maharashtra",
-  regCountry: "India",
-  telephoneNo: "+91 22 23634200/300",
-  email: "info@n-pipe.com",
-  website: "www.n-pipe.com",
-  companyLogoUrl: null,
-};
 
 export async function POST(
   request: NextRequest,
@@ -67,8 +55,8 @@ export async function POST(
     const reportData = await dataRes.json();
 
     // Get company info
-    const company = await prisma.companyMaster.findUnique({ where: { id: companyId ?? "" } });
-    const companyInfo = company || DEFAULT_COMPANY;
+    const companyInfo = await loadPdfCompany(companyId, request.nextUrl.origin);
+    if (!companyInfo) return companyNotFound();
 
     // Generate PDF attachment
     let pdfBuffer: Buffer;

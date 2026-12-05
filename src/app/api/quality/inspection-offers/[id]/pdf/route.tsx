@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkAccess } from "@/lib/rbac";
 import { notFound, ownedWhere } from "@/lib/access/owned";
 import { prisma } from "@/lib/prisma";
+import { loadPdfCompany, companyNotFound } from "@/lib/pdf/company";
 import { renderToBuffer } from "@react-pdf/renderer";
 import {
   InspectionOfferDocument,
@@ -10,16 +11,6 @@ import {
   CriteriaChecklistDocument,
 } from "@/lib/pdf/inspection-offer-pdf";
 
-const DEFAULT_COMPANY = {
-  companyName: "NPS Piping Solutions",
-  regAddressLine1: "1210/1211, Prasad Chambers, Tata Road no. 2, Opera House, Charni Road (E)",
-  regCity: "Mumbai",
-  regPincode: "400004",
-  regState: "Maharashtra",
-  regCountry: "India",
-  telephoneNo: "+91 22 23634200/300",
-  email: "info@n-pipe.com",
-};
 
 export async function GET(
   request: NextRequest,
@@ -44,8 +35,8 @@ export async function GET(
 
     if (!offer) return notFound("Inspection Offer");
 
-    const company = await prisma.companyMaster.findUnique({ where: { id: companyId ?? "" } });
-    const companyInfo = company || DEFAULT_COMPANY;
+    const companyInfo = await loadPdfCompany(companyId, request.nextUrl.origin);
+    if (!companyInfo) return companyNotFound();
 
     const offerData = {
       offerNo: offer.offerNo,
@@ -108,7 +99,7 @@ export async function GET(
       case "criteria": {
         // Fetch quality requirements for the criteria checklist
         const requirements = await prisma.qualityRequirement.findMany({
-          where: { isActive: true, ...(company ? { companyId: company.id } : {}) },
+          where: { isActive: true, companyId: companyInfo.id },
           include: { tpiAgency: { select: { name: true } } },
           orderBy: { parameter: "asc" },
         });

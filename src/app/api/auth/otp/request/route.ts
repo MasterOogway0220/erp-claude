@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
         role: true,
         isActive: true,
         passwordHash: true,
-        company: { select: { status: true, trialEndsAt: true } },
+        company: { select: { status: true, trialEndsAt: true, companyName: true } },
       },
     });
 
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
 
     // A failure to send must not read as "code sent" — the user would sit
     // waiting for a mail that is never coming.
-    const sent = await issueOtp(user!.email, user!.name);
+    const sent = await issueOtp(user!.email, user!.name, user!.company?.companyName);
     return NextResponse.json({ otpRequired: true, sent });
   } catch (error) {
     console.error("Error issuing login OTP:", error);

@@ -230,7 +230,8 @@ export default function POAcceptanceDetailPage({
       cpo.contactEmail || cpo.customer.email || acceptance.followUpEmail || ""
     );
     setEmailCc("");
-    setEmailSubject(`PO Acceptance: ${acceptance.acceptanceNo} | NPS Piping Solutions`);
+    // Blank-suffixed: the server adds the issuing company's name to its default subject.
+    setEmailSubject(`PO Acceptance: ${acceptance.acceptanceNo}`);
     setEmailMessage("Please find below our Purchase Order Acceptance for your reference.");
     setShowEmailDialog(true);
   };

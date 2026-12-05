@@ -95,3 +95,6 @@ None — security infrastructure.
 - `src/app/api/auth/otp/request/route.ts` — step 1 of login.
 - `src/lib/auth.ts` — step 2, verifies inside `authorize`.
 - `prisma/schema.prisma` → `EmailOtp`.
+
+## Sender name
+`issueOtp(email, name, companyName?)` sends the login code from the user's company name (falls back to "ERP"); the name and company are HTML-escaped in the mail.

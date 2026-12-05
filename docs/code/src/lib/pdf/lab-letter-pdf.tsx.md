@@ -192,3 +192,6 @@ be branded.
   witness-without-agency regression.
 - `src/lib/pdf/inspection-offer-pdf.tsx` — the sibling document sent to the TPI
   agency rather than the lab.
+
+## Company name
+No hard-coded fallback name: the letter prints the company passed in.

@@ -3,7 +3,7 @@ import { checkAccess } from "@/lib/rbac";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { DossierDocument, BUNDLE_SECTIONS } from "@/lib/pdf/dossier-pdf";
 import { buildDossierData } from "@/lib/pdf/dossier-data";
-import { DOSSIER_COMPANY } from "../dossier/route";
+import { loadPdfCompany, companyNotFound, dossierLetterhead } from "@/lib/pdf/company";
 
 /**
  * The dispatch-note bundle: the note itself plus packing list, MTC summary and
@@ -35,9 +35,12 @@ export async function GET(
       );
     }
 
+    const issuer = await loadPdfCompany(companyId, request.nextUrl.origin);
+    if (!issuer) return companyNotFound();
+
     const pdfBuffer = await renderToBuffer(
       <DossierDocument
-        company={DOSSIER_COMPANY}
+        company={dossierLetterhead(issuer)}
         sections={[...BUNDLE_SECTIONS]}
         data={{
           dispatchNote: {

@@ -28,3 +28,6 @@ After the password check, a blocked company (suspended or trial ended) gets
 
 - `src/lib/rbac.ts`, `src/lib/prisma.ts`
 - [Module overview](../../README.md)
+
+## Sender name
+Passes the user's company name to `issueOtp` so the code mail comes from that company.

@@ -1,3 +1,4 @@
+import { escapeHtml } from "@/lib/pdf/company";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { mailFrom, mailer } from "@/lib/mailer";
@@ -19,7 +20,9 @@ export * from "./otp-policy";
  * still inside its cooldown, so the caller can say "already sent" instead of
  * spamming the inbox on every click.
  */
-export async function issueOtp(email: string, name: string): Promise<boolean> {
+/** `companyName` is the user's company, so the mail comes from the company they work for. */
+export async function issueOtp(email: string, name: string, companyName?: string | null): Promise<boolean> {
+  const sender = companyName?.trim() || "ERP";
   const now = new Date();
   const recent = await prisma.emailOtp.findFirst({
     where: { email, createdAt: { gt: new Date(now.getTime() - OTP_RESEND_COOLDOWN_MS) } },
@@ -44,14 +47,14 @@ export async function issueOtp(email: string, name: string): Promise<boolean> {
 
   try {
     await mailer().sendMail({
-      from: mailFrom("NPS Piping Solutions"),
+      from: mailFrom(sender),
       to: email,
-      subject: `${code} is your NPS ERP login code`,
+      subject: `${code} is your ${sender} login code`,
       text: `Your login code is ${code}. It expires in 10 minutes.\n\nIf you did not try to sign in, change your password.`,
       html: `
       <div style="font-family:Arial,sans-serif;max-width:480px">
-        <p>Hello ${name},</p>
-        <p>Your NPS ERP login code is:</p>
+        <p>Hello ${escapeHtml(name)},</p>
+        <p>Your ${escapeHtml(sender)} login code is:</p>
         <p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:24px 0">${code}</p>
         <p style="color:#666">It expires in 10 minutes and can be used once.</p>
         <p style="color:#666">If you did not try to sign in, change your password.</p>
