@@ -7,9 +7,10 @@ State that outlives the session. Newest entry on top. Keep the top 40 lines curr
 - Branch: master (solo dev, direct commits)
 - Done-condition: phase acceptance in the spec
 - Next step: fix findings from the by-id route isolation audit (Phase 4); docs site at /document being built by a separate agent in a worktree
-- Blocked on: nothing. Do NOT push until the deploy checklist in docs/specs/platform-admin.md is done (migration first)
+- Blocked on: nothing. Migrations 120000-150000 applied to live DB and master pushed (f8b1dba) on 2026-12-05
 
 ## Log
+- 2026-12-05 · Deployed: migrations 120000/130000/140000/150000 applied by user (prisma migrate deploy), master pushed to origin (f8b1dba) · success · local smoke after migrate ok · production not yet clicked through; sandbox sbx_ tables get new columns at nightly refresh
 - 2026-12-05 · Per-company catalog masters + Excel import (7 catalogs), NPipe shared catalog unchanged (pinned by tests) · success (local) · vitest 530 pass, build ok, no lint delta · migration 20261205150000 NOT applied; import UI not clicked through (needs migration)
 - 2026-12-05 · Document numbers unique per company; onboarded companies get own counters (QTN prefix), never the legacy one; NPipe numbering pinned by test · success (local) · migration 20261205140000 NOT applied
 - 2026-12-05 · Company login links (/c/<slug>/login + custom domain), PDF branding reverted (NPipe formats frozen) · success (local) · tsc clean, vitest 507 pass, build ok, /login unchanged (curl) · migration 20261205130000 NOT applied; company page untested in browser (needs column); custom domain untested live
