@@ -23,7 +23,7 @@ It is reached only by typing the URL. Nothing in the ERP links to it.
 | `/document/system` | High-level design: clickable architecture diagram, click-to-save lifecycle, multi-company, hosting |
 | `/document/system/deep` | Low-level design: request lifecycle table, auth and scoping, numbering, files, PDFs, sandbox, data model explorer |
 | `/document/modules` | Index of the 22 module pages |
-| `/document/modules/[slug]` | One module: purpose, screens, steps, data, rules, known gaps, connections, developer notes |
+| `/document/modules/[slug]` | One module: summary box, then three tabs (clickable high-level design, clickable low-level design, development timeline drawn as a git graph), then the written sections folded |
 | `/document/history` | Interactive development history: phases, then commits, then files |
 | `/document/glossary` | Every domain and technical term used in the site |
 | `POST /api/document/login` / `logout` | Password gate |
@@ -87,6 +87,12 @@ snapshots committed to the repo, made by scripts:
 Milestone summaries are hand-written in `data/milestones.ts` and merged at
 render time by `groupCommits`, so re-running the history script never loses
 them. Commits after the last milestone appear as "Work from <date>" groups.
+
+### Module diagrams and timelines
+
+Each module has `content/design/<slug>.ts` beside its prose: `hld` (who uses it, what goes in and out), `lld` (real screens, API routes, library code and tables, each with file paths) and `themes` (named changes, each listing the commit hashes it covers). `design.test.ts` checks every edge, grid cell and commit hash.
+
+The timeline (`module-timeline.ts`) takes the commits tagged with the module in `data/history.json`, puts each on the theme that claims it, and the earliest branch becomes the trunk. Commits no theme claims still appear, on dashed "Other changes, <month>" branches. `npm run build` refreshes the snapshot (`build-history.ts --merge`), so new work shows up on the next deploy without anyone editing content; writing a theme for it later turns the dashed branch into a named one.
 
 ## Gotchas and constraints
 

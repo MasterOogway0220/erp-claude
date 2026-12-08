@@ -49,6 +49,26 @@ export function TechDetail({ children, label = "Show technical detail" }: { chil
   );
 }
 
+/** A titled section folded shut by default (native <details>, anchor id kept). */
+export function Fold({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
+  return (
+    <details id={id} className="group mb-3 max-w-4xl scroll-mt-20 rounded border border-[#dcdad2] bg-[#fbfaf7]">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-[#4e6cad] [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="size-4 text-[#4e6cad] transition-transform group-open:rotate-90" aria-hidden />
+        {title}
+      </summary>
+      <div className="border-t border-[#dcdad2] px-4 py-4">
+        {intro && (
+          <p className="mb-4 max-w-3xl text-sm leading-relaxed text-[#4a4c52]">
+            <Rich text={intro} />
+          </p>
+        )}
+        {children}
+      </div>
+    </details>
+  );
+}
+
 /** Repository paths, monospace. */
 export function FileList({ files }: { files: string[] }) {
   if (!files.length) return null;

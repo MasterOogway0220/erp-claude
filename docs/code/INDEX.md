@@ -345,6 +345,7 @@ data, history and schema are committed JSON snapshots.
   [`api/document/logout`](./src/app/api/document/logout/route.ts.md)
 - History: [`history.ts`](./src/lib/document/history.ts.md) (grouping, tested) ·
   [`history-data.ts`](./src/lib/document/history-data.ts.md) ·
+  [`module-timeline.ts`](./src/lib/document/module-timeline.ts.md) (per-module timeline, tested: [test](./src/lib/document/module-timeline.test.ts.md)) ·
   [`data/milestones.ts`](./src/lib/document/data/milestones.ts.md) ·
   [`api/document/commits/[sha]`](./src/app/api/document/commits/[sha]/route.ts.md) ·
   [`scripts/document/build-history.ts`](./scripts/document/build-history.ts.md)
@@ -377,6 +378,29 @@ data, history and schema are committed JSON snapshots.
   [auth](./src/lib/document/content/modules/auth.ts.md),
   [pdfs](./src/lib/document/content/modules/pdfs.ts.md),
   [numbering](./src/lib/document/content/modules/numbering.ts.md)
+- Module diagrams and change themes: [`content/design/index.ts`](./src/lib/document/content/design/index.ts.md) ·
+  [`design.test.ts`](./src/lib/document/content/design/design.test.ts.md) · [masters](./src/lib/document/content/design/masters.ts.md),
+  [quotations](./src/lib/document/content/design/quotations.ts.md),
+  [tenders](./src/lib/document/content/design/tenders.ts.md),
+  [client-po](./src/lib/document/content/design/client-po.ts.md),
+  [po-acceptance](./src/lib/document/content/design/po-acceptance.ts.md),
+  [orders](./src/lib/document/content/design/orders.ts.md),
+  [order-tracking](./src/lib/document/content/design/order-tracking.ts.md),
+  [purchase](./src/lib/document/content/design/purchase.ts.md),
+  [inventory](./src/lib/document/content/design/inventory.ts.md),
+  [quality](./src/lib/document/content/design/quality.ts.md),
+  [mtc](./src/lib/document/content/design/mtc.ts.md),
+  [ncr](./src/lib/document/content/design/ncr.ts.md),
+  [lab](./src/lib/document/content/design/lab.ts.md),
+  [dispatch-finance](./src/lib/document/content/design/dispatch-finance.ts.md),
+  [reports](./src/lib/document/content/design/reports.ts.md),
+  [alerts](./src/lib/document/content/design/alerts.ts.md),
+  [admin-audit](./src/lib/document/content/design/admin-audit.ts.md),
+  [super-admin](./src/lib/document/content/design/super-admin.ts.md),
+  [auth](./src/lib/document/content/design/auth.ts.md),
+  [sandbox](./src/lib/document/content/design/sandbox.ts.md),
+  [pdfs](./src/lib/document/content/design/pdfs.ts.md),
+  [numbering](./src/lib/document/content/design/numbering.ts.md)
 - Pages: [`layout`](./src/app/document/layout.tsx.md) ·
   [`loading`](./src/app/document/loading.tsx.md) ·
   [`/document`](./src/app/document/page.tsx.md) ·
@@ -397,7 +421,10 @@ data, history and schema are committed JSON snapshots.
   [`architecture-diagram`](./src/components/document/architecture-diagram.tsx.md) ·
   [`chain-diagram`](./src/components/document/chain-diagram.tsx.md) ·
   [`history-explorer`](./src/components/document/history-explorer.tsx.md) ·
-  [`data-model-explorer`](./src/components/document/data-model-explorer.tsx.md)
+  [`data-model-explorer`](./src/components/document/data-model-explorer.tsx.md) ·
+  [`design-diagram`](./src/components/document/design-diagram.tsx.md) ·
+  [`module-timeline`](./src/components/document/module-timeline.tsx.md) ·
+  [`view-tabs`](./src/components/document/view-tabs.tsx.md)
 
 ---
 

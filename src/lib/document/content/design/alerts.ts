@@ -1,0 +1,95 @@
+import type { ModuleDesign } from "../types";
+
+export const design: ModuleDesign = {
+  slug: "alerts",
+  hld: {
+    nodes: [
+      { id: "events", label: "Other modules", sub: "PO acceptance, inspections, allotment, warehouse", kind: "module", col: 0, row: 0, plain: "Some events save an alert at the moment they happen: a client order acceptance is finalised, an inspection fails, stock is allotted (or found short) for an order, or an inspection offer is raised." },
+      { id: "live", label: "Live records", sub: "Due dates and waiting work", kind: "module", col: 0, row: 2, plain: "Other alerts are not saved anywhere. They are worked out each time from what is currently waiting: material preparation due soon, stock under inspection, lab results overdue, deliveries due." },
+      { id: "alerts", label: "Alerts", sub: "Collects and lists", kind: "logic", col: 1, row: 1, plain: "Merges the saved alerts with the ones worked out on the spot and returns them newest and most urgent first. Alerts are addressed to a department, not a named person." },
+      { id: "store", label: "Saved alerts", sub: "One row per alert", kind: "data", col: 2, row: 0, plain: "Type, title, message, severity, read or dismissed, the department it is for, an optional due date and a loose pointer to the document it is about." },
+      { id: "bell", label: "Top bar bell", sub: "Every screen", kind: "screen", col: 2, row: 1, plain: "Shows the count and the latest unread alerts. It refreshes every five minutes." },
+      { id: "page", label: "Alerts page", sub: "Full list", kind: "screen", col: 2, row: 2, plain: "All alerts with filters by status and severity. Each one can be marked read or dismissed." },
+      { id: "staff", label: "Stores, quality, sales, purchase", sub: "Whoever is on duty", kind: "person", col: 3, row: 1, plain: "Staff of the addressed department pick up the alert, open the related document and do the work." },
+    ],
+    edges: [
+      { from: "events", to: "store", label: "save an alert in" },
+      { from: "live", to: "alerts", label: "scanned by" },
+      { from: "store", to: "alerts", label: "read by" },
+      { from: "alerts", to: "bell", label: "feeds" },
+      { from: "alerts", to: "page", label: "feeds" },
+      { from: "staff", to: "page", label: "read and dismiss in" },
+      { from: "staff", to: "bell", label: "glance at" },
+    ],
+  },
+  lld: {
+    nodes: [
+      { id: "callers", label: "Event routes", sub: "finalize, inspections", kind: "api", col: 0, row: 0, plain: "Finalising a PO acceptance tells quality and stores; a failed inspection tells quality with high severity.", technical: "Call `createAlert()`.", files: ["src/app/api/po-acceptance/[id]/finalize/route.ts", "src/app/api/quality/inspections/route.ts"] },
+      { id: "direct", label: "Direct writers", sub: "allotment, warehouse", kind: "api", col: 0, row: 1, plain: "Stock allotment (stock allotment or procurement required) and the warehouse inspection-offer routes save alerts themselves rather than through the shared helper, so their failures are not swallowed the same way.", technical: "Call `prisma.alert.create` directly.", files: ["src/app/api/sales-orders/[id]/allotment/route.ts", "src/app/api/warehouse/intimation/[id]/generate-inspection-offer/route.ts", "src/app/api/warehouse/intimation/[id]/details/[detailId]/route.ts"] },
+      { id: "helper", label: "createAlert()", sub: "lib/alerts.ts", kind: "logic", col: 1, row: 0, plain: "Saves one alert with sensible defaults (medium severity, unread). If saving fails it only logs the error, so the business action that triggered it still succeeds.", technical: "`buildAlertData()` is the pure builder (unit tested); `createAlert()` wraps `prisma.alert.create` in try/catch and returns void.", files: ["src/lib/alerts.ts", "src/lib/alerts.test.ts"] },
+      { id: "model", label: "Alert", sub: "table", kind: "data", col: 2, row: 0, plain: "The saved alerts. The link to the source document is just a module name and an id, so an alert survives the document being deleted.", technical: "`type AlertType`, `severity AlertSeverity`, `status AlertStatus`, `assignedToRole UserRole?`, `relatedModule` + `relatedId` with no foreign key, indexed by company, status, type, severity and role." },
+      { id: "getApi", label: "GET /api/alerts", sub: "merge and list", kind: "api", col: 2, row: 1, plain: "Runs four live scans, then reads the saved alerts, and returns both together.", technical: "Dynamic alerts get synthetic ids `mpr-`, `insp-`, `lab-`, `del-` and are never stored.", files: ["src/app/api/alerts/route.ts"] },
+      { id: "scans", label: "Live scan sources", sub: "WarehouseIntimation, InventoryStock, LabLetter, SalesOrderItem", kind: "data", col: 1, row: 2, plain: "Material preparation requests due within 3 days, stock still under inspection, lab letters with no result after 5 days, and order lines due within 5 days that are not dispatched." },
+      { id: "postApi", label: "POST /api/alerts", sub: "bulk status, create", kind: "api", col: 3, row: 0, plain: "Marks many alerts read or dismissed at once, or creates a saved alert.", technical: "Ids with a dynamic prefix are filtered out before `updateMany`, since those rows do not exist.", files: ["src/app/api/alerts/route.ts"] },
+      { id: "patchApi", label: "PATCH /api/alerts/[id]", sub: "one alert", kind: "api", col: 3, row: 2, plain: "Changes the status of a single saved alert; a worked-out alert cannot be changed because it has no row.", files: ["src/app/api/alerts/[id]/route.ts"] },
+      { id: "topbar", label: "Topbar bell", sub: "polls every 5 min", kind: "screen", col: 3, row: 1, plain: "Fetches unread alerts on load and every five minutes. The interval was raised from one minute because each poll runs several queries and was the largest idle database load.", technical: "`fetch(\"/api/alerts?status=UNREAD&limit=10\")` in a `setInterval` of `5 * 60 * 1000`.", files: ["src/components/layout/topbar.tsx"] },
+      { id: "alertsPage", label: "Alerts page", sub: "(dashboard)/alerts", kind: "screen", col: 4, row: 1, plain: "The full list with filters and read or dismiss actions.", files: ["src/app/(dashboard)/alerts/page.tsx"] },
+    ],
+    edges: [
+      { from: "callers", to: "helper", label: "call" },
+      { from: "helper", to: "model", label: "inserts into" },
+      { from: "direct", to: "model", label: "insert into" },
+      { from: "getApi", to: "model", label: "reads" },
+      { from: "getApi", to: "scans", label: "scans" },
+      { from: "topbar", to: "getApi", label: "polls" },
+      { from: "alertsPage", to: "getApi", label: "loads" },
+      { from: "alertsPage", to: "postApi", label: "marks read via" },
+      { from: "postApi", to: "model", label: "updates" },
+      { from: "patchApi", to: "model", label: "updates" },
+    ],
+  },
+  themes: [
+    {
+      id: "first-build",
+      title: "The alerts feed",
+      summary: "Alerts were built alongside the purchase order workflow: a saved alert table, live scans for due work, the alerts page and the bell in the top bar.",
+      commits: ["071bf30d92"],
+    },
+    {
+      id: "shared-helper",
+      title: "One shared way to raise an alert",
+      summary: "A shared `createAlert()` helper was added so modules raise alerts the same way, with defaults, and so a failed alert can never break the action that raised it.",
+      commits: ["6160f2ff49", "4e9981107d"],
+    },
+    {
+      id: "rfq-reminders",
+      title: "RFQ reminders",
+      summary: "A scheduled job reminds vendors two days before an {{RFQ}} closes and marks vendors who never replied as no response, so purchase is not left chasing them by hand.",
+      commits: ["0b1a23e433"],
+    },
+    {
+      id: "speed",
+      title: "Lighter on the database",
+      summary: "The alerts screen moved to the shared cache so it is not reloaded on every visit, and a missing date no longer crashes the page.",
+      commits: ["0230307e3b", "aef8d7d087"],
+    },
+    {
+      id: "sandbox",
+      title: "Alerts in the sandbox",
+      summary: "When the sandbox login was introduced, alerts it raises are written to the separate sandbox copy, never to the real data.",
+      commits: ["79bd9a98f1"],
+    },
+    {
+      id: "security-oct",
+      title: "Security and polish review",
+      summary: "Alert lookups by id were limited to the caller's company, and small text and accessibility fixes were made to the alerts screen.",
+      commits: ["b2682c186f", "817ee3fad0", "f7a003636c"],
+    },
+    {
+      id: "docs-dec",
+      title: "Changes from wider work",
+      summary: "This documentation was added, and a change putting each company's letterhead on every document touched this module before being reverted the same day.",
+      commits: ["99c1649159", "695c3016cb", "76cd0d9b3d"],
+    },
+  ],
+};

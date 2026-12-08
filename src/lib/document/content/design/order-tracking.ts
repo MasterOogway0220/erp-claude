@@ -1,0 +1,85 @@
+import type { ModuleDesign } from "../types";
+
+export const design: ModuleDesign = {
+  slug: "order-tracking",
+  hld: {
+    nodes: [
+      { id: "coordinator", label: "Sales coordinators, managers", sub: "Asked: where is my order?", kind: "person", col: 0, row: 1, plain: "When a client asks for a status update, a coordinator opens the tracker instead of phoning the warehouse, purchase and quality teams." },
+      { id: "listScreen", label: "Order Tracking list", sub: "/po-tracking", kind: "screen", col: 1, row: 1, plain: "The recent orders with a stage summary and an overall completion percentage, searchable and filterable by status." },
+      { id: "detailScreen", label: "Order tracking detail", sub: "/po-tracking/[id]", kind: "screen", col: 1, row: 2, plain: "The seven stages for one order (PO received, acceptance, material preparation, inspection, lab testing, documentation, dispatch clearance), each with a short explanation and links to the documents behind it." },
+      { id: "tracking", label: "Order tracking", sub: "Works out each stage", kind: "logic", col: 2, row: 1, plain: "Stores nothing of its own. Every time it is opened it reads the real documents and decides whether each stage is completed, in progress or pending." },
+      { id: "orders", label: "Orders", sub: "The order being tracked", kind: "module", col: 3, row: 0, plain: "Every tracked item is a sales order, with its client, client PO and acceptance status." },
+      { id: "purchase", label: "Purchase and goods receipt", sub: "Material preparation", kind: "module", col: 3, row: 1, plain: "Purchase orders raised for the order and the goods receipts ({{GRN|GRNs}}) against them show whether material has arrived." },
+      { id: "quality", label: "Quality, lab, MTCs", sub: "Inspection to paperwork", kind: "module", col: 3, row: 2, plain: "Inspections, lab letters and reports, and mill certificates ({{MTC|MTCs}}) on the received material decide the inspection, lab and documentation stages." },
+      { id: "dispatch", label: "Dispatch", sub: "Packing lists, dispatch notes", kind: "module", col: 3, row: 3, plain: "A {{packing-list|packing list}} puts dispatch in progress; a dispatch note completes it." },
+    ],
+    edges: [
+      { from: "coordinator", to: "listScreen", label: "checks" },
+      { from: "listScreen", to: "detailScreen", label: "opens" },
+      { from: "listScreen", to: "tracking", label: "asks" },
+      { from: "detailScreen", to: "tracking", label: "asks" },
+      { from: "tracking", to: "orders", label: "reads" },
+      { from: "tracking", to: "purchase", label: "reads" },
+      { from: "tracking", to: "quality", label: "reads" },
+      { from: "tracking", to: "dispatch", label: "reads" },
+    ],
+  },
+  lld: {
+    nodes: [
+      { id: "listPage", label: "Tracking list page", sub: "/po-tracking", kind: "screen", col: 0, row: 1, plain: "Shows the order summaries and filters them by search text and status.", technical: "Reads through `useApiQuery`, so revisiting the page reuses the cached result.", files: ["src/app/(dashboard)/po-tracking/page.tsx"] },
+      { id: "detailPage", label: "Tracking detail page", sub: "/po-tracking/[id]", kind: "screen", col: 0, row: 2, plain: "Draws the seven stages for one order with their explanations and document links.", files: ["src/app/(dashboard)/po-tracking/[id]/page.tsx"] },
+      { id: "listApi", label: "GET /api/po-tracking", sub: "summary per order", kind: "api", col: 1, row: 1, plain: "Returns a lighter stage summary for the newest 100 non-cancelled orders of the caller's company.", technical: "`companyFilter(companyId)`, `status: { not: \"CANCELLED\" }`, ordered by `soDate` descending, `take: 100`.", files: ["src/app/api/po-tracking/route.ts"] },
+      { id: "detailApi", label: "GET /api/po-tracking/[id]", sub: "full stage detail", kind: "api", col: 1, row: 2, plain: "Loads one order with everything hanging off it and works out each stage, its explanation and links.", technical: "One query walks order, purchase orders, GRNs, GRN lines, stock, inspections, QC releases, lab letters and reports, MTCs, packing lists, dispatch notes and invoices. Only stock received through the order's own purchase orders is seen.", files: ["src/app/api/po-tracking/[id]/route.ts"] },
+      { id: "completion", label: "computeCompletion()", sub: "percentage", kind: "logic", col: 2, row: 1, plain: "Counts a completed stage as one and a stage in progress as a half, and turns the total into a percentage of seven.", technical: "Defined separately in both route files; the two copies must be kept the same.", files: ["src/app/api/po-tracking/route.ts", "src/app/api/po-tracking/[id]/route.ts"] },
+      { id: "stages", label: "Stage rules", sub: "inside the routes", kind: "logic", col: 2, row: 2, plain: "The rule for each stage, for example: acceptance is complete when the order's acceptance status is Accepted; lab testing is treated as not required when inspection is done and no lab letter exists.", technical: "Acceptance reads `SalesOrder.poAcceptanceStatus` (ACCEPTED, HOLD, REJECTED), not the `POAcceptance` record. The lab inference is marked in the source comments." },
+      { id: "so", label: "SalesOrder", sub: "the order", kind: "data", col: 3, row: 0, plain: "The order being tracked, with its client, client PO number and acceptance status." },
+      { id: "po", label: "PurchaseOrder, GoodsReceiptNote", sub: "material", kind: "data", col: 3, row: 1, plain: "Purchase orders for this order (complete when FULLY_RECEIVED or CLOSED) and their goods receipts." },
+      { id: "qc", label: "Inspection, LabReport, MTCDocument", sub: "quality", kind: "data", col: 3, row: 2, plain: "Inspections and QC releases on received stock, lab letters and reports, and mill certificates with their verification status." },
+      { id: "disp", label: "PackingList, DispatchNote", sub: "dispatch", kind: "data", col: 3, row: 3, plain: "Packing lists and dispatch notes raised against the order." },
+    ],
+    edges: [
+      { from: "listPage", to: "listApi", label: "calls" },
+      { from: "detailPage", to: "detailApi", label: "calls" },
+      { from: "listApi", to: "completion", label: "scores with" },
+      { from: "detailApi", to: "stages", label: "applies" },
+      { from: "detailApi", to: "completion", label: "scores with" },
+      { from: "listApi", to: "so", label: "reads" },
+      { from: "stages", to: "so", label: "reads" },
+      { from: "stages", to: "po", label: "reads" },
+      { from: "stages", to: "qc", label: "reads" },
+      { from: "stages", to: "disp", label: "reads" },
+    ],
+  },
+  themes: [
+    {
+      id: "first-build",
+      title: "A seven-stage tracker for every order",
+      summary: "The tracker was built to answer where an order is without chasing each team. It works out seven stages from the documents already in the system and gives each order a completion percentage, and it got role checks soon after.",
+      commits: ["b2b329dc0b", "63c094cf6c", "566b7a491e", "f6f6863f7a"],
+    },
+    {
+      id: "multi-company",
+      title: "Each company tracks only its own orders",
+      summary: "When the ERP began serving several companies, the tracker was limited to the caller's company. The purchase order and traceability work at the same time fed better material and documentation stages.",
+      commits: ["a156d24ac2", "071bf30d92"],
+    },
+    {
+      id: "rename",
+      title: "Sales Order renamed Order",
+      summary: "Following the move from Sales to Order Processing, the tracker's labels say Order instead of Sales Order.",
+      commits: ["afa73ab109"],
+    },
+    {
+      id: "caching",
+      title: "Faster loading and safer dates",
+      summary: "The tracking list now loads through the shared screen cache, so returning to it is instant. A missing date no longer crashes the page.",
+      commits: ["0230307e3b", "aef8d7d087"],
+    },
+    {
+      id: "follow-ups",
+      title: "Front-end follow-ups from the October review",
+      summary: "Small front-end and API fixes from the October security and quality review touched the tracking screens.",
+      commits: ["817ee3fad0"],
+    },
+  ],
+};

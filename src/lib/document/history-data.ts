@@ -1,6 +1,9 @@
 import snapshot from "./data/history.json";
 import { milestones as defs } from "./data/milestones";
 import { groupCommits, type Commit, type Milestone } from "./history";
+import type { ChangeTheme } from "./content/types";
+import { buildModuleTimeline, type TimelineBranch } from "./module-timeline";
+import { plainText } from "./rich";
 
 /**
  * Server-side access to the committed history snapshot. Imported only by
@@ -33,6 +36,11 @@ export function historyMeta() {
     last: c[c.length - 1]?.date ?? null,
     authors: new Set(c.map((x) => x.author.toLowerCase())).size,
   };
+}
+
+/** One module's trunk-and-branches timeline, summaries as plain text for the client graph. */
+export function moduleTimeline(slug: string, themes: ChangeTheme[]): TimelineBranch[] {
+  return buildModuleTimeline(data.commits, slug, themes).map((b) => ({ ...b, summary: plainText(b.summary) }));
 }
 
 const bySha = new Map(data.commits.map((c) => [c.sha, c]));

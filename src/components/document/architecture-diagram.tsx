@@ -10,6 +10,8 @@ export interface ArchNode {
   row: number;
   /** Pre-rendered explanation (plain text, technical detail, files). */
   body: React.ReactNode;
+  /** Optional small coloured label above the title, e.g. "Screen". */
+  tag?: { text: string; className: string };
 }
 
 export interface ArchEdge {
@@ -18,18 +20,20 @@ export interface ArchEdge {
   label: string;
 }
 
-const COLS = 4;
-const ROWS = 3;
 const W = 1000;
-const H = 450;
 
 /**
- * Clickable architecture map. Boxes sit on a 4 x 3 grid; an SVG underneath
- * draws the connections between box centres. Below 768px the grid becomes a
- * list and the lines are dropped; the connections are listed in the panel.
+ * Clickable architecture map. Boxes sit on a grid sized by the furthest
+ * col/row used; an SVG underneath draws the connections between box centres.
+ * Below 768px the grid becomes a list and the lines are dropped; the
+ * connections are listed in the panel. Used by the system page and by every
+ * module's high- and low-level diagrams.
  */
-export function ArchitectureDiagram({ nodes, edges }: { nodes: ArchNode[]; edges: ArchEdge[] }) {
-  const [selected, setSelected] = useState(nodes.find((n) => n.id === "app")?.id ?? nodes[0].id);
+export function ArchitectureDiagram({ nodes, edges, initial }: { nodes: ArchNode[]; edges: ArchEdge[]; initial?: string }) {
+  const [selected, setSelected] = useState(initial ?? nodes.find((n) => n.id === "app")?.id ?? nodes[0].id);
+  const COLS = Math.max(...nodes.map((n) => n.col)) + 1;
+  const ROWS = Math.max(...nodes.map((n) => n.row)) + 1;
+  const H = ROWS * 150;
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const current = byId.get(selected)!;
   const centre = (n: ArchNode) => ({ x: ((n.col + 0.5) / COLS) * W, y: ((n.row + 0.5) / ROWS) * H });
@@ -63,7 +67,11 @@ export function ArchitectureDiagram({ nodes, edges }: { nodes: ArchNode[]; edges
             );
           })}
         </svg>
-        <ul className="relative grid grid-cols-1 gap-3 md:grid-cols-4 md:grid-rows-3 md:gap-x-8 md:gap-y-10" aria-label="System parts">
+        <ul
+          className="relative grid grid-cols-1 gap-3 md:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))] md:[grid-template-rows:repeat(var(--rows),minmax(0,1fr))] md:gap-x-8 md:gap-y-10"
+          style={{ "--cols": COLS, "--rows": ROWS } as React.CSSProperties}
+          aria-label="Parts of the diagram"
+        >
           {nodes.map((n) => {
             const on = n.id === selected;
             return (
@@ -81,6 +89,7 @@ export function ArchitectureDiagram({ nodes, edges }: { nodes: ArchNode[]; edges
                     (on ? "border-[#4e6cad] bg-[#e8ecf5]" : "border-[#cfcdc5] bg-[#fbfaf7] hover:border-[#8e9bbd]")
                   }
                 >
+                  {n.tag && <span className={"mb-1 inline-block rounded px-1.5 py-px text-[11px] font-medium " + n.tag.className}>{n.tag.text}</span>}
                   <span className="block text-sm font-semibold leading-tight">{n.label}</span>
                   <span className="mt-1 block text-xs text-[#5b5e66]">{n.sub}</span>
                 </button>

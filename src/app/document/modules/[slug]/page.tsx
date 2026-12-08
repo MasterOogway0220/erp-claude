@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FileList, PageHead, Section, TechDetail } from "@/components/document/blocks";
+import { FileList, Fold, PageHead, TechDetail } from "@/components/document/blocks";
+import { DesignDiagram, KindLegend } from "@/components/document/design-diagram";
+import { ModuleTimeline } from "@/components/document/module-timeline";
 import { P, Rich } from "@/components/document/rich-text";
+import { ViewTabs, type ViewTab } from "@/components/document/view-tabs";
 import { docsAuthed } from "@/lib/document/gate";
 import { moduleBySlug, modules } from "@/lib/document/content";
+import { designBySlug } from "@/lib/document/content/design";
+import { moduleTimeline } from "@/lib/document/history-data";
+import { plainText } from "@/lib/document/rich";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -23,6 +29,10 @@ function connectionHref(slug: string) {
   return m ? { href: `/document/modules/${m.slug}`, title: m.title } : null;
 }
 
+function NoDesign() {
+  return <p className="text-[#5b5e66]">This diagram has not been drawn for this module yet. The full write-up below covers the same ground in words.</p>;
+}
+
 export default async function ModulePage({ params }: Params) {
   if (!(await docsAuthed())) return null;
   const { slug } = await params;
@@ -32,30 +42,79 @@ export default async function ModulePage({ params }: Params) {
   const i = modules.indexOf(m);
   const prev = modules[i - 1];
   const next = modules[i + 1];
-  const toc = [
-    ["purpose", "What it is for"],
-    ["screens", "Screens"],
-    ["flow", "Step by step"],
-    ["data", "What it stores"],
-    ["rules", "Rules"],
-    ...(m.gaps?.length ? [["gaps", "Known gaps"]] : []),
-    ["connections", "Connections"],
-    ["technical", "For developers"],
+  const design = designBySlug.get(m.slug);
+  const branches = moduleTimeline(m.slug, design?.themes ?? []);
+  const named = branches.filter((b) => !b.ungrouped);
+  const commitCount = branches.reduce((s, b) => s + b.commits.length, 0);
+  const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+  const facts = [
+    ["Used by", plainText(m.whoUsesIt)],
+    ["First built", branches[0] ? day(branches[0].from) : "Not recorded"],
+    ["Last changed", branches.length ? day(branches.reduce((a, b) => (b.to > a ? b.to : a), branches[0].to)) : "Not recorded"],
+    ["Changes", `${named.length} named ${named.length === 1 ? "change" : "changes"}, ${commitCount} commits`],
+  ];
+
+  const tabs: ViewTab[] = [
+    {
+      id: "overview",
+      label: "High-level design",
+      hint: "Who uses it, what goes in and out",
+      content: design ? (
+        <>
+          <KindLegend kinds={design.hld.nodes.map((n) => n.kind)} />
+          <DesignDiagram diagram={design.hld} />
+          <p className="mt-3 text-sm text-[#5b5e66]">Click any box to see what it does and what it connects to.</p>
+        </>
+      ) : (
+        <NoDesign />
+      ),
+    },
+    {
+      id: "inside",
+      label: "Low-level design",
+      hint: "Screens, API routes, code and tables",
+      content: design ? (
+        <>
+          <KindLegend kinds={design.lld.nodes.map((n) => n.kind)} />
+          <DesignDiagram diagram={design.lld} />
+          <p className="mt-3 text-sm text-[#5b5e66]">Each box names the real file behind it under Show technical detail.</p>
+        </>
+      ) : (
+        <NoDesign />
+      ),
+    },
+    {
+      id: "history",
+      label: "How it was built",
+      hint: "First build, then every change, with dates",
+      content: <ModuleTimeline branches={branches} />,
+    },
   ];
 
   return (
     <>
       <PageHead eyebrow={m.group} title={m.title} lead={m.summary} />
 
-      <nav aria-label="On this page" className="mb-12 flex max-w-4xl flex-wrap gap-x-4 gap-y-1 text-sm">
-        {toc.map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="text-[#2f4a85] underline-offset-2 hover:underline">
-            {label}
-          </a>
-        ))}
-      </nav>
+      <section aria-label="At a glance" className="mb-10 max-w-4xl rounded border border-[#dcdad2] bg-[#fbfaf7] p-4 sm:p-5">
+        <P text={m.purpose[0]} className="max-w-3xl leading-relaxed" />
+        <dl className="mt-4 grid gap-x-6 gap-y-3 border-t border-[#dcdad2] pt-4 text-sm sm:grid-cols-4">
+          {facts.map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-[#77797f]">{k}</dt>
+              <dd className="mt-0.5 leading-snug">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-      <Section id="purpose" title="What it is for">
+      <div className="mb-14 max-w-5xl">
+        <ViewTabs tabs={tabs} />
+      </div>
+
+      <h2 className="mb-1 text-xl font-semibold tracking-tight">The full write-up</h2>
+      <p className="mb-4 max-w-3xl text-sm text-[#5b5e66]">Everything above in words, with the business rules. Open only what you need.</p>
+
+      <Fold id="purpose" title="What it is for">
         <div className="max-w-3xl space-y-3 leading-relaxed">
           {m.purpose.map((p, k) => (
             <P key={k} text={p} />
@@ -65,9 +124,9 @@ export default async function ModulePage({ params }: Params) {
             <Rich text={m.whoUsesIt} />
           </p>
         </div>
-      </Section>
+      </Fold>
 
-      <Section id="screens" title="Screens" intro="Where to find it in the ERP.">
+      <Fold id="screens" title="Screens" intro="Where to find it in the ERP.">
         <dl className="max-w-4xl divide-y divide-[#dcdad2] rounded border border-[#dcdad2] bg-[#fbfaf7] text-sm">
           {m.screens.map((s) => (
             <div key={s.path + s.name} className="px-3 py-2.5 sm:grid sm:grid-cols-[15rem_1fr] sm:gap-4">
@@ -81,9 +140,9 @@ export default async function ModulePage({ params }: Params) {
             </div>
           ))}
         </dl>
-      </Section>
+      </Fold>
 
-      <Section id="flow" title="Step by step">
+      <Fold id="flow" title="Step by step">
         <ol className="space-y-5">
           {m.flow.map((f, k) => (
             <li key={k} className="grid grid-cols-[2rem_1fr] gap-3">
@@ -102,9 +161,9 @@ export default async function ModulePage({ params }: Params) {
             </li>
           ))}
         </ol>
-      </Section>
+      </Fold>
 
-      <Section id="data" title="What it stores" intro="The database tables behind this module. The full list, with every column, is on the Under the hood page.">
+      <Fold id="data" title="What it stores" intro="The database tables behind this module. The full list, with every column, is on the Under the hood page.">
         <dl className="max-w-3xl divide-y divide-[#e4e2da] border-y border-[#e4e2da]">
           {m.data.map((d) => (
             <div key={d.model} className="py-2.5 sm:grid sm:grid-cols-[13rem_1fr] sm:gap-4">
@@ -120,9 +179,9 @@ export default async function ModulePage({ params }: Params) {
             Open the data model explorer
           </Link>
         </p>
-      </Section>
+      </Fold>
 
-      <Section id="rules" title="Rules">
+      <Fold id="rules" title="Rules">
         <ul className="max-w-3xl list-disc space-y-3 pl-5 leading-relaxed">
           {m.rules.map((r, k) => (
             <li key={k}>
@@ -135,10 +194,10 @@ export default async function ModulePage({ params }: Params) {
             </li>
           ))}
         </ul>
-      </Section>
+      </Fold>
 
       {m.gaps && m.gaps.length > 0 && (
-        <Section id="gaps" title="Known gaps" intro="What does not work yet, or works differently from what you might expect. Recorded from the code, not from wishes.">
+        <Fold id="gaps" title="Known gaps" intro="What does not work yet, or works differently from what you might expect. Recorded from the code, not from wishes.">
           <ul className="max-w-3xl list-disc space-y-2 rounded border border-[#cfcdc5] bg-[#f1f0eb] py-3 pl-8 pr-4 leading-relaxed">
             {m.gaps.map((g, k) => (
               <li key={k}>
@@ -146,10 +205,10 @@ export default async function ModulePage({ params }: Params) {
               </li>
             ))}
           </ul>
-        </Section>
+        </Fold>
       )}
 
-      <Section id="connections" title="Connections" intro="Which other parts of the system this module feeds or depends on.">
+      <Fold id="connections" title="Connections" intro="Which other parts of the system this module feeds or depends on.">
         <ul className="max-w-3xl space-y-2.5">
           {m.connections.map((c) => {
             const target = connectionHref(c.slug);
@@ -168,9 +227,9 @@ export default async function ModulePage({ params }: Params) {
             );
           })}
         </ul>
-      </Section>
+      </Fold>
 
-      <Section id="technical" title="For developers" intro="How the module is built. Paths are relative to the repository root; each file also has an explainer under docs/code/.">
+      <Fold id="technical" title="For developers" intro="How the module is built. Paths are relative to the repository root; each file also has an explainer under docs/code/.">
         <div className="max-w-3xl space-y-3">
           {m.technical.map((t) => (
             <TechDetail key={t.heading} label={t.heading}>
@@ -181,7 +240,7 @@ export default async function ModulePage({ params }: Params) {
             </TechDetail>
           ))}
         </div>
-      </Section>
+      </Fold>
 
       <nav aria-label="Other modules" className="mt-4 flex max-w-4xl flex-wrap justify-between gap-4 border-t border-[#dcdad2] pt-5 text-sm">
         {prev ? (
